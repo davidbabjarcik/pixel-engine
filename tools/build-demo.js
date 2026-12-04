@@ -39,7 +39,8 @@ window.fetch=(u,o)=>{
   o=o||{};const url=String(u),m=(o.method||'GET').toUpperCase();
   if(!url.startsWith('/api/'))return realFetch(u,o);
   let b={};try{b=o.body?JSON.parse(o.body):{}}catch(e){}
-  if(url==='/api/info')return ok({version:VERSION,cfg,channels:E.CHANNELS,fx:E.FX,slot:E.SLOT,mappings:E.MAPPINGS,interfaces:[]});
+  if(url==='/api/info')return ok({version:VERSION,cfg,channels:E.CHANNELS,fx:E.FX,slot:E.SLOT,mappings:E.MAPPINGS,interfaces:[],local:false,urls:[]});
+  if(url.startsWith('/api/devices'))return ok({pending:[],approved:[],requireApproval:true,urls:[]});
   if(url==='/api/config'){cfg=C.validate({...cfg,...b,cid:cfg.cid});render=E.makeRenderer(cfg);rev++;saveCfg();return ok({cfg})}
   if(url==='/api/manual'){
     if(Array.isArray(b.values))b.values.slice(0,manual.length).forEach((v,i)=>manual[i]=Math.max(0,Math.min(255,v|0)));
@@ -71,6 +72,9 @@ window.EventSource=class{
 `;
 
 let html = read('public/index.html');
+const qr = read('public/qrcode.js');
+if (qr.includes('</script')) throw new Error('qrcode.js obsahuje </script');
+html = html.replace('<script src="/qrcode.js"></script>', () => '<script>' + qr + '</script>');
 const banner = `<div style="background:#2a1f4a;color:#ecedf0;padding:10px max(3vw,14px);font-size:14px;line-height:1.4">
 Webový náhľad Pixel Engine v${VERSION}: rovnaký engine a rozhranie ako aplikácia, ale nič neposiela do siete a Titan tu nepríde.
 Nastavenia a vlastné predvoľby sa ukladajú len v tomto prehliadači.</div>`;

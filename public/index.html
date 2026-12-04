@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pixel Engine">
+<meta name="theme-color" content="#09090b">
 <title>Pixel Engine</title>
 <style>
 :root{color-scheme:dark;--bg:#09090b;--panel:#141519;--line:#26272e;--ink:#ecedf0;--mute:#9a9ca6;--acc:#ff3352;--ok:#2fe05a;--f:#1c1d23}
@@ -73,11 +76,24 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #bars .w1{min-width:110px}#bars .w2{min-width:130px}#bars .w3{min-width:72px}
 .del{min-height:34px;width:34px;border-radius:6px;border:1px solid #33353d;background:var(--f);color:var(--mute);cursor:pointer;font-size:18px;line-height:1}
 #msg{min-height:20px;color:var(--ok);font-size:14px}
+.toast{position:sticky;top:0;z-index:5;display:none;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#3a1420;border-bottom:1px solid var(--acc);padding:10px max(3vw,14px)}
+.toast.on{display:flex}
+.dev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}
+.qr{background:#fff;border-radius:10px;padding:10px;width:min(220px,100%);aspect-ratio:1}
+.qr svg{display:block;width:100%;height:100%}
+.url{font:600 20px/1.3 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;margin:10px 0 4px}
+.dl{list-style:none;margin:0 0 14px;padding:0}
+.dl li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.dl li small{color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--ink)}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+@media(max-width:700px){.dev{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.fd{grid-template-columns:118px minmax(0,1fr) 36px}form{grid-template-columns:minmax(0,1fr)}h1{font-size:26px}}
 </style>
 </head>
 <body>
+<div class="toast" id="toast" role="alert"><span id="toastTxt"></span><span class="btns" style="margin:0"><button class="btn pri" type="button" id="tOk">Povoliť</button><button class="btn" type="button" id="tNo">Zamietnuť</button></span></div>
 <div class="wrap">
   <div class="top">
     <h1>Pixel Engine <small id="ver">v–</small></h1>
@@ -151,6 +167,26 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     </section>
   </div>
 
+  <section class="pnl" style="margin-top:14px;display:none" id="devPanel">
+    <h2>Ovládanie z iPadu alebo mobilu</h2>
+    <div class="dev">
+      <div>
+        <div class="qr" id="qr" aria-label="QR kód s adresou aplikácie"></div>
+        <div class="url" id="url">–</div>
+        <select id="urlSel" aria-label="Sieť" style="display:none;min-height:36px;margin-top:6px;background:var(--f);color:var(--ink);border:1px solid #33353d;border-radius:6px;font:15px inherit;font-family:inherit"></select>
+        <p class="hint">iPad musí byť na rovnakej sieti ako tento počítač. Naskenuj QR kód fotoaparátom alebo zadaj adresu v Safari. Cez Zdieľať → Pridať na plochu bude mať aplikácia vlastnú ikonu.</p>
+      </div>
+      <div>
+        <h2 style="font-size:16px">Čakajú na povolenie</h2>
+        <ul class="dl" id="pend"></ul>
+        <h2 style="font-size:16px">Povolené zariadenia</h2>
+        <ul class="dl" id="appr"></ul>
+        <label class="chk"><input type="checkbox" id="reqAp"> Nové zariadenie treba povoliť (odporúčané)</label>
+        <p class="hint">Zariadenia sa dajú povoliť alebo odobrať len tu na počítači, kde aplikácia beží.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="pnl" style="margin-top:14px">
     <h2>Lišty</h2>
     <p class="hint" style="margin:0 0 10px">Lišty s rovnakým číslom skupiny sú spojené do jednej dlhej línie, v poradí tejto tabuľky. Prázdna IP = predvolená noda. Zmeny sa ukladajú hneď.</p>
@@ -169,6 +205,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   </section>
 </div>
 
+<script src="/qrcode.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -328,6 +365,29 @@ stage.addEventListener('pointermove',e=>{if(!drag)return;const r=stage.getBoundi
 const endDrag=()=>{if(!drag)return;drag=null;draw();saveLayout(1)};
 stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
 
+/* ---------- zariadenia (len na PC) ---------- */
+let DEV=null,lastPend=-1,urlIdx=0;
+const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<60?'teraz':s<3600?Math.round(s/60)+' min':s<86400?Math.round(s/3600)+' h':Math.round(s/86400)+' d'};
+function renderDev(d){DEV=d;$('devPanel').style.display='block';
+  const U=d.urls||[];if(urlIdx>=U.length)urlIdx=0;
+  $('urlSel').style.display=U.length>1?'block':'none';
+  $('urlSel').innerHTML=U.map((u,i)=>`<option value="${i}">${esc(u.name)} – ${esc(u.url)}</option>`).join('');$('urlSel').value=urlIdx;
+  const u=U[urlIdx];$('url').textContent=u?u.url:'Počítač nie je pripojený k sieti';
+  if(u&&window.qrcode){const q=qrcode(0,'M');q.addData(u.url);q.make();$('qr').innerHTML=q.createSvgTag(4,2)}else $('qr').innerHTML='';
+  $('pend').innerHTML=d.pending.length?d.pending.map(p=>`<li><span>${esc(p.name)} <small>${esc(p.ip)} · ${ago(p.time)}</small></span><span class="btns" style="margin:0"><button class="btn pri" type="button" data-a="approve" data-id="${esc(p.id)}">Povoliť</button><button class="btn" type="button" data-a="deny" data-id="${esc(p.id)}">Zamietnuť</button></span></li>`).join(''):'<li><small>Žiadne</small></li>';
+  $('appr').innerHTML=d.approved.length?d.approved.map(p=>`<li><span>${esc(p.name)} <small>${esc(p.ip)} · naposledy ${p.lastSeen?ago(p.lastSeen):'–'}</small></span><button class="btn" type="button" data-a="remove" data-id="${esc(p.id)}">Odobrať</button></li>`).join(''):'<li><small>Zatiaľ žiadne</small></li>';
+  $('reqAp').checked=d.requireApproval;
+  const p=d.pending[0];$('toast').classList.toggle('on',!!p);
+  if(p){$('toastTxt').textContent=`${p.name} (${p.ip}) chce ovládať aplikáciu`+(d.pending.length>1?` a ďalšie: ${d.pending.length-1}`:'');$('tOk').dataset.id=p.id;$('tNo').dataset.id=p.id}
+}
+const devAct=(a,b)=>post('/api/devices/'+a,b).then(renderDev);
+const loadDev=()=>fetch('/api/devices').then(r=>r.ok?r.json():null).then(d=>{if(d)renderDev(d)});
+$('devPanel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)devAct(b.dataset.a,{id:b.dataset.id})});
+$('tOk').onclick=()=>devAct('approve',{id:$('tOk').dataset.id});
+$('tNo').onclick=()=>devAct('deny',{id:$('tNo').dataset.id});
+$('reqAp').onchange=e=>devAct('require',{on:e.target.checked});
+$('urlSel').onchange=e=>{urlIdx=+e.target.value;renderDev(DEV)};
+
 /* ---------- živé dáta ---------- */
 function connect(){
   const es=new EventSource('/events');
@@ -340,12 +400,15 @@ function connect(){
     $('outDot').className='dot '+(s.outFps>0&&!s.sendErrors?'ok':'bad');
     $('outTxt').textContent=`Výstup: ${s.outFps} fps`+(s.sendErrors?`, chyby ${s.sendErrors}`:'');
     $('seen').textContent='Prijaté universy na sieti: '+(s.seen.length?s.seen.map(x=>x.replace('sacn:','sACN ').replace('artnet:','Art-Net ')).join(', '):'žiadne')+(s.error?` · chyba: ${s.error}`:'');
+    if(INFO.local&&s.pending!==lastPend){lastPend=s.pending;loadDev()}
     paint()});
-  es.onerror=()=>{$('inTxt').textContent='Aplikácia nebeží';$('inDot').className='dot bad';$('outDot').className='dot bad'};
+  es.onerror=()=>{$('inTxt').textContent='Aplikácia nebeží';$('inDot').className='dot bad';$('outDot').className='dot bad';
+    // odobraté zariadenie: späť na žiadosť o prístup
+    fetch('/pair/status',{cache:'no-store'}).then(r=>r.json()).then(s=>{if(s.status!=='approved'){es.close();location.href='/'}}).catch(()=>{})};
 }
 Promise.all([fetch('/api/info').then(r=>r.json()),fetch('/api/presets').then(r=>r.json())]).then(([info,pl])=>{
   INFO=info;CFG=info.cfg;source=CFG.source;$('ver').textContent='v'+info.version;document.title='Pixel Engine v'+info.version;
-  buildFaders();renderPresets(pl);fillCfg();renderBars();paint();resize();connect()});
+  buildFaders();renderPresets(pl);fillCfg();renderBars();paint();resize();connect();if(info.local){loadDev();setInterval(loadDev,15000)}});
 }
 </script>
 </body>

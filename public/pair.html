@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pixel Engine">
+<meta name="theme-color" content="#09090b">
+<title>Pixel Engine: prístup</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#09090b;color:#ecedf0;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;display:grid;place-items:center;padding:20px}
+.card{width:min(440px,100%);background:#141519;border:1px solid #26272e;border-radius:14px;padding:26px}
+h1{font-size:28px;margin:0 0 6px}
+p{color:#9a9ca6;margin:0 0 18px}
+label{display:block;font-size:14px;color:#9a9ca6}
+input{display:block;width:100%;min-height:48px;margin:6px 0 16px;font:17px inherit;font-family:inherit;background:#1c1d23;color:#ecedf0;border:1px solid #33353d;border-radius:8px;padding:0 12px}
+button{width:100%;min-height:52px;border:0;border-radius:10px;background:#ff3352;color:#fff;font:600 17px inherit;font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #ff3352;outline-offset:2px}
+.wait{display:none;align-items:center;gap:14px;margin-top:4px}
+.dot{width:14px;height:14px;border-radius:50%;background:#ff3352;flex:none;animation:p 1.2s ease-in-out infinite}
+@keyframes p{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.err{color:#ff6b80;display:none;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Pixel Engine</h1>
+  <p>Toto zariadenie ešte nemá povolené ovládať aplikáciu. Požiadaj o prístup a potvrď ho na počítači, kde aplikácia beží.</p>
+  <form id="f">
+    <label for="name">Názov zariadenia</label>
+    <input id="name" maxlength="40" autocomplete="off">
+    <button type="submit" id="go">Požiadať o prístup</button>
+  </form>
+  <div class="wait" id="wait"><span class="dot"></span><span id="wtxt">Čakám na povolenie na počítači…</span></div>
+  <div class="err" id="err"></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ua=navigator.userAgent;
+const guess=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(ua)?'iPhone':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows PC':/Mac/.test(ua)?'Mac':'Zariadenie';
+let saved='';try{saved=localStorage.getItem('pxeng-name')||''}catch(e){}
+$('name').value=saved||guess;
+let timer=null;
+function show(st){
+  if(st==='approved'){location.href='/';return}
+  if(st==='pending'){$('f').style.display='none';$('wait').style.display='flex';$('err').style.display='none';if(!timer)timer=setInterval(poll,1500)}
+  if(st==='denied'){clearInterval(timer);timer=null;$('f').style.display='block';$('wait').style.display='none';$('err').style.display='block';$('err').textContent='Prístup bol zamietnutý. Môžeš požiadať znova.'}
+  if(st==='none'&&timer){clearInterval(timer);timer=null;$('f').style.display='block';$('wait').style.display='none';$('err').style.display='block';$('err').textContent='Žiadosť vypršala. Požiadaj znova.'}
+}
+function poll(){fetch('/pair/status',{cache:'no-store'}).then(r=>r.json()).then(r=>show(r.status)).catch(()=>{$('wtxt').textContent='Aplikácia na počítači nebeží alebo sa zmenila sieť…'})}
+$('f').addEventListener('submit',e=>{e.preventDefault();const name=$('name').value.trim()||guess;try{localStorage.setItem('pxeng-name',name)}catch(e){}
+  fetch('/pair/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})}).then(r=>r.json()).then(r=>show(r.status)).catch(()=>{$('err').style.display='block';$('err').textContent='Spojenie zlyhalo.'})});
+poll();
+}
+</script>
+</body>
+</html>

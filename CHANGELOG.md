@@ -1,5 +1,13 @@
 # Zmeny
 
+## 0.3.0
+- **Ovládanie z iPadu / mobilu po sieti** s povoľovaním: nové zariadenie požiada o prístup,
+  na počítači sa zobrazí lišta s tlačidlami Povoliť / Zamietnuť. Povolené zariadenia sa pamätajú (`devices.json`).
+- Panel **Ovládanie z iPadu alebo mobilu** s adresou a **QR kódom**, zoznam čakajúcich a povolených zariadení, odobratie jedným klikom.
+- Zariadenia sa dajú spravovať len na počítači, kde aplikácia beží. iPad nemôže vypnúť povoľovanie.
+- Podpora „Pridať na plochu“ v Safari (ikona, celá obrazovka).
+- QR kódy: knižnica qrcode-generator (Kazuhiko Arase, MIT).
+
 ## 0.2.2
 - **Webový náhľad** (`node tools/build-demo.js` → `dist/demo.html`): celé rozhranie a engine v jednej stránke,
   beží aj na mobile bez aplikácie a bez siete.

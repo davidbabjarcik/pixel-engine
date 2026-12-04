@@ -35,7 +35,7 @@ Stiahni balík pre svoj systém. Node.js je v ňom pribalený, nič netreba inš
    Kým aplikácia beží, Mac nezaspí.
 
 Rozhranie otvoríš aj z iPadu alebo mobilu na tej istej sieti, adresu vypíše okno pri štarte.
-Nastavenia (`config.json`) a vlastné predvoľby (`presets.json`) sú v priečinku aplikácie. Pri prechode
+Nastavenia (`config.json`), vlastné predvoľby (`presets.json`) a povolené zariadenia (`devices.json`) sú v priečinku aplikácie. Pri prechode
 na novú verziu ich skopíruj do nového priečinka.
 
 ### Webový náhľad
@@ -100,7 +100,23 @@ podľa toho zistíš, aké číslo universe Titan naozaj posiela (pri Art-Nete b
 Tip: v Titane si sprav palety na efekty a W strobo režimy, mastre R G B W a Blinder daj na fadery,
 Blinder aj na flash tlačidlo.
 
-## 5. Rozloženie líšt
+## 5. Ovládanie z iPadu alebo mobilu
+
+1. iPad pripoj na **tú istú sieť** ako počítač s aplikáciou (rovnaká Wi‑Fi alebo router).
+2. Na počítači v aplikácii nájdeš panel **Ovládanie z iPadu alebo mobilu** s adresou
+   (napr. `http://192.168.1.20:8080`) a QR kódom. Naskenuj ho fotoaparátom iPadu alebo zadaj adresu v Safari.
+3. iPad ukáže **Požiadať o prístup**. Na počítači vyskočí hore lišta **„iPad chce ovládať aplikáciu“** → **Povoliť**.
+4. iPad sa sám prepne do aplikácie. Nabudúce už povolenie netreba, iPad si ho pamätá.
+
+- Zariadenia sa povoľujú a odoberajú **len na počítači**, kde aplikácia beží (zoznam v tom istom paneli).
+  Odobraté zariadenie sa hneď odpojí.
+- V Safari cez **Zdieľať → Pridať na plochu** bude mať Pixel Engine na iPade vlastnú ikonu na celú obrazovku.
+- Ak sa stránka na iPade nenačíta: skontroluj, že sú obe zariadenia na rovnakej sieti a že firewall
+  povolil Node.js (Windows: profil siete **Súkromná**).
+- Povoľovanie sa dá vypnúť (zaškrtávatko v paneli), potom môže ovládať ktokoľvek v sieti. Neodporúča sa.
+- Povolené zariadenia sú v `devices.json`.
+
+## 6. Rozloženie líšt
 
 Náhľad hore je zároveň editor. Klikni **Upraviť rozloženie**:
 
@@ -118,7 +134,7 @@ Náhľad hore je zároveň editor. Klikni **Upraviť rozloženie**:
 V tabuľke **Lišty** nastavíš pre každú lištu IP nody, universe, štartovaciu adresu, počet pixelov,
 skupinu a uhol. Viac krátkych líšt sa zmestí do jedného universe cez rôzne adresy. Zmeny sa ukladajú hneď.
 
-## 6. Predvoľby
+## 7. Predvoľby
 
 24 vstavaných predvolieb (padajúca hviezda, hviezdny dážď, dúha, oheň, W strobo…). Predvoľba
 mení len efekt a farby, dimmer, mastre R G B W a blinder nechá tak. Klik na predvoľbu prepne do Manuálu.
@@ -126,7 +142,7 @@ mení len efekt a farby, dimmer, mastre R G B W a blinder nechá tak. Klik na pr
 **Vlastné predvoľby:** nastav efekt (fadermi alebo z Titanu), napíš názov a **Uložiť aktuálny stav**.
 Ukladajú sa do `presets.json`. Hodnoty faderov po výbere predvoľby môžeš prepísať do paliet v Titane.
 
-## 7. Manuálny režim
+## 8. Manuálny režim
 
 Prepínač **Manuál** v hornej lište: fadery v aplikácii ovládajú výstup priamo, Titan sa ignoruje.
 Hodí sa na test lišt a nody bez pultu. Pri prepnutí sa prevezmú aktuálne hodnoty z Titanu.

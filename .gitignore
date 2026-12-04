@@ -1,5 +1,6 @@
 config.json
 presets.json
+devices.json
 node_modules/
 runtime/
 dist/

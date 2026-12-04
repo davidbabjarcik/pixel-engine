@@ -6,7 +6,7 @@ const SACN_PORT = 5568;
 const DEF = {
   mode: 'RGBW', order: 'RGBW', gamma: 1, target: '', localIp: '', priority: 150, fps: 40, outPort: SACN_PORT,
   input: 'sacn', ctrlUniverse: 9, ctrlAddress: 1, inPort: 0,
-  source: 'dmx', httpPort: 8080, cid: '', mapping: 'groups', bars: null,
+  source: 'dmx', httpPort: 8080, cid: '', mapping: 'groups', bars: null, requireApproval: true,
 };
 const MAX_BARS = 128;
 
@@ -35,6 +35,7 @@ function validate(c) {
   c.target = String(c.target || '').trim(); if (c.target && !isIp(c.target)) c.target = '';
   c.localIp = String(c.localIp || '').trim(); if (c.localIp && !isIp(c.localIp)) c.localIp = '';
   c.mapping = E.MAPPINGS[c.mapping] ? c.mapping : 'groups';
+  c.requireApproval = c.requireApproval !== false;
   const bars = Array.isArray(c.bars) ? c.bars.slice(0, MAX_BARS) : defaultBars({});
   c.bars = bars.map((b, i) => {
     b = b && typeof b === 'object' ? b : {};
