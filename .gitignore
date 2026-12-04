@@ -1,2 +1,5 @@
 config.json
+presets.json
 node_modules/
+runtime/
+dist/

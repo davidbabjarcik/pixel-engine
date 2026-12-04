@@ -10,19 +10,38 @@ Titan ──sACN/Art-Net, 1 universe──▶ Pixel Engine (Mac) ──sACN─�
 
 Aktuálna verzia je v `package.json` a v hlavičke aplikácie, zmeny v [CHANGELOG.md](CHANGELOG.md).
 
-## 1. Inštalácia na Macu
+## 1. Inštalácia
 
-1. Nainštaluj **Node.js LTS** z https://nodejs.org (bežný inštalátor .pkg).
-2. Rozbaľ priečinok `pixel-engine` napríklad do Dokumentov.
-3. Spusti **dvojklikom `start.command`**.
-   - Pri prvom spustení macOS môže zahlásiť neznámeho vývojára: klikni pravým tlačidlom → **Otvoriť** → **Otvoriť**.
-   - Ak sa macOS spýta, či povoliť prichádzajúce sieťové pripojenia, daj **Povoliť**. Bez toho nepríde nič z Titanu.
-4. Otvorí sa prehliadač na `http://localhost:8080`. Okno Terminálu nechaj otvorené, zatvorením aplikáciu vypneš (alebo Ctrl+C).
+Stiahni balík pre svoj systém. Node.js je v ňom pribalený, nič netreba inštalovať.
 
-Bez dvojkliku: v Termináli `cd` do priečinka a `node server.js`.
+### Windows (`pixel-engine-…-win.zip`)
 
-Kým aplikácia beží, Mac nezaspí (`caffeinate`). Rozhranie otvoríš aj z iPadu/mobilu na tej istej sieti,
-adresu vypíše Terminál pri štarte.
+1. Rozbaľ zip napríklad do `E:\claude`, vznikne `E:\claude\pixel-engine`.
+   (Pravé tlačidlo na zip → **Extrahovať všetko**. Nespúšťaj priamo zo zipu.)
+2. Spusti dvojklikom **`start.bat`**.
+   - Ak Windows SmartScreen zahlási neznámu aplikáciu: **Ďalšie informácie** → **Spustiť aj tak**.
+   - Keď sa Windows Firewall spýta na Node.js, povoľ **Súkromné siete**. Bez toho nepríde nič z Titanu.
+   - Sieťová karta pripojená k svetlám musí mať profil **Súkromná sieť** (Nastavenia → Sieť → vlastnosti pripojenia).
+3. Otvorí sa prehliadač na `http://localhost:8080`. Čierne okno nechaj otvorené, zatvorením aplikáciu vypneš.
+4. Aby počítač počas show nezaspal, nastav v Napájaní spánok na **Nikdy**.
+
+### Mac (`pixel-engine-…-mac.zip`)
+
+1. Rozbaľ zip napríklad do Dokumentov.
+2. Spusti dvojklikom **`start.command`**. Balík obsahuje Node.js pre Apple Silicon (M1–M4) aj Intel, vyberie sa sám.
+   - Pri prvom spustení macOS môže zahlásiť neznámeho vývojára: pravé tlačidlo → **Otvoriť** → **Otvoriť**.
+   - Ak sa macOS spýta, či povoliť prichádzajúce sieťové pripojenia, daj **Povoliť**.
+3. Otvorí sa prehliadač na `http://localhost:8080`. Okno Terminálu nechaj otvorené (vypnutie: zatvoriť alebo Ctrl+C).
+   Kým aplikácia beží, Mac nezaspí.
+
+Rozhranie otvoríš aj z iPadu alebo mobilu na tej istej sieti, adresu vypíše okno pri štarte.
+Nastavenia (`config.json`) a vlastné predvoľby (`presets.json`) sú v priečinku aplikácie. Pri prechode
+na novú verziu ich skopíruj do nového priečinka.
+
+### Zo zdrojákov
+
+S nainštalovaným Node.js 18 alebo novším: `node server.js`. Balíky pre Windows a Mac zostaví
+`tools/package.sh` (výstup v `dist/`).
 
 ## 2. Sieť
 

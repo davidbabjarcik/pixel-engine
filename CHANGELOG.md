@@ -1,5 +1,11 @@
 # Zmeny
 
+## 0.2.1
+- Prenosné balíky pre **Windows** (`start.bat`) a **Mac** (`start.command`, Apple Silicon aj Intel)
+  s pribaleným Node.js 26 LTS, netreba nič inštalovať.
+- `tools/package.sh` zostaví oba balíky.
+- Návod na inštaláciu pre Windows (firewall, profil siete, spánok).
+
 ## 0.2.0
 - **Rozloženie líšt:** voľné umiestnenie, ťahanie myšou, otáčanie, otočenie smeru dát, rýchle tvary
   (pod sebou, zvislo, čiara, had, dva stĺpce, vejár, hviezda).
