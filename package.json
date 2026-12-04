@@ -1,6 +1,6 @@
 {
   "name": "pixel-engine",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Pixel efekty ovládané z Avolites Titan cez sACN/Art-Net, výstup sACN na LED nody",
   "main": "server.js",
   "scripts": { "start": "node server.js", "test": "node test.js" },

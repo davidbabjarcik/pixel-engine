@@ -38,6 +38,11 @@ Rozhranie otvoríš aj z iPadu alebo mobilu na tej istej sieti, adresu vypíše 
 Nastavenia (`config.json`) a vlastné predvoľby (`presets.json`) sú v priečinku aplikácie. Pri prechode
 na novú verziu ich skopíruj do nového priečinka.
 
+### Webový náhľad
+
+`node tools/build-demo.js` vytvorí `dist/demo.html`, ktorý sa otvorí v ľubovoľnom prehliadači aj na mobile.
+Beží v ňom rovnaký engine, ale nič neposiela do siete.
+
 ### Zo zdrojákov
 
 S nainštalovaným Node.js 18 alebo novším: `node server.js`. Balíky pre Windows a Mac zostaví

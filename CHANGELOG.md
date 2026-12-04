@@ -1,5 +1,12 @@
 # Zmeny
 
+## 0.2.2
+- **Webový náhľad** (`node tools/build-demo.js` → `dist/demo.html`): celé rozhranie a engine v jednej stránke,
+  beží aj na mobile bez aplikácie a bez siete.
+- Na mobile sa dá stránka posúvať prstom aj cez náhľad (ťahanie líšt len v režime úprav).
+- Mazanie vlastnej predvoľby: druhé ťuknutie na „Zmazať?“ namiesto systémového okna.
+- Kód: konfigurácia v `config.js`, vstavané predvoľby v `presets-builtin.js`.
+
 ## 0.2.1
 - Prenosné balíky pre **Windows** (`start.bat`) a **Mac** (`start.command`, Apple Silicon aj Intel)
   s pribaleným Node.js 26 LTS, netreba nič inštalovať.

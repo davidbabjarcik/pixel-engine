@@ -35,7 +35,7 @@ setTimeout(async () => {
   const u1 = got.get(1) || Buffer.alloc(0);
   let w = 0, rgb = 0; for (let i = 0; i < u1.length; i += 4) { rgb += u1[i] + u1[i + 1] + u1[i + 2]; w += u1[i + 3]; }
   console.log('universy:', us.join(','), '| dĺžka U1:', u1.length, '| W súčet:', w, '| RGB súčet:', rgb, '| info OK:', st.includes('"channels"'));
-  const ok = !fail && us.join(',') === '1,2,3,4,5,6,7,8' && u1.length === 512 && w > 0 && rgb === 0 && st.includes('"channels"') && st.includes('"version":"0.2.1"');
+  const ok = !fail && us.join(',') === '1,2,3,4,5,6,7,8' && u1.length === 512 && w > 0 && rgb === 0 && st.includes('"channels"') && st.includes('"version":"0.2.2"');
   console.log(ok ? 'TEST OK' : 'TEST ZLYHAL ' + fail);
   srv.kill('SIGINT'); rx.close(); tx.close(); fs.unlinkSync(cfgPath); try { fs.unlinkSync(process.env.PXENG_PRESETS); } catch (e) { /* nič */ }
   process.exitCode = ok ? 0 : 1;

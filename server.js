@@ -7,21 +7,11 @@ const crypto = require('crypto');
 const E = require('./engine');
 const N = require('./net');
 const { PresetStore } = require('./presets');
+const { DEF, defaultBars, validate } = require('./config');
 const VERSION = require('./package.json').version;
 
 const CFG_PATH = process.env.PXENG_CONFIG || path.join(__dirname, 'config.json');
 const PRESET_PATH = process.env.PXENG_PRESETS || path.join(path.dirname(CFG_PATH), 'presets.json');
-const DEF = {
-  mode: 'RGBW', order: 'RGBW', gamma: 1, target: '', localIp: '', priority: 150, fps: 40, outPort: N.SACN_PORT,
-  input: 'sacn', ctrlUniverse: 9, ctrlAddress: 1, inPort: 0,
-  source: 'dmx', httpPort: 8080, cid: '', mapping: 'groups', bars: null,
-};
-const MAX_BARS = 128;
-
-function defaultBars(c) {
-  const n = c.lines || 8, px = c.pixels || 128, u0 = c.outUniverse || 1;
-  return Array.from({ length: n }, (_, i) => ({ name: 'Lišta ' + (i + 1), pixels: px, target: '', universe: u0 + i, address: 1, reverse: false, group: i + 1, x: 0, y: i * 12, angle: 0 }));
-}
 function loadCfg() {
   let c = {};
   try { c = JSON.parse(fs.readFileSync(CFG_PATH, 'utf8')); } catch (e) { /* prvé spustenie */ }
@@ -31,48 +21,6 @@ function loadCfg() {
   if (!/^[0-9a-f]{32}$/.test(c.cid)) c.cid = crypto.randomBytes(16).toString('hex');
   return c;
 }
-const isIp = s => /^\d{1,3}(\.\d{1,3}){3}$/.test(s) && s.split('.').every(x => +x <= 255);
-const int = (v, lo, hi, d) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
-const num = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
-function validate(c) {
-  c.mode = c.mode === 'RGB' ? 'RGB' : 'RGBW';
-  const ch = c.mode === 'RGB' ? 3 : 4;
-  const ord = String(c.order || '').toUpperCase();
-  c.order = ord.length === ch && [...ord].sort().join('') === (ch === 3 ? 'BGR' : 'BGRW') ? ord : (ch === 3 ? 'RGB' : 'RGBW');
-  c.gamma = num(c.gamma, 1, 3, 1);
-  c.priority = int(c.priority, 0, 200, 150);
-  c.fps = int(c.fps, 10, 60, 40);
-  c.outPort = int(c.outPort, 1, 65535, N.SACN_PORT);
-  c.inPort = int(c.inPort, 0, 65535, 0);
-  c.input = c.input === 'artnet' ? 'artnet' : 'sacn';
-  c.ctrlUniverse = int(c.ctrlUniverse, 0, 63999, 9);
-  c.ctrlAddress = int(c.ctrlAddress, 1, 512 - E.CHANNELS.length + 1, 1);
-  c.source = c.source === 'manual' ? 'manual' : 'dmx';
-  c.httpPort = int(c.httpPort, 1, 65535, 8080);
-  c.target = String(c.target || '').trim(); if (c.target && !isIp(c.target)) c.target = '';
-  c.localIp = String(c.localIp || '').trim(); if (c.localIp && !isIp(c.localIp)) c.localIp = '';
-  c.mapping = E.MAPPINGS[c.mapping] ? c.mapping : 'groups';
-  const bars = Array.isArray(c.bars) ? c.bars.slice(0, MAX_BARS) : defaultBars({});
-  c.bars = bars.map((b, i) => {
-    b = b && typeof b === 'object' ? b : {};
-    const address = int(b.address, 1, 512, 1);
-    const target = String(b.target || '').trim();
-    return {
-      name: String(b.name || 'Lišta ' + (i + 1)).slice(0, 24),
-      pixels: int(b.pixels, 1, Math.floor((513 - address) / ch), 128),
-      target: isIp(target) ? target : '',
-      universe: int(b.universe, 1, 63999, i + 1),
-      address,
-      reverse: !!b.reverse,
-      group: int(b.group, 1, 999, i + 1),
-      x: num(b.x, -100000, 100000, 0), y: num(b.y, -100000, 100000, 0),
-      angle: ((num(b.angle, -3600, 3600, 0) % 360) + 360) % 360,
-    };
-  });
-  if (!c.bars.length) c.bars = defaultBars({ lines: 1 });
-  return c;
-}
-
 let cfg = validate(loadCfg());
 const save = () => { try { fs.writeFileSync(CFG_PATH, JSON.stringify(cfg, null, 2)); } catch (e) { console.error('Neviem uložiť config:', e.message); } };
 save();
