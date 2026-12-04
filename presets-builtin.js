@@ -36,6 +36,9 @@ const BUILTIN = [
   P('Biela vlna len vo W', { fx: FX(1), size: 70, phase: 21, wings: WING(2), wx: 255, bpm: BPM(90) }, '#ffffff', '#000000'),
   P('W strobo random lišty', { fx: FX(8), size: 255, wsm: WS.bar, wsr: 120, wsd: 60 }, '#000000', '#000000'),
   P('W strobo random pixely', { fx: FX(1), size: 120, wsm: WS.px, wsr: 200, wsd: 30 }, '#001aff', '#000033'),
+  P('Kométa oranžová', { fx: FX(13), size: 120, phase: 36, bpm: BPM(70) }, '#ff7a00', '#ff0800'),
+  P('Kométa vejár', { fx: FX(13), size: 90, phase: 20, dir: DIR.rl, bpm: BPM(90) }, '#ffa200', '#ff1a00'),
+  P('Kométa ľad', { fx: FX(13), size: 110, phase: 50, bpm: BPM(60) }, '#9ff3ff', '#0033ff'),
 ].map((p, i) => ({ id: 'b' + i, builtin: true, ...p }));
 
 // kanály, ktoré predvoľba nemení

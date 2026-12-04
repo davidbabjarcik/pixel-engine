@@ -2,7 +2,7 @@
 // Efektový engine: z 26 DMX kanálov (riadiaca fixture v Titane) počíta RGBW pre všetky lišty podľa rozloženia.
 
 const FX = ['Chase', 'Vlna', 'Dúha', 'Iskry', 'Oheň', 'Meteor', 'Bloky', 'Plazma', 'Prelínanie',
-  'Padajúca hviezda', 'Hviezdny dážď', 'Pulz', 'Náhodné farby'];
+  'Padajúca hviezda', 'Hviezdny dážď', 'Pulz', 'Náhodné farby', 'Kométa'];
 const SLOT = 16; // 16 DMX hodnôt na efekt, miesto na 16 efektov bez zmeny personality
 const WSM = ['Vypnuté', 'Sync', 'Random pixely', 'Random segmenty', 'Random lišty'];
 const DIRS = ['Zľava doprava', 'Sprava doľava', 'Od stredu von', 'Zvonku do stredu'];
@@ -87,6 +87,30 @@ function star(xx, hid, li, cyc, len, du, time, C1, C2, out) {
   }
 }
 
+// Kométa: hlava vo farbe 1 (napr. oranžová), chvost plynulo prechádza do farby 2 (napr. červená)
+// a ďalej sa rozpadá na blikajúce segmenty, ktoré dohasínajú
+function comet(xx, hid, li, cyc, len, du, time, C1, C2, out) {
+  const n = Math.floor(cyc);
+  const pos = fract(cyc) * (1 + len + du * 4) - du * 2;
+  const d = pos - xx; // > 0 = za hlavou
+  if (d < -du * 2 || d > len) return;
+  let c, b;
+  if (d < 0) { c = C1; b = (1 + d / (du * 2)) * .45; } // jemná žiara pred hlavou
+  else if (d < du * 2.5) { c = C1; b = 1; } // hlava
+  else {
+    const f = d / len;
+    c = mix(C1, C2, Math.min(1, f * 2.2));
+    b = Math.pow(1 - f, 1.15);
+    if (f > .22) { // segmenty v chvoste
+      const sg = Math.floor(d / Math.max(du * 3, .012));
+      const on = hash(sg * 1.91 + li * 17.3, n * 3.7) < .3 + .6 * (1 - f);
+      const fl = hash(sg * 4.3 + li, Math.floor(time * 14 + hash(sg, li) * 9));
+      b *= on ? .55 + .45 * fl : .06;
+    }
+  }
+  for (let i = 0; i < 3; i++) out[i] = Math.max(out[i], c[i] * b);
+}
+
 // x: pozícia 0..1 (už kvantovaná blokmi), hid: identita pixelu pre náhodu, li: index skupiny, du: veľkosť pixelu v x
 function pixel(S, x, hid, li, du, T, t, time) {
   const sz = S.size, C1 = S.c1, C2 = S.c2;
@@ -122,6 +146,7 @@ function pixel(S, x, hid, li, du, T, t, time) {
       c = [o[0], o[1], o[2]]; w = o[3]; break;
     }
     case 11: { v = Math.exp(-fract(t * 4) * (2 + (1 - sz) * 10)); c = mix(C2, C1, v); break; }
+    case 13: { const o = [0, 0, 0, 0]; comet(xx, hid, li, t, .1 + sz * .85, dux, time, C1, C2, o); c = [o[0], o[1], o[2]]; break; }
     default: { // náhodné farby po segmentoch, zmena každú dobu
       const sg = Math.floor(xx / (sz * .5 + .02)), sl = Math.floor(t * 4);
       c = hsv(hash(sg + li * 17.3, sl * 1.71), .9 + .1 * hash(sg, sl), 1);

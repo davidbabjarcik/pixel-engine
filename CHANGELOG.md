@@ -1,5 +1,12 @@
 # Zmeny
 
+## 0.5.0
+- Nový efekt **Kométa**: hlava vo farbe 1 (napr. oranžová), chvost plynulo prechádza do farby 2 (napr. červená)
+  a ďalej sa rozpadá na blikajúce segmenty. Dĺžka chvosta = Veľkosť, posun medzi lištami = Fáza.
+- Nové predvoľby: Kométa oranžová, Kométa vejár, Kométa ľad.
+- **Zmena personality** kanála Efekt: Náhodné farby sú teraz 192–207, Kométa 208–255.
+  Ak máš v Titane uložené Náhodné farby nad 207, prepíš ich hodnotu na 192.
+
 ## 0.4.0
 - **Ovládací pult (Live)** na `/live` pre použitie bez Titanu, optimalizovaný pre iPad: predvoľby ako veľké tlačidlá,
   fadery, rýchle farby, Blinder / Strobo / W strobo kým držíš, Blackout.

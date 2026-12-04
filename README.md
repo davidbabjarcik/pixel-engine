@@ -79,7 +79,7 @@ podľa toho zistíš, aké číslo universe Titan naozaj posiela (pri Art-Nete b
 | 4 | Master B | 0–255 |
 | 5 | Master W | 0–255 |
 | 6 | Strobo celé | 0 vyp., 1–255 = 1–19 Hz |
-| 7 | Efekt | 0–15 Chase, 16–31 Vlna, 32–47 Dúha, 48–63 Iskry, 64–79 Oheň, 80–95 Meteor, 96–111 Bloky, 112–127 Plazma, 128–143 Prelínanie, 144–159 Padajúca hviezda, 160–175 Hviezdny dážď, 176–191 Pulz, 192–255 Náhodné farby |
+| 7 | Efekt | 0–15 Chase, 16–31 Vlna, 32–47 Dúha, 48–63 Iskry, 64–79 Oheň, 80–95 Meteor, 96–111 Bloky, 112–127 Plazma, 128–143 Prelínanie, 144–159 Padajúca hviezda, 160–175 Hviezdny dážď, 176–191 Pulz, 192–207 Náhodné farby, 208–255 Kométa |
 | 8 | Tempo | 0–255 = 10–240 BPM (1 cyklus = 1 takt) |
 | 9 | Veľkosť | 0–255 |
 | 10 | Fáza medzi skupinami | 0–255 = 0–360° |
@@ -152,7 +152,7 @@ skupinu a uhol. Viac krátkych líšt sa zmestí do jedného universe cez rôzne
 
 ## 8. Predvoľby
 
-24 vstavaných predvolieb (padajúca hviezda, hviezdny dážď, dúha, oheň, W strobo…). Predvoľba
+27 vstavaných predvolieb (kométa, padajúca hviezda, hviezdny dážď, dúha, oheň, W strobo…). Predvoľba
 mení len efekt a farby, dimmer, mastre R G B W a blinder nechá tak. Klik na predvoľbu prepne do Manuálu.
 
 **Vlastné predvoľby:** nastav efekt (fadermi alebo z Titanu), napíš názov a **Uložiť aktuálny stav**.
