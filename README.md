@@ -1,0 +1,87 @@
+# Pixel Engine
+
+Pixelové efekty pre LED lišty ovládané z Avolites Titan.
+Titan posiela 26 DMX kanálov (jedna „riadiaca fixture“), aplikácia z nich počíta efekty
+a posiela sACN do LED nody: 8 universov, 128 RGBW pixelov na universe.
+
+```
+Titan ──sACN/Art-Net, 1 universe──▶ Pixel Engine (Mac) ──sACN, universy 1–8──▶ LED noda
+```
+
+## 1. Inštalácia na Macu
+
+1. Nainštaluj **Node.js LTS** z https://nodejs.org (bežný inštalátor .pkg).
+2. Rozbaľ priečinok `pixel-engine` napríklad do Dokumentov.
+3. Spusti **dvojklikom `start.command`**.
+   - Pri prvom spustení macOS môže zahlásiť neznámeho vývojára: klikni pravým tlačidlom → **Otvoriť** → **Otvoriť**.
+   - Ak sa macOS spýta, či povoliť prichádzajúce sieťové pripojenia, daj **Povoliť**. Bez toho nepríde nič z Titanu.
+4. Otvorí sa prehliadač na `http://localhost:8080`. Okno Terminálu nechaj otvorené, zatvorením aplikáciu vypneš (alebo Ctrl+C).
+
+Bez dvojkliku: v Termináli `cd` do priečinka a `node server.js`.
+
+Kým aplikácia beží, Mac nezaspí (`caffeinate`). Rozhranie otvoríš aj z iPadu/mobilu na tej istej sieti,
+adresu vypíše Terminál pri štarte.
+
+## 2. Sieť
+
+- Mac, Titan a LED noda musia byť v **rovnakej sieti a rozsahu IP** (napr. všetko `10.0.0.x` alebo `2.x.x.x`).
+- V Nastaveniach aplikácie zadaj **IP adresu nody**. Unicast je spoľahlivejší ako multicast.
+  Prázdne pole = multicast (239.255.0.x), funguje len ak to sieť a noda podporujú.
+- Ak má Mac viac sietí (Wi‑Fi + kábel), vyber v **Sieťové rozhranie** to káblové.
+
+## 3. Titan
+
+1. V **Personality Builderi** (personalities.avolites.com) vytvor fixture s 26 kanálmi podľa tabuľky nižšie
+   (tabuľka je aj priamo v aplikácii).
+2. Patchni ju na **universe 9, adresa 1** (dá sa zmeniť v Nastaveniach aplikácie).
+3. V Titane nastav výstup universe 9 na **sACN** (alebo Art-Net a v aplikácii prepni protokol).
+4. **Dôležité:** Titan nesmie posielať universy 1–8 na tú istú nodu, inak sa budú biť.
+   Buď ich v Titane neposielaj, alebo nech aplikácia vyhrá prioritou (predvolene 150, Titan má zvyčajne 100),
+   ak noda podporuje sACN prioritu.
+
+Kontrola: v hornej lište svieti **Titan: xx pkt/s** zelenou. Pod nastaveniami vidíš „Prijaté universy na sieti“,
+podľa toho zistíš, aké číslo universe Titan naozaj posiela (pri Art-Nete býva posun o 1).
+
+## 4. Kanály (personality)
+
+| Ch | Funkcia | Rozsah |
+|---:|---|---|
+| 1 | Dimmer | 0–255 |
+| 2 | Master R | 0–255 |
+| 3 | Master G | 0–255 |
+| 4 | Master B | 0–255 |
+| 5 | Master W | 0–255 |
+| 6 | Strobo celé | 0 vyp., 1–255 = 1–19 Hz |
+| 7 | Efekt | 0–27 Chase, 28–55 Vlna, 56–83 Dúha, 84–111 Iskry, 112–139 Oheň, 140–167 Meteor, 168–195 Bloky, 196–223 Plazma, 224–255 Prelínanie |
+| 8 | Tempo | 0–255 = 10–240 BPM (1 cyklus = 1 takt) |
+| 9 | Veľkosť | 0–255 |
+| 10 | Fáza medzi lištami | 0–255 = 0–360° |
+| 11 | Smer | 0–63 zľava, 64–127 sprava, 128–191 od stredu, 192–255 do stredu |
+| 12 | Wings | 0–255 = 1–8 (po 32) |
+| 13 | Blocks | 0–255 = 1–32 px |
+| 14–16 | Farba 1 R, G, B | 0–255 |
+| 17–19 | Farba 2 R, G, B | 0–255 |
+| 20 | Iskry navrch (W) | 0–255 |
+| 21 | W z farby | 0–255, biela časť farby ide do W |
+| 22 | Blinder | 0–255, W na všetkých pixeloch |
+| 23 | W strobo režim | 0–50 vyp., 51–101 sync, 102–152 random pixely, 153–203 random segmenty, 204–255 random lišty |
+| 24 | W strobo rýchlosť | 0–255 = 1–25 Hz |
+| 25 | W strobo intenzita | 0–255 |
+| 26 | W random hustota | 0–255 |
+
+Tip: v Titane si sprav palety na efekty a W strobo režimy, mastre R G B W a Blinder daj na fadery,
+Blinder aj na flash tlačidlo.
+
+## 5. Manuálny režim
+
+Prepínač **Manuál** v hornej lište: fadery v aplikácii ovládajú výstup priamo, Titan sa ignoruje.
+Hodí sa na test lišt a nody bez pultu. Pri prepnutí sa prevezmú aktuálne hodnoty z Titanu.
+
+## Nastavenia
+
+Ukladajú sa do `config.json` vedľa `server.js`. Poradie farieb (napr. `GRBW`) zmeň, ak noda alebo pásik
+má iné poradie. Gamma 2.0–2.2 dáva jemnejšie dobehy pri nízkych úrovniach.
+
+## Test
+
+`node test.js` pošle na localhost riadiace sACN a overí, že vyjde všetkých 8 universov.

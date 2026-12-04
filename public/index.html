@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel Engine</title>
+<style>
+:root{color-scheme:dark;--bg:#09090b;--panel:#141519;--line:#26272e;--ink:#ecedf0;--mute:#9a9ca6;--acc:#ff3352;--ok:#2fe05a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1{font-size:30px;margin:0;letter-spacing:-.01em}
+h2{font-size:19px;margin:0 0 12px}
+.wrap{max-width:1300px;margin:0 auto;padding:18px max(3vw,14px)}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel);font-size:14px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#555}
+.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.bad{background:var(--acc)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{min-height:40px;padding:0 14px;border:0;background:var(--panel);color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.stage{position:relative;height:clamp(220px,30vw,340px);background:#000;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.pnl{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.fd{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:10px;align-items:center;min-height:34px}
+.fd span{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd span b{color:var(--ink);font-weight:500}
+.fd output{text-align:right;font-variant-numeric:tabular-nums}
+.fd i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+input[type=range]{width:100%;height:28px;background:transparent;-webkit-appearance:none;appearance:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#2c2e36}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:var(--ink);border:3px solid var(--acc)}
+input[type=range]:disabled::-webkit-slider-thumb{border-color:#555}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#2c2e36}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid var(--acc)}
+.hint{color:var(--mute);font-size:13px;margin:8px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.btn{min-height:40px;padding:0 14px;border-radius:7px;border:1px solid #33353d;background:#1c1d23;color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer}
+.btn:hover{border-color:#50525c}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.flash{width:100%;min-height:56px;margin-top:12px;font-size:17px;border-color:#f3f1ea;touch-action:none;user-select:none}
+.flash[data-on="1"]{background:#f3f1ea;color:#000}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+form label{font-size:13px;color:var(--mute)}
+form input,form select{display:block;width:100%;min-height:38px;margin-top:4px;font:16px inherit;font-family:inherit;background:#1c1d23;color:var(--ink);border:1px solid #33353d;border-radius:6px;padding:0 10px}
+form .full{grid-column:1/-1}
+.sec{grid-column:1/-1;font-weight:600;color:var(--ink);font-size:14px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+code{background:#1c1d23;padding:1px 5px;border-radius:4px}
+#msg{min-height:20px;color:var(--ok);font-size:14px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.fd{grid-template-columns:110px minmax(0,1fr) 36px}form{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Pixel Engine</h1>
+    <div class="chips">
+      <div class="chip"><span class="dot" id="inDot"></span><span id="inTxt">Vstup: čakám</span></div>
+      <div class="chip"><span class="dot" id="outDot"></span><span id="outTxt">Výstup</span></div>
+      <div class="seg" role="group" aria-label="Zdroj ovládania">
+        <button type="button" id="srcDmx">Titan (DMX)</button>
+        <button type="button" id="srcMan">Manuál</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage"><canvas id="cv" aria-label="Náhľad výstupu"></canvas></div>
+
+  <div class="grid">
+    <section class="pnl">
+      <h2>Kanály riadiacej fixture</h2>
+      <div class="btns" id="presets"></div>
+      <div id="faders"></div>
+      <button class="btn flash" id="flash" type="button">Blinder flash (drž, alebo kláves B)</button>
+      <p class="hint" id="srcHint"></p>
+    </section>
+    <section class="pnl">
+      <h2>Nastavenia</h2>
+      <form id="cfg">
+        <div class="sec">Výstup na LED nodu (sACN)</div>
+        <label class="full">IP adresa nody <input id="target" placeholder="prázdne = multicast" inputmode="decimal"></label>
+        <label>Prvý universe <input id="outUniverse" type="number" min="1" max="63999"></label>
+        <label>Počet líšt (universov) <input id="lines" type="number" min="1" max="64"></label>
+        <label>Pixelov na lištu <input id="pixels" type="number" min="1" max="170"></label>
+        <label>Typ pixelu <select id="mode"><option>RGBW</option><option>RGB</option></select></label>
+        <label>Poradie farieb <input id="order" maxlength="4"></label>
+        <label>sACN priorita <input id="priority" type="number" min="0" max="200"></label>
+        <label>Snímky za sekundu <input id="fps" type="number" min="10" max="60"></label>
+        <label>Gamma (1 = lineárne) <input id="gamma" type="number" min="1" max="3" step="0.1"></label>
+        <div class="sec">Vstup z Titanu</div>
+        <label>Protokol <select id="input"><option value="sacn">sACN</option><option value="artnet">Art-Net</option></select></label>
+        <label>Universe <input id="ctrlUniverse" type="number" min="0" max="63999"></label>
+        <label>DMX adresa fixture <input id="ctrlAddress" type="number" min="1" max="487"></label>
+        <label>Sieťové rozhranie <select id="localIp"></select></label>
+        <div class="full"><button class="btn pri" type="submit">Uložiť a reštartovať výstup</button> <span id="msg" role="status"></span></div>
+      </form>
+      <p class="hint" id="seen">Prijaté universy: –</p>
+    </section>
+  </div>
+
+  <section class="pnl" style="margin-top:14px">
+    <h2>Personality pre Titan (Personality Builder)</h2>
+    <p class="hint" style="margin:0 0 10px">Vytvor fixture s týmito kanálmi, všetky 8-bit, typ „Other“ alebo podľa názvu. Patchni ju na universe a adresu z nastavení vyššie.</p>
+    <div class="scroll"><table><thead><tr><th>Ch</th><th>Funkcia</th><th>Rozsah</th><th>Teraz</th></tr></thead><tbody id="pers"></tbody></table></div>
+  </section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let INFO=null,values=[],source='dmx',sending=false,queued=null;
+const COLOR={1:'#ff3030',2:'#2fe05a',3:'#3d6bff',4:'#f3f1ea'};
+
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+function sendManual(i,v){
+  queued={i,v};if(sending)return;sending=true;
+  const go=()=>{const q=queued;queued=null;post('/api/manual',q).finally(()=>{if(queued)go();else sending=false})};go();
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function buildPresets(){
+  const K={};INFO.channels.forEach((c,i)=>K[c.k]=i);
+  const S=INFO.slot,bpm=b=>Math.round((b-10)*255/230);
+  const P=[
+    ['Dúhová vlna',{fx:2*S,size:140,phase:21,wings:0,blocks:0,dir:0,bpm:bpm(60),spark:0,wsm:0,wx:0}],
+    ['Chase od stredu',{fx:0,size:45,phase:0,dir:128,c1r:255,c1g:255,c1b:255,c2r:0,c2g:0,c2b:0,bpm:bpm(128),wsm:0,wx:255}],
+    ['Zrkadlové krídla',{fx:S,size:60,phase:45,wings:96,dir:0,c1r:255,c1g:31,c1b:75,c2r:10,c2g:28,c2b:255,bpm:bpm(100),wsm:0,wx:0}],
+    ['Oheň',{fx:4*S,size:120,phase:64,c1r:255,c1g:42,c1b:0,c2r:0,c2g:0,c2b:0,bpm:bpm(90),wsm:0,wx:0}],
+    ['Farba + random W strobo',{fx:S,size:110,phase:28,c1r:255,c1g:31,c1b:75,c2r:138,c2g:0,c2b:24,wsm:153,wsr:150,wsd:40,wsi:255,wx:0}],
+    ['Biela vlna len vo W',{fx:S,size:70,phase:21,wings:32,c1r:255,c1g:255,c1b:255,c2r:0,c2g:0,c2b:0,wx:255,wsm:0}],
+    ['Všetko na nulu',Object.fromEntries(INFO.channels.map(c=>[c.k,0]))],
+  ];
+  $('presets').innerHTML=P.map((p,i)=>`<button class="btn" type="button" data-i="${i}">${esc(p[0])}</button>`).join('');
+  $('presets').onclick=e=>{const b=e.target.closest('button');if(!b||source!=='manual')return;
+    const nv=values.slice();for(const[k,v]of Object.entries(P[b.dataset.i][1]))nv[K[k]]=v;
+    post('/api/manual',{values:nv}).then(r=>{values=r.values;paint()})};
+}
+function buildFaders(){
+  $('faders').innerHTML=INFO.channels.map((c,i)=>`<label class="fd"><span title="${esc(c.r)}">${COLOR[i]?`<i style="background:${COLOR[i]}"></i>`:''}<b>${i+1}</b> ${esc(c.n)}</span><input type="range" min="0" max="255" data-i="${i}" aria-label="${esc(c.n)}"><output id="v${i}">0</output></label>`).join('');
+  $('faders').addEventListener('input',e=>{const i=+e.target.dataset.i;values[i]=+e.target.value;$('v'+i).textContent=values[i];sendManual(i,values[i])});
+  $('pers').innerHTML=INFO.channels.map((c,i)=>`<tr><td class="n">${i+1}</td><td>${esc(c.n)}</td><td>${esc(c.r)}</td><td class="n" id="p${i}">0</td></tr>`).join('');
+}
+function paint(){
+  const ins=$('faders').querySelectorAll('input');
+  ins.forEach((el,i)=>{el.disabled=source!=='manual';if(document.activeElement!==el)el.value=values[i]||0;$('v'+i).textContent=values[i]||0;$('p'+i).textContent=values[i]||0});
+  $('srcDmx').setAttribute('aria-pressed',source==='dmx');$('srcMan').setAttribute('aria-pressed',source==='manual');
+  $('srcHint').textContent=source==='manual'?'Manuál: fadery ovládajú výstup priamo, Titan sa ignoruje.':'Titan (DMX): fadery len ukazujú hodnoty prichádzajúce z Titanu. Na testovanie bez pultu prepni na Manuál.';
+  $('flash').disabled=source!=='manual';
+}
+function fillCfg(c){
+  for(const k of ['target','outUniverse','lines','pixels','mode','order','priority','fps','gamma','input','ctrlUniverse','ctrlAddress'])$(k).value=c[k];
+  $('localIp').innerHTML=`<option value="">Automaticky (všetky)</option>`+INFO.interfaces.map(a=>`<option value="${esc(a.address)}">${esc(a.name)} – ${esc(a.address)}</option>`).join('');
+  $('localIp').value=c.localIp;
+}
+$('cfg').addEventListener('submit',e=>{e.preventDefault();
+  const b={};for(const k of ['target','order','mode','input','localIp'])b[k]=$(k).value;
+  for(const k of ['outUniverse','lines','pixels','priority','fps','gamma','ctrlUniverse','ctrlAddress'])b[k]=+$(k).value;
+  post('/api/config',b).then(r=>{INFO.cfg=r.cfg;fillCfg(r.cfg);$('msg').textContent='Uložené, výstup beží s novým nastavením.';setTimeout(()=>$('msg').textContent='',4000)})
+  .catch(()=>{$('msg').textContent='Uloženie zlyhalo.'})});
+$('srcDmx').onclick=()=>post('/api/source',{source:'dmx'}).then(r=>{source=r.source;paint()});
+$('srcMan').onclick=()=>post('/api/source',{source:'manual',copy:true}).then(r=>{source=r.source;paint()});
+
+// blinder flash v manuáli: kanál Blinder na 255, po pustení späť
+let flashPrev=null;
+const BL=()=>INFO.channels.findIndex(c=>c.k==='blind');
+const fl=on=>{if(source!=='manual')return;const i=BL();
+  if(on&&flashPrev===null){flashPrev=values[i]||0;post('/api/manual',{i,v:255})}
+  if(!on&&flashPrev!==null){post('/api/manual',{i,v:flashPrev});flashPrev=null}
+  $('flash').dataset.on=on?1:0};
+$('flash').addEventListener('pointerdown',e=>{e.preventDefault();fl(true)});
+for(const ev of ['pointerup','pointerleave','pointercancel'])$('flash').addEventListener(ev,()=>fl(false));
+addEventListener('keydown',e=>{if((e.key==='b'||e.key==='B')&&!e.repeat&&!/INPUT|SELECT/.test(e.target.tagName))fl(true)});
+addEventListener('keyup',e=>{if(e.key==='b'||e.key==='B')fl(false)});
+addEventListener('blur',()=>fl(false));
+
+// náhľad
+const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1,frame=null;
+const resize=()=>{dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;draw()};
+const ro=new ResizeObserver(resize);ro.observe($('stage'));
+function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  if(!frame)return;
+  const{lines,n,px}=frame,left=W<520?34:48,rowH=H/lines,pw=(W-left-14)/n,bh=Math.max(3,Math.min(16,rowH*.34));
+  ctx.font='600 12px -apple-system,Arial,sans-serif';ctx.textBaseline='middle';
+  const u0=INFO?INFO.cfg.outUniverse:1;
+  for(let li=0;li<lines;li++){
+    const y=rowH*li+rowH/2;ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle='#6b6e78';ctx.fillText('U'+(u0+li),6,y);
+    ctx.fillStyle='#111216';ctx.fillRect(left-3,y-bh/2-3,pw*n+6,bh+6);
+    ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<n;i++){const p=(li*n+i)*4,w=px[p+3];
+      const r=Math.min(255,px[p]+w),g=Math.min(255,px[p+1]+w*.96),b=Math.min(255,px[p+2]+w*.88);
+      const xp=left+i*pw,ww=Math.max(1,pw-(pw>4?1:0));
+      if(w>2){ctx.fillStyle=`rgb(${w},${w},${w})`;ctx.fillRect(xp,y+bh/2+5,ww,3)}
+      if(r+g+b<3)continue;
+      ctx.fillStyle=`rgba(${r|0},${g|0},${b|0},.16)`;ctx.fillRect(xp-pw*.6,y-bh*1.5,pw*2.2,bh*3);
+      ctx.fillStyle=`rgb(${r|0},${g|0},${b|0})`;ctx.fillRect(xp,y-bh/2,ww,bh)}
+  }
+}
+
+function connect(){
+  const es=new EventSource('/events');
+  es.addEventListener('frame',e=>{const d=e.data,a=d.indexOf(','),b=d.indexOf(',',a+1);
+    const bin=atob(d.slice(b+1)),px=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)px[i]=bin.charCodeAt(i);
+    frame={lines:+d.slice(0,a),n:+d.slice(a+1,b),px};requestAnimationFrame(draw)});
+  es.addEventListener('status',e=>{const s=JSON.parse(e.data);
+    source=s.source;
+    if(source==='dmx'||!values.length)values=s.values;
+    $('inDot').className='dot '+(s.inputOk?'ok':'bad');
+    $('inTxt').textContent=s.inputOk?`Titan: ${s.pps} pkt/s`:(s.lastAgo===null?'Titan: žiadny signál':`Titan: ticho ${Math.round(s.lastAgo/1000)} s`);
+    $('outDot').className='dot '+(s.outFps>0&&!s.sendErrors?'ok':'bad');
+    $('outTxt').textContent=`Výstup: ${s.outFps} fps`+(s.sendErrors?`, chyby ${s.sendErrors}`:'');
+    $('seen').textContent='Prijaté universy na sieti: '+(s.seen.length?s.seen.map(x=>x.replace('sacn:','sACN ').replace('artnet:','Art-Net ')).join(', '):'žiadne')+(s.error?` · chyba: ${s.error}`:'');
+    paint()});
+  es.onerror=()=>{$('inTxt').textContent='Aplikácia nebeží';$('inDot').className='dot bad';$('outDot').className='dot bad'};
+}
+
+fetch('/api/info').then(r=>r.json()).then(info=>{INFO=info;source=info.cfg.source;buildFaders();buildPresets();fillCfg(info.cfg);paint();connect()});
+}
+</script>
+</body>
+</html>
