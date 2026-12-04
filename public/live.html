@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pixel Live">
+<meta name="theme-color" content="#09090b">
+<title>Pixel Engine Live</title>
+<style>
+:root{color-scheme:dark;--bg:#09090b;--panel:#141519;--line:#26272e;--ink:#ecedf0;--mute:#9a9ca6;--acc:#ff3352;--ok:#2fe05a;--f:#1c1d23}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none}
+button{font-family:inherit;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{padding:12px max(2vw,12px) 20px;display:grid;gap:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar h1{font-size:22px;margin:0 8px 0 0;letter-spacing:-.01em}
+.b{min-height:48px;padding:0 16px;border-radius:10px;border:1px solid #33353d;background:var(--f);font-size:16px;font-weight:600;white-space:nowrap}
+.b[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.b.link{background:transparent;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+select{min-height:48px;font:600 16px inherit;font-family:inherit;background:var(--f);color:var(--ink);border:1px solid #33353d;border-radius:10px;padding:0 10px}
+.bpm{display:flex;align-items:center;gap:8px;padding:0 4px 0 12px;border:1px solid #33353d;border-radius:10px;background:var(--f);min-height:48px}
+.bpm b{font:700 24px/1 -apple-system,Arial,sans-serif;font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
+.bpm small{color:var(--mute)}
+.bpm .b{min-height:40px;border-radius:8px;background:#262833}
+.sp{flex:1}
+.bo[aria-pressed=true]{background:#000;border-color:var(--acc);color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.dmx{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:#1d2340;border:1px solid #3b4a8a;border-radius:10px;padding:10px 14px}
+.dmx.on{display:flex}
+.stage{position:relative;height:clamp(140px,22vh,220px);background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.beat{position:absolute;right:10px;top:8px;display:flex;gap:4px}
+.beat i{width:10px;height:10px;border-radius:2px;background:#2a2b33}
+.beat i.on{background:var(--acc)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:12px;align-items:start}
+.pnl{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.pnl h2{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.pad{position:relative;min-height:84px;border-radius:10px;border:1px solid #30323b;background:var(--f);text-align:left;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-size:15px;font-weight:600;line-height:1.2;overflow:hidden}
+.pad i{position:absolute;inset:0 0 auto 0;height:8px}
+.pad.cur{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.pad.user{border-color:#4a3f8a}
+.pad em{position:absolute;top:14px;right:8px;font-style:normal;font-size:12px;font-weight:700;background:var(--ok);color:#000;border-radius:4px;padding:0 5px;display:none}
+.pad.inauto em{display:block}
+.pads.pick .pad{opacity:.55}.pads.pick .pad.inauto{opacity:1}
+.faders{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.fd{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.fd output{color:var(--mute);font-variant-numeric:tabular-nums;font-weight:500}
+.vf{position:relative;width:100%;max-width:54px;height:220px;border-radius:10px;background:#0f1014;border:1px solid #30323b;touch-action:none;overflow:hidden}
+.vf span{position:absolute;left:0;right:0;bottom:0;background:var(--c,#ecedf0);opacity:.85}
+.vf.off{opacity:.4}
+.cols{display:grid;gap:6px;margin-top:12px}
+.cols div{display:grid;grid-template-columns:62px repeat(10,minmax(0,1fr));gap:5px;align-items:center}
+.cols small{color:var(--mute);font-size:13px}
+.sw{aspect-ratio:1;min-height:30px;border-radius:8px;border:2px solid transparent}
+.sw.on{border-color:#fff}
+.holds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hold{min-height:84px;border-radius:12px;border:1px solid #4a4c56;background:var(--f);font-size:18px;font-weight:700;touch-action:none}
+.hold.on{background:#f3f1ea;color:#000}
+.hint{color:var(--mute);font-size:13px;margin:8px 0 0}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.pads{grid-template-columns:repeat(2,minmax(0,1fr))}.vf{height:170px}.bar h1{width:100%}.cols div{grid-template-columns:52px repeat(10,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <h1>Pixel Live</h1>
+    <div class="bpm"><b id="bpm">–</b><small>BPM</small><button class="b" type="button" id="tap">Tap</button><button class="b" type="button" id="lock" aria-pressed="false" title="Predvoľby nemenia tempo">Zámok</button></div>
+    <button class="b" type="button" id="auto" aria-pressed="false">Auto</button>
+    <select id="bars" aria-label="Auto: počet taktov"><option value="1">každý takt</option><option value="2">2 takty</option><option value="4">4 takty</option><option value="8">8 taktov</option><option value="16">16 taktov</option><option value="32">32 taktov</option></select>
+    <button class="b" type="button" id="rnd" aria-pressed="false">Náhodne</button>
+    <button class="b" type="button" id="nxt">Ďalšia</button>
+    <select id="fade" aria-label="Prelínanie"><option value="0">prelínanie 0 s</option><option value="0.5">0,5 s</option><option value="1">1 s</option><option value="2">2 s</option><option value="4">4 s</option><option value="8">8 s</option></select>
+    <span class="sp"></span>
+    <button class="b bo" type="button" id="bo" aria-pressed="false">Blackout</button>
+    <a class="b link" href="/">Nastavenia</a>
+  </div>
+  <div class="dmx" id="dmx"><span>Teraz ovláda <b>Titan</b>. Predvoľby, fadery a farby prevezmú ovládanie.</span><button class="b" type="button" id="take">Prevziať ovládanie</button></div>
+  <div class="stage" id="stage"><canvas id="cv" aria-label="Náhľad líšt"></canvas><div class="beat" id="beat"></div></div>
+
+  <div class="main">
+    <section class="pnl">
+      <h2><span>Predvoľby</span><button class="b" type="button" id="pick" aria-pressed="false" style="min-height:38px;font-size:14px">Vybrať do Auto</button></h2>
+      <div class="pads" id="pads"></div>
+      <p class="hint" id="pickHint">Ťuknutie spustí predvoľbu s prelínaním. Auto ich strieda podľa tempa, zelené A = je v zozname Auto.</p>
+    </section>
+    <div style="display:grid;gap:12px">
+      <section class="pnl">
+        <div class="holds">
+          <button class="hold" type="button" data-h="blind">Blinder</button>
+          <button class="hold" type="button" data-h="strobe">Strobo</button>
+          <button class="hold" type="button" data-h="wsync">W strobo</button>
+        </div>
+        <p class="hint">Svieti, kým držíš. Klávesy B, S, W, tempo T.</p>
+      </section>
+      <section class="pnl">
+        <div class="faders" id="faders"></div>
+        <div class="cols" id="cols"></div>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
+let INFO=null,K={},values=[],live=null,PRE=null,source='dmx',picking=false,frame=null;
+
+/* fadery */
+const FD=[['dim','Dimmer','#ecedf0'],['size','Veľkosť','#9a9ca6'],['phase','Fáza','#9a9ca6'],['mR','R','#ff3030'],['mG','G','#2fe05a'],['mB','B','#3d6bff'],['mW','W','#f3f1ea']];
+let q=null,busy=false;
+function send(i,v){q={i,v};if(busy)return;busy=true;const go=()=>{const x=q;q=null;post('/api/manual',x).finally(()=>{if(q)go();else busy=false})};go()}
+function buildFaders(){
+  $('faders').innerHTML=FD.map(([k,n,c])=>`<div class="fd"><div class="vf" data-k="${k}" style="--c:${c}" role="slider" aria-label="${n}" aria-valuemin="0" aria-valuemax="255" tabindex="0"><span></span></div>${n}<output data-o="${k}">0</output></div>`).join('');
+  for(const el of $('faders').querySelectorAll('.vf')){
+    const k=el.dataset.k;let drag=false;
+    const set=e=>{const r=el.getBoundingClientRect();const v=Math.round(Math.max(0,Math.min(1,(r.bottom-e.clientY)/r.height))*255);values[K[k]]=v;paintFaders();send(K[k],v)};
+    el.addEventListener('pointerdown',e=>{if(source!=='manual')take();drag=true;el.setPointerCapture(e.pointerId);set(e)});
+    el.addEventListener('pointermove',e=>{if(drag)set(e)});
+    el.addEventListener('pointerup',()=>drag=false);el.addEventListener('pointercancel',()=>drag=false);
+    el.addEventListener('keydown',e=>{const d=e.key==='ArrowUp'?8:e.key==='ArrowDown'?-8:0;if(!d)return;e.preventDefault();const v=Math.max(0,Math.min(255,(values[K[k]]||0)+d));values[K[k]]=v;paintFaders();send(K[k],v)});
+  }
+}
+function paintFaders(){for(const[k]of FD){const v=values[K[k]]||0,el=$('faders').querySelector(`[data-k="${k}"]`);el.firstChild.style.height=(v/2.55)+'%';el.setAttribute('aria-valuenow',v);el.classList.toggle('off',source!=='manual');
+  $('faders').querySelector(`[data-o="${k}"]`).textContent=Math.round(v/2.55)+'%'}}
+
+/* farby */
+const CL=['#ff0000','#ff5a00','#ffb000','#ffff00','#00ff40','#00ffd0','#00a0ff','#0020ff','#8000ff','#ff00a0','#ffffff','#000000'];
+const C1=CL.filter(c=>c!=='#000000').slice(0,10),C2=[...CL.slice(0,9),'#000000'];
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+function buildCols(){
+  $('cols').innerHTML=[['c1','Farba 1',C1],['c2','Farba 2',C2]].map(([k,n,L])=>`<div><small>${n}</small>${L.map(c=>`<button class="sw" type="button" data-c="${k}" data-v="${c}" style="background:${c}" aria-label="${n} ${c}"></button>`).join('')}</div>`).join('');
+  $('cols').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;if(source!=='manual')take();const k=b.dataset.c,[r,g,bl]=hx(b.dataset.v);
+    values[K[k+'r']]=r;values[K[k+'g']]=g;values[K[k+'b']]=bl;post('/api/manual',{values}).then(x=>{values=x.values;paintCols()})};
+}
+function paintCols(){for(const b of $('cols').querySelectorAll('.sw')){const k=b.dataset.c,[r,g,bl]=hx(b.dataset.v);b.classList.toggle('on',values[K[k+'r']]===r&&values[K[k+'g']]===g&&values[K[k+'b']]===bl)}}
+
+/* predvoľby */
+const sw=v=>{const c=k=>`rgb(${v[k+'r']||0},${v[k+'g']||0},${v[k+'b']||0})`;return v.fx>=32&&v.fx<48?'linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f)':`linear-gradient(90deg,${c('c1')},${c('c2')})`};
+function renderPads(){
+  const all=[...PRE.builtin,...PRE.user];
+  $('pads').innerHTML=all.map(p=>`<button class="pad${p.builtin?'':' user'}" type="button" data-id="${esc(p.id)}"><i style="background:${sw(p.values)}"></i><em>A</em>${esc(p.name)}</button>`).join('');
+  paintPads();
+}
+function paintPads(){if(!live)return;const ids=new Set(live.playlist.ids);
+  for(const b of $('pads').children){b.classList.toggle('cur',b.dataset.id===live.current);b.classList.toggle('inauto',ids.has(b.dataset.id))}
+  $('pads').classList.toggle('pick',picking)}
+$('pads').onclick=e=>{const b=e.target.closest('.pad');if(!b)return;const id=b.dataset.id;
+  if(picking){const ids=live.playlist.ids.includes(id)?live.playlist.ids.filter(x=>x!==id):[...live.playlist.ids,id];setLive({playlist:{ids}});return}
+  post('/api/presets/apply',{id}).then(r=>{if(r.values){values=r.values;source=r.source;live=r.live;paintAll()}})};
+$('pick').onclick=()=>{picking=!picking;$('pick').setAttribute('aria-pressed',picking);$('pick').textContent=picking?'Hotovo':'Vybrať do Auto';
+  $('pickHint').textContent=picking?'Ťuknutím pridáš alebo odoberieš predvoľbu zo zoznamu Auto.':'Ťuknutie spustí predvoľbu s prelínaním. Auto ich strieda podľa tempa, zelené A = je v zozname Auto.';paintPads()};
+
+/* horná lišta */
+const setLive=b=>post('/api/live',b).then(l=>{live=l;paintAll()});
+$('auto').onclick=()=>{if(!live.playlist.on&&!live.playlist.ids.length){picking=false;$('pick').click();return}setLive({playlist:{on:!live.playlist.on}})};
+$('bars').onchange=e=>setLive({playlist:{bars:+e.target.value}});
+$('rnd').onclick=()=>setLive({playlist:{random:!live.playlist.random}});
+$('nxt').onclick=()=>post('/api/live/next').then(l=>{live=l;paintAll()});
+$('fade').onchange=e=>setLive({fadeTime:+e.target.value});
+$('lock').onclick=()=>setLive({tempoLock:!live.tempoLock});
+$('bo').onclick=()=>setLive({blackout:!live.blackout});
+const take=()=>post('/api/source',{source:'manual',copy:true}).then(r=>{source=r.source;values=r.values;paintAll()});
+$('take').onclick=take;
+let taps=[];
+const tap=()=>{const n=performance.now();taps=taps.filter(t=>n-t<2500);taps.push(n);
+  if(taps.length>=2){const bpm=Math.round(60000*(taps.length-1)/(n-taps[0])*10)/10;post('/api/tap',{bpm}).then(r=>{values=r.values;live=r.live;source='manual';paintAll()})}};
+$('tap').addEventListener('pointerdown',e=>{e.preventDefault();tap()});
+
+/* držané tlačidlá: opakované potvrdenie, server pustí samo po 1,5 s */
+const holdT={};
+function hold(k,on){const el=document.querySelector(`[data-h="${k}"]`);el.classList.toggle('on',on);clearInterval(holdT[k]);
+  post('/api/hold',{k,on});if(on)holdT[k]=setInterval(()=>post('/api/hold',{k,on:true}),500)}
+for(const el of document.querySelectorAll('.hold')){const k=el.dataset.h;
+  el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);hold(k,true)});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>{if(holdT[k])hold(k,false),holdT[k]=0})}
+const KEYS={b:'blind',s:'strobe',w:'wsync'};
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||e.repeat)return;const k=KEYS[e.key.toLowerCase()];if(k)hold(k,true);else if(e.key.toLowerCase()==='t')tap()});
+addEventListener('keyup',e=>{const k=KEYS[e.key.toLowerCase()];if(k){hold(k,false);holdT[k]=0}});
+addEventListener('blur',()=>{for(const k in holdT)if(holdT[k]){hold(k,false);holdT[k]=0}});
+
+function paintAll(){
+  if(!live)return;
+  $('bpm').textContent=live.bpm;
+  $('auto').setAttribute('aria-pressed',live.playlist.on);$('auto').textContent=live.playlist.on?'Auto zap.':'Auto';
+  $('rnd').setAttribute('aria-pressed',live.playlist.random);$('bars').value=live.playlist.bars;
+  $('fade').value=[0,0.5,1,2,4,8].reduce((a,b)=>Math.abs(b-live.fadeTime)<Math.abs(a-live.fadeTime)?b:a);
+  $('bo').setAttribute('aria-pressed',live.blackout);$('lock').setAttribute('aria-pressed',!!live.tempoLock);
+  $('dmx').classList.toggle('on',source!=='manual');
+  const n=live.playlist.on?Math.min(live.bars,8):0;
+  const tk=Math.floor(live.beat/4)*n/Math.max(1,live.bars);
+  $('beat').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<=tk?'on':''}"></i>`).join('');
+  paintFaders();paintCols();paintPads();
+}
+
+/* náhľad */
+const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1;
+const ro=new ResizeObserver(()=>{dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;draw()});ro.observe($('stage'));
+function draw(){
+  if(!INFO||!W)return;const B=INFO.cfg.bars;
+  let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const r of B){const t=r.angle*Math.PI/180;for(const i of [0,r.pixels-1]){const x=r.x+Math.cos(t)*i,y=r.y+Math.sin(t)*i;a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}}
+  const m=18,s=Math.min((W-2*m)/Math.max(c-a,1),(H-2*m)/Math.max(d-b,1),14),ox=W/2-(a+c)/2*s,oy=H/2-(b+d)/2*s,th=Math.max(3,Math.min(12,s*2.4)),pw=Math.max(1,s>3?s-1:s);
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  const tot=B.reduce((t,r)=>t+r.pixels,0),px=frame&&frame.length===tot*4?frame:null;let pi=0;
+  for(const r of B){ctx.save();ctx.translate(ox+r.x*s,oy+r.y*s);ctx.rotate(r.angle*Math.PI/180);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#0f1014';ctx.fillRect(-s/2-2,-th/2-2,r.pixels*s+4,th+4);ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<r.pixels;i++,pi++){if(!px)continue;const p=pi*4,w=px[p+3],R=Math.min(255,px[p]+w)|0,G=Math.min(255,px[p+1]+w*.96)|0,Bl=Math.min(255,px[p+2]+w*.88)|0;if(R+G+Bl<3)continue;
+      ctx.fillStyle=`rgba(${R},${G},${Bl},.16)`;ctx.fillRect(i*s-s*1.1,-th*1.4,s*2.2,th*2.8);ctx.fillStyle=`rgb(${R},${G},${Bl})`;ctx.fillRect(i*s-s/2,-th/2,pw,th)}
+    ctx.restore()}
+}
+
+function connect(){
+  const es=new EventSource('/events');
+  es.addEventListener('frame',e=>{const d=e.data,i=d.indexOf(','),bin=atob(d.slice(i+1)),px=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)px[j]=bin.charCodeAt(j);frame=px;requestAnimationFrame(draw)});
+  es.addEventListener('status',e=>{const s=JSON.parse(e.data);source=s.source;live=s.live;if(!busy)values=s.values;
+    if(s.layoutRev!==INFO.rev){INFO.rev=s.layoutRev;fetch('/api/info').then(r=>r.json()).then(i=>{INFO={...i,rev:s.layoutRev};draw()})}
+    paintAll()});
+  es.onerror=()=>{fetch('/pair/status',{cache:'no-store'}).then(r=>r.json()).then(s=>{if(s.status!=='approved'){es.close();location.href='/live'}}).catch(()=>{})};
+}
+Promise.all([fetch('/api/info').then(r=>r.json()),fetch('/api/presets').then(r=>r.json()),fetch('/api/live').then(r=>r.json())]).then(([info,pl,l])=>{
+  INFO={...info,rev:null};PRE=pl;live=l;source=info.cfg.source;K={};info.channels.forEach((c,i)=>K[c.k]=i);values=info.channels.map(c=>c.d);
+  document.title='Pixel Live v'+info.version;buildFaders();buildCols();renderPads();paintAll();connect()});
+}
+</script>
+</body>
+</html>

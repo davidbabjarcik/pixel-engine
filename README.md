@@ -1,8 +1,7 @@
 # Pixel Engine
 
-Pixelové efekty pre LED lišty ovládané z Avolites Titan.
-Titan posiela 26 DMX kanálov (jedna „riadiaca fixture“), aplikácia z nich počíta efekty
-a posiela sACN do jednej alebo viacerých LED nôd.
+Pixelové efekty pre LED lišty. Ovládať ich môžeš z Avolites Titan (26 DMX kanálov, jedna „riadiaca fixture“)
+alebo **úplne bez pultu** z ovládacieho pultu v aplikácii, aj z iPadu. Výstup ide cez sACN do jednej alebo viacerých LED nôd.
 
 ```
 Titan ──sACN/Art-Net, 1 universe──▶ Pixel Engine (Mac) ──sACN──▶ LED noda 1, noda 2, …
@@ -35,12 +34,12 @@ Stiahni balík pre svoj systém. Node.js je v ňom pribalený, nič netreba inš
    Kým aplikácia beží, Mac nezaspí.
 
 Rozhranie otvoríš aj z iPadu alebo mobilu na tej istej sieti, adresu vypíše okno pri štarte.
-Nastavenia (`config.json`), vlastné predvoľby (`presets.json`) a povolené zariadenia (`devices.json`) sú v priečinku aplikácie. Pri prechode
+Nastavenia (`config.json`), posledný stav (`state.json`), vlastné predvoľby (`presets.json`) a povolené zariadenia (`devices.json`) sú v priečinku aplikácie. Pri prechode
 na novú verziu ich skopíruj do nového priečinka.
 
 ### Webový náhľad
 
-`node tools/build-demo.js` vytvorí `dist/demo.html`, ktorý sa otvorí v ľubovoľnom prehliadači aj na mobile.
+`node tools/build-demo.js` vytvorí `dist/demo/` (nastavenia aj pult), ktorý sa otvorí v ľubovoľnom prehliadači aj na mobile.
 Beží v ňom rovnaký engine, ale nič neposiela do siete.
 
 ### Zo zdrojákov
@@ -100,7 +99,24 @@ podľa toho zistíš, aké číslo universe Titan naozaj posiela (pri Art-Nete b
 Tip: v Titane si sprav palety na efekty a W strobo režimy, mastre R G B W a Blinder daj na fadery,
 Blinder aj na flash tlačidlo.
 
-## 5. Ovládanie z iPadu alebo mobilu
+## 5. Bez Titanu: ovládací pult (Live)
+
+Tlačidlo **Ovládací pult** v hlavičke, alebo adresa `/live` (napr. `http://192.168.1.20:8080/live` z iPadu).
+
+- **Predvoľby ako veľké tlačidlá**: ťuknutie spustí predvoľbu s **prelínaním** (0–8 s, výber hore).
+- **Tap** tempo a **Zámok** tempa: kým je zámok zapnutý, predvoľby nemenia tempo (Tap ho zapne sám).
+- **Auto**: strieda vybrané predvoľby každý 1–32 taktov podľa tempa, po poradí alebo **Náhodne**.
+  Predvoľby do Auto vyberieš tlačidlom **Vybrať do Auto** (zelené A). **Ďalšia** prepne hneď.
+- **Blinder, Strobo, W strobo**: svieti, kým držíš (aj viac prstami naraz). Na klávesnici B, S, W, tempo T.
+  Ak iPad stratí spojenie počas držania, efekt sa po 1,5 s sám vypne.
+- **Blackout** zhasne výstup (aj keď ovláda Titan).
+- Fadery Dimmer, Veľkosť, Fáza a mastre R G B W, rýchle farby pre farbu 1 a 2.
+- Keď ovláda Titan, pult to ukáže. Ťuknutie na predvoľbu, fader alebo **Prevziať ovládanie** prepne na vlastné ovládanie.
+
+Aplikácia si pamätá posledný stav (`state.json`) aj zdroj ovládania, takže po reštarte svieti tak, ako svietila.
+Ak ju chceš používať len bez Titanu, prepni raz hore na **Manuál** a zostane tak.
+
+## 6. Ovládanie z iPadu alebo mobilu
 
 1. iPad pripoj na **tú istú sieť** ako počítač s aplikáciou (rovnaká Wi‑Fi alebo router).
 2. Na počítači v aplikácii nájdeš panel **Ovládanie z iPadu alebo mobilu** s adresou
@@ -116,7 +132,7 @@ Blinder aj na flash tlačidlo.
 - Povoľovanie sa dá vypnúť (zaškrtávatko v paneli), potom môže ovládať ktokoľvek v sieti. Neodporúča sa.
 - Povolené zariadenia sú v `devices.json`.
 
-## 6. Rozloženie líšt
+## 7. Rozloženie líšt
 
 Náhľad hore je zároveň editor. Klikni **Upraviť rozloženie**:
 
@@ -134,7 +150,7 @@ Náhľad hore je zároveň editor. Klikni **Upraviť rozloženie**:
 V tabuľke **Lišty** nastavíš pre každú lištu IP nody, universe, štartovaciu adresu, počet pixelov,
 skupinu a uhol. Viac krátkych líšt sa zmestí do jedného universe cez rôzne adresy. Zmeny sa ukladajú hneď.
 
-## 7. Predvoľby
+## 8. Predvoľby
 
 24 vstavaných predvolieb (padajúca hviezda, hviezdny dážď, dúha, oheň, W strobo…). Predvoľba
 mení len efekt a farby, dimmer, mastre R G B W a blinder nechá tak. Klik na predvoľbu prepne do Manuálu.
@@ -142,7 +158,7 @@ mení len efekt a farby, dimmer, mastre R G B W a blinder nechá tak. Klik na pr
 **Vlastné predvoľby:** nastav efekt (fadermi alebo z Titanu), napíš názov a **Uložiť aktuálny stav**.
 Ukladajú sa do `presets.json`. Hodnoty faderov po výbere predvoľby môžeš prepísať do paliet v Titane.
 
-## 8. Manuálny režim
+## 9. Manuálny režim
 
 Prepínač **Manuál** v hornej lište: fadery v aplikácii ovládajú výstup priamo, Titan sa ignoruje.
 Hodí sa na test lišt a nody bez pultu. Pri prepnutí sa prevezmú aktuálne hodnoty z Titanu.

@@ -1,5 +1,15 @@
 # Zmeny
 
+## 0.4.0
+- **Ovládací pult (Live)** na `/live` pre použitie bez Titanu, optimalizovaný pre iPad: predvoľby ako veľké tlačidlá,
+  fadery, rýchle farby, Blinder / Strobo / W strobo kým držíš, Blackout.
+- **Prelínanie** medzi predvoľbami (0–8 s), skutočné prelínanie výstupu.
+- **Auto**: striedanie vybraných predvolieb každých 1–32 taktov, po poradí alebo náhodne.
+- **Tap tempo** a **zámok tempa** (predvoľby potom nemenia tempo).
+- Posledný stav sa pamätá aj po reštarte (`state.json`).
+- Držané tlačidlá sa po strate spojenia samy pustia.
+- Kód: spoločné jadro `core.js` pre aplikáciu aj webový náhľad.
+
 ## 0.3.0
 - **Ovládanie z iPadu / mobilu po sieti** s povoľovaním: nové zariadenie požiada o prístup,
   na počítači sa zobrazí lišta s tlačidlami Povoliť / Zamietnuť. Povolené zariadenia sa pamätajú (`devices.json`).

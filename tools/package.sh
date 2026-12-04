@@ -14,7 +14,7 @@ for f in "node-$NODEV-win-x64.zip" "node-$NODEV-darwin-arm64.tar.gz" "node-$NODE
   grep " $f\$" "SHASUMS256-$NODEV.txt" | sha256sum -c - >/dev/null
 done
 cd - >/dev/null
-FILES="server.js engine.js net.js presets.js presets-builtin.js config.js devices.js package.json public README.md CHANGELOG.md test.js"
+FILES="server.js engine.js net.js presets.js presets-builtin.js config.js devices.js core.js package.json public README.md CHANGELOG.md test.js"
 build() { # $1 = win|mac
   local T; T="$(mktemp -d)"; local D="$T/pixel-engine"; mkdir -p "$D/runtime"
   cp -r $FILES "$D/"

@@ -7,6 +7,7 @@ const DEF = {
   mode: 'RGBW', order: 'RGBW', gamma: 1, target: '', localIp: '', priority: 150, fps: 40, outPort: SACN_PORT,
   input: 'sacn', ctrlUniverse: 9, ctrlAddress: 1, inPort: 0,
   source: 'dmx', httpPort: 8080, cid: '', mapping: 'groups', bars: null, requireApproval: true,
+  fadeTime: 1, tempoLock: false, playlist: { on: false, ids: [], bars: 8, random: false },
 };
 const MAX_BARS = 128;
 
@@ -36,6 +37,14 @@ function validate(c) {
   c.localIp = String(c.localIp || '').trim(); if (c.localIp && !isIp(c.localIp)) c.localIp = '';
   c.mapping = E.MAPPINGS[c.mapping] ? c.mapping : 'groups';
   c.requireApproval = c.requireApproval !== false;
+  c.fadeTime = num(c.fadeTime, 0, 10, 1);
+  c.tempoLock = !!c.tempoLock;
+  const pl = c.playlist && typeof c.playlist === 'object' ? c.playlist : {};
+  c.playlist = {
+    on: !!pl.on, random: !!pl.random,
+    bars: [1, 2, 4, 8, 16, 32].includes(Number(pl.bars)) ? Number(pl.bars) : 8,
+    ids: Array.isArray(pl.ids) ? [...new Set(pl.ids.map(String).filter(s => s.length <= 40))].slice(0, 200) : [],
+  };
   const bars = Array.isArray(c.bars) ? c.bars.slice(0, MAX_BARS) : defaultBars({});
   c.bars = bars.map((b, i) => {
     b = b && typeof b === 'object' ? b : {};

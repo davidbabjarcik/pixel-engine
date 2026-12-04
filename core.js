@@ -1,0 +1,170 @@
+'use strict';
+// Jadro aplikácie: stav (manuál, DMX z Titanu, držané tlačidlá, blackout, prelínanie, Auto),
+// výpočet snímky a API, ktoré nepotrebuje sieť ani súbory. Používa ho server aj webový náhľad.
+const E = require('./engine');
+const PB = require('./presets-builtin');
+const { validate } = require('./config');
+
+const K = E.KEY;
+const bpmToDmx = b => Math.max(0, Math.min(255, Math.round((b - 10) * 255 / 230)));
+const ease = k => k * k * (3 - 2 * k);
+
+// presets: { list(), get(id), add(name, values), remove(id) }
+// hooks: onCfg(cfg) uložiť nastavenia, onState({manual,current}) uložiť stav
+function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0 = null }) {
+  const NCH = E.CHANNELS.length;
+  cfg = validate({ ...cfg });
+  const dmxIn = new Uint8Array(NCH);
+  const manual = Uint8Array.from(E.CHANNELS.map(c => c.d));
+  if (state0 && Array.isArray(state0.manual) && state0.manual.length === NCH) manual.set(state0.manual.map(v => Math.max(0, Math.min(255, v | 0))));
+  let current = state0 && typeof state0.current === 'string' ? state0.current : '';
+  const fadeFrom = new Uint8Array(NCH), wA = new Uint8Array(NCH), wB = new Uint8Array(NCH);
+  // držané tlačidlá: čas posledného „drží“; ovládač to posiela opakovane, inak sa po 1,5 s pustí samo
+  const holds = { blind: 0, strobe: 0, wsync: 0 };
+  const held = k => holds[k] && Date.now() - holds[k] < 1500;
+  let fade = null, blackout = false, rA, rB, layoutRev = 0, now = 0, lastTime = null, beats = 0;
+  let lastInput = 0, inputCount = 0;
+
+  const build = () => { rA = E.makeRenderer(cfg); rB = E.makeRenderer(cfg); layoutRev++; };
+  build();
+  const saveState = () => onState({ manual: Array.from(manual), current });
+  const inputActive = () => Date.now() - lastInput < 2500;
+  const active = () => (cfg.source === 'manual' ? manual : dmxIn);
+
+  function withHolds(src, dst) {
+    dst.set(src);
+    if (held('blind')) dst[K.blind] = 255;
+    if (held('strobe')) dst[K.strobe] = Math.max(dst[K.strobe], 200);
+    if (held('wsync')) { dst[K.wsm] = 51; dst[K.wsi] = 255; dst[K.wsr] = Math.max(dst[K.wsr], 150); }
+    return dst;
+  }
+  function toManual() {
+    if (cfg.source === 'manual') return;
+    if (inputActive()) manual.set(dmxIn); // prevezmi z Titanu len ak naozaj prichádza signál
+    cfg.source = 'manual'; onCfg(cfg);
+  }
+  function apply(id, fadeSec) {
+    const p = presets.get(String(id));
+    if (!p) return false;
+    toManual();
+    fadeFrom.set(manual);
+    const keepBpm = manual[K.bpm];
+    PB.applyTo(p, manual);
+    if (cfg.tempoLock) manual[K.bpm] = keepBpm; // naťukané tempo platí pre všetky predvoľby
+    const dur = Number.isFinite(Number(fadeSec)) ? Math.max(0, Math.min(10, Number(fadeSec))) : cfg.fadeTime;
+    fade = dur > 0 ? { start: now, dur } : null;
+    current = p.id; beats = 0; saveState();
+    return true;
+  }
+  function next() {
+    const ids = cfg.playlist.ids.filter(id => presets.get(id));
+    if (!ids.length) return false;
+    let id;
+    if (cfg.playlist.random && ids.length > 1) { do id = ids[Math.floor(Math.random() * ids.length)]; while (id === current); }
+    else id = ids[(ids.indexOf(current) + 1) % ids.length];
+    return apply(id);
+  }
+
+  // time v sekundách (monotónny)
+  function frame(time) {
+    const dt = lastTime === null ? 0 : Math.max(0, Math.min(1, time - lastTime));
+    lastTime = time; now = time;
+    const man = cfg.source === 'manual';
+    if (man && cfg.playlist.on) {
+      beats += dt * E.decode(manual).bpm / 60;
+      if (beats >= cfg.playlist.bars * 4) { beats = 0; next(); }
+    }
+    let out;
+    if (fade && man) {
+      const k = Math.min(1, (time - fade.start) / fade.dur), m = ease(k);
+      const a = rA(withHolds(fadeFrom, wA), time);
+      out = rB(withHolds(manual, wB), time);
+      for (let p = 0; p < out.packets.length; p++) {
+        const x = a.packets[p].data, y = out.packets[p].data;
+        for (let i = 0; i < y.length; i++) y[i] = Math.round(x[i] + (y[i] - x[i]) * m);
+      }
+      const x = a.preview, y = out.preview;
+      for (let i = 0; i < y.length; i++) y[i] = Math.round(x[i] + (y[i] - x[i]) * m);
+      if (k >= 1) fade = null;
+    } else {
+      out = rB(withHolds(active(), wB), time);
+    }
+    if (blackout) { for (const p of out.packets) p.data.fill(0); out.preview.fill(0); }
+    return out;
+  }
+
+  function live() {
+    return {
+      tempoLock: cfg.tempoLock, blackout, holds: { blind: !!held('blind'), strobe: !!held('strobe'), wsync: !!held('wsync') }, fadeTime: cfg.fadeTime, playlist: cfg.playlist, current,
+      fading: !!fade, bpm: Math.round(E.decode(active()).bpm), beat: Math.floor(beats), bars: cfg.playlist.bars,
+    };
+  }
+
+  // jednoduché API: vráti { code, body } alebo null, ak cestu nepozná
+  function api(method, url, b = {}) {
+    const r = (body, code = 200) => ({ code, body });
+    if (method === 'POST' && url === '/api/manual') {
+      if (Array.isArray(b.values)) b.values.slice(0, NCH).forEach((v, i) => { manual[i] = Math.max(0, Math.min(255, v | 0)); });
+      if (Number.isInteger(b.i) && b.i >= 0 && b.i < NCH) manual[b.i] = Math.max(0, Math.min(255, b.v | 0));
+      saveState();
+      return r({ values: Array.from(manual) });
+    }
+    if (method === 'POST' && url === '/api/source') {
+      if (b.source === 'manual') { if (b.copy) toManual(); else { cfg.source = 'manual'; onCfg(cfg); } }
+      else { cfg.source = 'dmx'; fade = null; onCfg(cfg); }
+      return r({ source: cfg.source, values: Array.from(manual) });
+    }
+    if (url === '/api/presets' && method === 'GET') return r(presets.list());
+    if (url === '/api/presets' && method === 'POST') { presets.add(b.name, active()); return r(presets.list()); }
+    if (url === '/api/presets/apply' && method === 'POST') {
+      if (!apply(b.id, b.fade)) return r({ error: 'Predvoľba neexistuje' }, 404);
+      return r({ source: cfg.source, values: Array.from(manual), live: live() });
+    }
+    if (url.startsWith('/api/presets/') && method === 'DELETE') {
+      const id = decodeURIComponent(url.slice(13));
+      presets.remove(id);
+      if (cfg.playlist.ids.includes(id)) { cfg.playlist.ids = cfg.playlist.ids.filter(x => x !== id); onCfg(cfg); }
+      return r(presets.list());
+    }
+    if (url === '/api/live' && method === 'GET') return r(live());
+    if (url === '/api/live' && method === 'POST') {
+      if (typeof b.blackout === 'boolean') blackout = b.blackout;
+      const c = {};
+      if (b.fadeTime !== undefined) c.fadeTime = b.fadeTime;
+      if (typeof b.tempoLock === 'boolean') c.tempoLock = b.tempoLock;
+      if (b.playlist && typeof b.playlist === 'object') c.playlist = { ...cfg.playlist, ...b.playlist };
+      if (Object.keys(c).length) {
+        const wasOn = cfg.playlist.on;
+        cfg = validate({ ...cfg, ...c }); onCfg(cfg);
+        if (cfg.playlist.on && !wasOn) { beats = 0; toManual(); if (!cfg.playlist.ids.includes(current)) next(); }
+      }
+      return r(live());
+    }
+    if (url === '/api/live/next' && method === 'POST') { next(); return r(live()); }
+    if (url === '/api/hold' && method === 'POST') {
+      if (b.k in holds) holds[b.k] = b.on ? Date.now() : 0;
+      return r(live());
+    }
+    if (url === '/api/tap' && method === 'POST') {
+      const bpm = Number(b.bpm);
+      if (bpm >= 10 && bpm <= 240) {
+        toManual(); manual[K.bpm] = bpmToDmx(bpm); saveState();
+        if (!cfg.tempoLock) { cfg = validate({ ...cfg, tempoLock: true }); onCfg(cfg); }
+      }
+      return r({ values: Array.from(manual), live: live() });
+    }
+    return null;
+  }
+
+  return {
+    get cfg() { return cfg; },
+    setCfg(next) { cfg = validate({ ...cfg, ...next, cid: cfg.cid }); build(); onCfg(cfg); return cfg; },
+    setDmx(data, address) { const a = address - 1; for (let i = 0; i < NCH; i++) dmxIn[i] = data[a + i] || 0; inputCount++; lastInput = Date.now(); },
+    input: () => ({ count: inputCount, last: lastInput, ok: inputActive() }),
+    values: () => Array.from(active()),
+    layoutRev: () => layoutRev,
+    frame, live, api, apply, next,
+  };
+}
+
+module.exports = { createCore, bpmToDmx };

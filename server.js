@@ -1,5 +1,5 @@
 'use strict';
-// Pixel Engine: Titan -> (sACN/Art-Net, 26 kanálov) -> efekty -> sACN na jednu alebo viac LED nôd
+// Pixel Engine: Titan (alebo vlastné ovládanie) -> efekty -> sACN na jednu alebo viac LED nôd
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -7,60 +7,58 @@ const crypto = require('crypto');
 const E = require('./engine');
 const N = require('./net');
 const { PresetStore } = require('./presets');
-const { DEF, defaultBars, validate } = require('./config');
+const { DEF, defaultBars } = require('./config');
 const { DeviceStore } = require('./devices');
+const { createCore } = require('./core');
 const VERSION = require('./package.json').version;
 
 const CFG_PATH = process.env.PXENG_CONFIG || path.join(__dirname, 'config.json');
-const PRESET_PATH = process.env.PXENG_PRESETS || path.join(path.dirname(CFG_PATH), 'presets.json');
+const DIR = path.dirname(CFG_PATH);
+const PRESET_PATH = process.env.PXENG_PRESETS || path.join(DIR, 'presets.json');
+const STATE_PATH = process.env.PXENG_STATE || path.join(DIR, 'state.json');
+const readJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
+
 function loadCfg() {
-  let c = {};
-  try { c = JSON.parse(fs.readFileSync(CFG_PATH, 'utf8')); } catch (e) { /* prvé spustenie */ }
+  let c = readJson(CFG_PATH) || {};
   if (!Array.isArray(c.bars)) c.bars = defaultBars(c); // prechod z 0.1.0
   delete c.lines; delete c.pixels; delete c.outUniverse;
   c = { ...DEF, ...c };
   if (!/^[0-9a-f]{32}$/.test(c.cid)) c.cid = crypto.randomBytes(16).toString('hex');
   return c;
 }
-let cfg = validate(loadCfg());
-const save = () => { try { fs.writeFileSync(CFG_PATH, JSON.stringify(cfg, null, 2)); } catch (e) { console.error('Neviem uložiť config:', e.message); } };
-save();
+const writeCfg = c => { try { fs.writeFileSync(CFG_PATH, JSON.stringify(c, null, 2)); } catch (e) { console.error('Neviem uložiť config:', e.message); } };
+let stateT = null, stateLast = null;
+const flushState = () => { clearTimeout(stateT); stateT = null; if (stateLast) { try { fs.writeFileSync(STATE_PATH, JSON.stringify(stateLast)); } catch (e) { /* ignor */ } stateLast = null; } };
+const writeState = s => { stateLast = s; clearTimeout(stateT); stateT = setTimeout(flushState, 1000); };
+
 const presets = new PresetStore(PRESET_PATH);
-const devices = new DeviceStore(process.env.PXENG_DEVICES || path.join(path.dirname(CFG_PATH), 'devices.json'));
+const devices = new DeviceStore(process.env.PXENG_DEVICES || path.join(DIR, 'devices.json'));
+const core = createCore({ cfg: loadCfg(), presets, onCfg: writeCfg, onState: writeState, state0: readJson(STATE_PATH) });
+let cfg = () => core.cfg;
+writeCfg(cfg());
 
-const NCH = E.CHANNELS.length;
-const dmxIn = new Uint8Array(NCH);
-const manual = Uint8Array.from(E.CHANNELS.map(c => c.d));
-let inputCount = 0, lastInput = 0, seen = new Map(), lastError = '';
-let render, sender, receiver, loop, frames = 0, outFps = 0, lastPreview = null, layoutRev = 0;
+let seen = new Map(), lastError = '', sender, receiver, loop, frames = 0, outFps = 0, lastPreview = null;
 const t0 = process.hrtime.bigint();
+const onSeen = (kind, u) => { if (kind === 'error') { lastError = String(u); return; } seen.set(kind + ':' + u, Date.now()); };
+const onData = data => core.setDmx(data, cfg().ctrlAddress);
 
-function onSeen(kind, u) { if (kind === 'error') { lastError = String(u); return; } seen.set(kind + ':' + u, Date.now()); }
-function onData(data) {
-  const a = cfg.ctrlAddress - 1;
-  for (let i = 0; i < NCH; i++) dmxIn[i] = data[a + i] || 0;
-  inputCount++; lastInput = Date.now();
-}
-
-function buildRenderer() { render = E.makeRenderer(cfg); layoutRev++; }
 function startNet() {
   stopNet();
-  sender = new N.SacnSender({ cid: cfg.cid, priority: cfg.priority, localIp: cfg.localIp, port: cfg.outPort });
-  const inOpts = { universe: cfg.ctrlUniverse, localIp: cfg.localIp };
-  if (cfg.inPort) inOpts.port = cfg.inPort;
-  receiver = cfg.input === 'artnet' ? N.artnetReceiver(inOpts, onData, onSeen) : N.sacnReceiver(inOpts, onData, onSeen);
+  const c = cfg();
+  sender = new N.SacnSender({ cid: c.cid, priority: c.priority, localIp: c.localIp, port: c.outPort });
+  const inOpts = { universe: c.ctrlUniverse, localIp: c.localIp };
+  if (c.inPort) inOpts.port = c.inPort;
+  receiver = c.input === 'artnet' ? N.artnetReceiver(inOpts, onData, onSeen) : N.sacnReceiver(inOpts, onData, onSeen);
   lastError = '';
 }
 function stopNet() { if (sender) sender.close(); if (receiver) receiver.close(); sender = receiver = null; }
 function startLoop() {
-  if (loop) clearTimeout(loop);
   let next = Date.now();
   const tick = () => {
-    const time = Number(process.hrtime.bigint() - t0) / 1e9;
-    const out = render(cfg.source === 'manual' ? manual : dmxIn, time);
+    const out = core.frame(Number(process.hrtime.bigint() - t0) / 1e9);
     if (sender) for (const p of out.packets) sender.send(p.universe, p.data, p.target);
     lastPreview = out.preview; frames++;
-    next += 1000 / cfg.fps; const now = Date.now();
+    next += 1000 / cfg().fps; const now = Date.now();
     if (next < now - 200) next = now;
     loop = setTimeout(tick, Math.max(0, next - now));
   };
@@ -68,20 +66,20 @@ function startLoop() {
 }
 setInterval(() => { outFps = frames; frames = 0; }, 1000);
 let pps = 0, lastCount = 0;
-setInterval(() => { pps = inputCount - lastCount; lastCount = inputCount; }, 1000);
+setInterval(() => { const n = core.input().count; pps = n - lastCount; lastCount = n; }, 1000);
 
 function status() {
-  const now = Date.now();
+  const now = Date.now(), inp = core.input();
   for (const [k, t] of seen) if (now - t > 5000) seen.delete(k);
   return {
-    source: cfg.source, inputOk: now - lastInput < 2500, pps, lastAgo: lastInput ? now - lastInput : null,
-    outFps, values: Array.from(cfg.source === 'manual' ? manual : dmxIn), layoutRev,
+    source: cfg().source, inputOk: inp.ok, pps, lastAgo: inp.last ? now - inp.last : null,
+    outFps, values: core.values(), layoutRev: core.layoutRev(),
     seen: [...seen.keys()].sort(), error: lastError, sendErrors: sender ? sender.errors : 0,
-    pending: devices.pendingCount(),
+    pending: devices.pendingCount(), live: core.live(),
   };
 }
 
-// ---------- HTTP / UI ----------
+// ---------- HTTP ----------
 const clients = new Set();
 const PUBLIC = path.join(__dirname, 'public');
 function body(req) {
@@ -103,22 +101,20 @@ function isLocal(req) {
   if (LOCAL_IPS) return LOCAL_IPS.includes(ip);
   return ip === '::1' || ip.startsWith('127.') || N.ipv4List().some(a => a.address === ip);
 }
-function cookie(req) {
-  const m = /(?:^|;\s*)pxeng_dev=([0-9a-f]{48})/.exec(req.headers.cookie || '');
-  return m ? m[1] : '';
-}
+function cookie(req) { const m = /(?:^|;\s*)pxeng_dev=([0-9a-f]{48})/.exec(req.headers.cookie || ''); return m ? m[1] : ''; }
 const setCookie = (res, tok) => res.setHeader('Set-Cookie', `${COOKIE}=${tok}; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly`);
 function sendFile(res, f, type) {
   res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
   fs.createReadStream(path.join(PUBLIC, f)).pipe(res);
 }
-const urls = () => N.ipv4List().map(a => ({ name: a.name, url: `http://${a.address}:${cfg.httpPort}` }));
+const urls = () => N.ipv4List().map(a => ({ name: a.name, url: `http://${a.address}:${cfg().httpPort}` }));
+const PAGES = { '/': 'index.html', '/index.html': 'index.html', '/live': 'live.html', '/live.html': 'live.html' };
 
 const server = http.createServer(async (req, res) => {
   const url = req.url.split('?')[0];
   try {
     const local = isLocal(req), tok = cookie(req);
-    const allowed = local || !cfg.requireApproval || !!devices.isApproved(tok);
+    const allowed = local || !cfg().requireApproval || !!devices.isApproved(tok);
     if (req.method === 'GET' && url === '/qrcode.js') return sendFile(res, 'qrcode.js', 'text/javascript; charset=utf-8');
     // párovanie: zariadenie požiada, PC povolí
     if (url === '/pair/status') return json(res, { status: allowed ? 'approved' : devices.status(tok) });
@@ -131,62 +127,33 @@ const server = http.createServer(async (req, res) => {
       return json(res, { status: 'pending' });
     }
     if (!allowed) {
-      if (req.method === 'GET' && (url === '/' || url === '/index.html')) return sendFile(res, 'pair.html', 'text/html; charset=utf-8');
+      if (req.method === 'GET' && PAGES[url]) return sendFile(res, 'pair.html', 'text/html; charset=utf-8');
       return json(res, { error: 'Zariadenie nie je povolené' }, 401);
     }
-    if (req.method === 'GET' && (url === '/' || url === '/index.html')) return sendFile(res, 'index.html', 'text/html; charset=utf-8');
+    if (req.method === 'GET' && PAGES[url]) return sendFile(res, PAGES[url], 'text/html; charset=utf-8');
     if (req.method === 'GET' && url === '/api/info') {
-      return json(res, { version: VERSION, cfg, channels: E.CHANNELS, fx: E.FX, slot: E.SLOT, mappings: E.MAPPINGS, interfaces: N.ipv4List(), local, urls: urls() });
+      return json(res, { version: VERSION, cfg: cfg(), channels: E.CHANNELS, fx: E.FX, slot: E.SLOT, mappings: E.MAPPINGS, interfaces: N.ipv4List(), local, urls: urls() });
     }
     // správa zariadení len z počítača, kde aplikácia beží
     if (url.startsWith('/api/devices')) {
       if (!local) return json(res, { error: 'Zariadenia sa spravujú len na počítači s aplikáciou' }, 403);
-      if (req.method === 'GET') return json(res, { ...devices.list(), requireApproval: cfg.requireApproval, urls: urls() });
+      const out = () => ({ ...devices.list(), requireApproval: cfg().requireApproval, urls: urls() });
+      if (req.method === 'GET') return json(res, out());
       const b = await body(req), act = url.slice(13);
       if (act === 'approve') devices.approve(String(b.id));
       else if (act === 'deny') devices.deny(String(b.id));
       else if (act === 'remove') { const t = devices.remove(String(b.id)); if (t) for (const c of clients) if (c.tok === t) c.end(); }
-      else if (act === 'require') { cfg.requireApproval = !!b.on; save(); }
-      return json(res, { ...devices.list(), requireApproval: cfg.requireApproval, urls: urls() });
+      else if (act === 'require') core.setCfg({ requireApproval: !!b.on });
+      return json(res, out());
     }
     if (req.method === 'POST' && url === '/api/config') {
       const b = await body(req);
       if (!local) delete b.requireApproval;
-      const old = cfg;
-      cfg = validate({ ...cfg, ...b, cid: cfg.cid });
-      save(); buildRenderer();
-      if (NET_KEYS.some(k => old[k] !== cfg[k])) startNet();
-      return json(res, { cfg, restartNeeded: cfg.httpPort !== old.httpPort });
-    }
-    if (req.method === 'POST' && url === '/api/manual') {
-      const b = await body(req);
-      if (Array.isArray(b.values)) b.values.slice(0, NCH).forEach((v, i) => { manual[i] = Math.max(0, Math.min(255, v | 0)); });
-      if (Number.isInteger(b.i) && b.i >= 0 && b.i < NCH) manual[b.i] = Math.max(0, Math.min(255, b.v | 0));
-      return json(res, { values: Array.from(manual) });
-    }
-    if (req.method === 'POST' && url === '/api/source') {
-      const b = await body(req);
-      cfg.source = b.source === 'manual' ? 'manual' : 'dmx'; save();
-      if (b.copy && cfg.source === 'manual' && Date.now() - lastInput < 2500) manual.set(dmxIn);
-      return json(res, { source: cfg.source, values: Array.from(manual) });
-    }
-    if (url === '/api/presets' && req.method === 'GET') return json(res, presets.list());
-    if (url === '/api/presets' && req.method === 'POST') {
-      const b = await body(req);
-      presets.add(b.name, cfg.source === 'manual' ? manual : dmxIn);
-      return json(res, presets.list());
-    }
-    if (url.startsWith('/api/presets/') && req.method === 'DELETE') {
-      presets.remove(decodeURIComponent(url.slice(13)));
-      return json(res, presets.list());
-    }
-    if (url === '/api/presets/apply' && req.method === 'POST') {
-      const b = await body(req); const p = presets.get(String(b.id));
-      if (!p) return json(res, { error: 'Predvoľba neexistuje' }, 404);
-      // z Titanu prevezmi hodnoty (mastre, dimmer) len ak naozaj prichádza signál
-      if (cfg.source !== 'manual') { if (Date.now() - lastInput < 2500) manual.set(dmxIn); cfg.source = 'manual'; save(); }
-      presets.apply(p, manual);
-      return json(res, { source: cfg.source, values: Array.from(manual) });
+      delete b.source; delete b.playlist; delete b.fadeTime; delete b.tempoLock;
+      const old = cfg();
+      const c = core.setCfg(b);
+      if (NET_KEYS.some(k => old[k] !== c[k])) startNet();
+      return json(res, { cfg: c, restartNeeded: c.httpPort !== old.httpPort });
     }
     if (req.method === 'GET' && url === '/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
@@ -194,13 +161,17 @@ const server = http.createServer(async (req, res) => {
       res.tok = tok; clients.add(res); req.on('close', () => clients.delete(res));
       return;
     }
+    if (url.startsWith('/api/')) {
+      const r = core.api(req.method, url, req.method === 'POST' ? await body(req) : {});
+      if (r) return json(res, r.body, r.code);
+    }
     res.writeHead(404); res.end('Nenájdené');
   } catch (e) { json(res, { error: e.message }, 400); }
 });
 
 setInterval(() => {
   if (!clients.size || !lastPreview) return;
-  const msg = `event: frame\ndata: ${layoutRev},${Buffer.from(lastPreview).toString('base64')}\n\n`;
+  const msg = `event: frame\ndata: ${core.layoutRev()},${Buffer.from(lastPreview).toString('base64')}\n\n`;
   for (const c of clients) c.write(msg);
 }, 50);
 setInterval(() => {
@@ -209,20 +180,23 @@ setInterval(() => {
   for (const c of clients) c.write(msg);
 }, 250);
 
-buildRenderer(); startNet(); startLoop();
-server.listen(cfg.httpPort, () => {
-  console.log(`Pixel Engine ${VERSION} beží. Otvor http://localhost:${cfg.httpPort}`);
+startNet(); startLoop();
+server.listen(cfg().httpPort, () => {
+  const c = cfg();
+  console.log(`Pixel Engine ${VERSION} beží. Otvor http://localhost:${c.httpPort}  (ovládací pult: http://localhost:${c.httpPort}/live)`);
   for (const u of urls()) console.log(`  z iPadu / mobilu na tej istej sieti: ${u.url}  (${u.name})`);
-  console.log(cfg.requireApproval ? '  Nové zariadenie treba povoliť v aplikácii na tomto počítači.' : '  Pozor: povoľovanie zariadení je vypnuté, ovládať môže ktokoľvek v sieti.');
-  const nodes = [...new Set(cfg.bars.map(b => b.target || cfg.target || 'multicast'))];
-  console.log(`Vstup: ${cfg.input} universe ${cfg.ctrlUniverse}, adresa ${cfg.ctrlAddress}. Výstup: ${cfg.bars.length} líšt -> ${nodes.join(', ')}`);
+  console.log(c.requireApproval ? '  Nové zariadenie treba povoliť v aplikácii na tomto počítači.' : '  Pozor: povoľovanie zariadení je vypnuté, ovládať môže ktokoľvek v sieti.');
+  const nodes = [...new Set(c.bars.map(b => b.target || c.target || 'multicast'))];
+  console.log(`Zdroj: ${c.source === 'manual' ? 'vlastné ovládanie' : `Titan, ${c.input} universe ${c.ctrlUniverse}, adresa ${c.ctrlAddress}`}. Výstup: ${c.bars.length} líšt -> ${nodes.join(', ')}`);
 });
 server.on('error', e => { console.error('HTTP chyba:', e.message); process.exit(1); });
 const bye = () => {
   if (loop) clearTimeout(loop); loop = null;
+  flushState();
   const quit = () => { stopNet(); process.exit(0); };
   setTimeout(quit, 500);
-  const us = [...new Map(cfg.bars.map(b => [(b.target || cfg.target) + '|' + b.universe, { u: b.universe, t: b.target || cfg.target }])).values()];
+  const c = cfg();
+  const us = [...new Map(c.bars.map(b => [(b.target || c.target) + '|' + b.universe, { u: b.universe, t: b.target || c.target }])).values()];
   if (sender) sender.terminate(us, quit); else quit();
 };
 process.on('SIGINT', bye); process.on('SIGTERM', bye);
