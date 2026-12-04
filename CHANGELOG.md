@@ -1,5 +1,18 @@
 # Zmeny
 
+## 0.2.0
+- **Rozloženie líšt:** voľné umiestnenie, ťahanie myšou, otáčanie, otočenie smeru dát, rýchle tvary
+  (pod sebou, zvislo, čiara, had, dva stĺpce, vejár, hviezda).
+- **Spájanie líšt** po 2/3/4 alebo všetky do jednej línie (skupiny).
+- **Mapovanie efektu** po skupinách alebo priestorovo (vodorovne, zvislo, od stredu).
+- **Viac nôd:** každá lišta môže mať vlastnú IP nody, universe a štartovaciu adresu.
+- Nové efekty **Padajúca hviezda** (biela hlava, farebné trblietavé častice) a **Hviezdny dážď**, ďalej **Pulz** a **Náhodné farby**.
+- 24 vstavaných predvolieb, **vlastné predvoľby** (uloženie a mazanie, `presets.json`).
+- Verzia v hlavičke aplikácie a v `/api/info`.
+- **Zmena personality:** kanál 7 Efekt má teraz 16 hodnôt na efekt (0–15 Chase, 16–31 Vlna, …),
+  miesto na ďalšie efekty bez ďalších zmien. Kanál 10 je fáza medzi skupinami.
+- Oprava: predvoľba bez signálu z Titanu už nezhasne výstup.
+
 ## 0.1.0
 - Prvá verzia: 9 efektov, 26-kanálová riadiaca fixture pre Titan.
 - Vstup sACN / Art-Net, výstup sACN 8 universov, RGBW / RGB.

@@ -1,12 +1,13 @@
 'use strict';
-// Efektový engine: z 26 DMX kanálov (riadiaca fixture v Titane) počíta RGBW pre všetky pixely.
+// Efektový engine: z 26 DMX kanálov (riadiaca fixture v Titane) počíta RGBW pre všetky lišty podľa rozloženia.
 
-const FX = ['Chase', 'Vlna', 'Dúha', 'Iskry', 'Oheň', 'Meteor', 'Bloky', 'Plazma', 'Prelínanie'];
-const SLOT = Math.floor(256 / FX.length); // 28 DMX hodnôt na efekt
+const FX = ['Chase', 'Vlna', 'Dúha', 'Iskry', 'Oheň', 'Meteor', 'Bloky', 'Plazma', 'Prelínanie',
+  'Padajúca hviezda', 'Hviezdny dážď', 'Pulz', 'Náhodné farby'];
+const SLOT = 16; // 16 DMX hodnôt na efekt, miesto na 16 efektov bez zmeny personality
 const WSM = ['Vypnuté', 'Sync', 'Random pixely', 'Random segmenty', 'Random lišty'];
 const DIRS = ['Zľava doprava', 'Sprava doľava', 'Od stredu von', 'Zvonku do stredu'];
+const MAPPINGS = { groups: 'Po skupinách líšt', x: 'Priestor vodorovne', y: 'Priestor zvislo', radial: 'Priestor od stredu' };
 
-// k: kľúč, n: názov, r: rozsah pre Personality Builder, d: predvolená hodnota v manuálnom režime
 const CHANNELS = [
   { k: 'dim', n: 'Dimmer', r: '0–255', d: 255 },
   { k: 'mR', n: 'Master R', r: '0–255', d: 255 },
@@ -17,7 +18,7 @@ const CHANNELS = [
   { k: 'fx', n: 'Efekt', r: FX.map((f, i) => `${i * SLOT}–${i === FX.length - 1 ? 255 : i * SLOT + SLOT - 1} ${f}`).join(', '), d: SLOT },
   { k: 'bpm', n: 'Tempo', r: '0–255 = 10–240 BPM (1 cyklus = 1 takt)', d: 122 },
   { k: 'size', n: 'Veľkosť', r: '0–255', d: 80 },
-  { k: 'phase', n: 'Fáza medzi lištami', r: '0–255 = 0–360°', d: 40 },
+  { k: 'phase', n: 'Fáza medzi skupinami', r: '0–255 = 0–360°', d: 40 },
   { k: 'dir', n: 'Smer', r: DIRS.map((d, i) => `${i * 64}–${i * 64 + 63} ${d}`).join(', '), d: 0 },
   { k: 'wings', n: 'Wings', r: '0–255 = 1–8 (po 32)', d: 0 },
   { k: 'blocks', n: 'Blocks', r: '0–255 = 1–32 px', d: 0 },
@@ -35,6 +36,7 @@ const CHANNELS = [
   { k: 'wsi', n: 'W strobo intenzita', r: '0–255', d: 255 },
   { k: 'wsd', n: 'W random hustota', r: '0–255', d: 50 },
 ];
+const KEY = Object.fromEntries(CHANNELS.map((c, i) => [c.k, i]));
 
 const fract = x => x - Math.floor(x);
 const hash = (a, b) => fract(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453);
@@ -42,7 +44,6 @@ const noise = (x, s) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const hsv = (h, s, v) => { const f = n => { const k = (n + h * 6) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5), f(3), f(1)]; };
 
-// DMX hodnoty -> stav efektu
 function decode(v) {
   const g = i => (v[i] || 0);
   return {
@@ -63,22 +64,44 @@ function decode(v) {
   };
 }
 
-// Jeden pixel -> [r,g,b,w] 0..1 (pred mastrami a dimmerom)
-function pixel(S, i, n, li, T, t, time) {
+// Padajúca hviezda: biela hlava (W), za ňou chvost farebných trblietavých častíc (farba 1 a 2)
+const WHITE = [1, 1, 1];
+function star(xx, hid, li, cyc, len, du, time, C1, C2, out) {
+  const n = Math.floor(cyc);
+  const pos = fract(cyc) * (1 + len + du * 4) - du * 2;
+  const d = pos - xx; // > 0 = za hlavou
+  if (d < -du * 2.5) return;
+  if (d < 0) { const g = Math.max(0, 1 + d / (du * 2.5)) * .35; if (g > out[3]) out[3] = g; return; }
+  if (d < du * 1.6) { out[3] = 1; out[0] = Math.max(out[0], .55); out[1] = Math.max(out[1], .55); out[2] = Math.max(out[2], .55); return; }
+  if (d > len) return;
+  const f = d / len;
+  // jadro chvosta: krátky plynulý prechod bielej do farby 1
+  if (f < .12) { const k = 1 - f / .12; const c = mix(C1, WHITE, k * .7); out[0] = Math.max(out[0], c[0]); out[1] = Math.max(out[1], c[1]); out[2] = Math.max(out[2], c[2]); out[3] = Math.max(out[3], k * .5); }
+  // častice: náhodne rozhodené, blikajú a dohasínajú s odstupom od hlavy
+  const s = hash(hid * 1.37 + 3, li * 31 + n * 7.1);
+  if (s < .2 + .55 * (1 - f)) {
+    const tw = .5 + .5 * Math.sin(time * (9 + s * 23) + s * 60);
+    const b = Math.pow(1 - f, 1.4) * (.35 + .65 * tw);
+    const c = mix(C1, C2, hash(hid * 2.1, li + n * 3.3));
+    out[0] = Math.max(out[0], c[0] * b); out[1] = Math.max(out[1], c[1] * b); out[2] = Math.max(out[2], c[2] * b);
+  }
+}
+
+// x: pozícia 0..1 (už kvantovaná blokmi), hid: identita pixelu pre náhodu, li: index skupiny, du: veľkosť pixelu v x
+function pixel(S, x, hid, li, du, T, t, time) {
   const sz = S.size, C1 = S.c1, C2 = S.c2;
-  const k = Math.floor(i / S.blocks) * S.blocks;
-  const x = n > 1 ? k / (n - 1) : 0;
   const wg = S.wings; const seg = Math.min(wg - 1, Math.floor(x * wg)); let xx = x * wg - seg; if (seg % 2) xx = 1 - xx;
   if (S.dir === 1) xx = 1 - xx; else if (S.dir === 2) xx = Math.abs(xx - .5) * 2; else if (S.dir === 3) xx = 1 - Math.abs(xx - .5) * 2;
+  const dux = du * wg * (S.dir >= 2 ? 2 : 1);
   t += li * S.phase;
-  let c, v;
+  let c, v, w = 0;
   switch (S.fx) {
     case 0: { const d = fract(xx - t); v = d < sz * .5 ? 1 - d / (sz * .5) : 0; c = mix(C2, C1, v); break; }
     case 1: { v = .5 + .5 * Math.sin(2 * Math.PI * (xx / (sz * 1.2 + .05) - t)); c = mix(C2, C1, v); break; }
     case 2: { c = hsv(fract(xx / (sz * 1.5 + .05) - t), 1, 1); break; }
     case 3: {
-      const cyc = T * (.5 + sz * 2) + hash(k, li + 1); const nn = Math.floor(cyc), f = cyc - nn;
-      v = hash(k * 7.13 + nn, li * 3.7) < .35 ? Math.pow(1 - f, 3) : 0; c = mix(C2, C1, v); if (v > .85) c = mix(c, [1, 1, 1], (v - .85) * 6); break;
+      const cyc = T * (.5 + sz * 2) + hash(hid, li + 1); const nn = Math.floor(cyc), f = cyc - nn;
+      v = hash(hid * 7.13 + nn, li * 3.7) < .35 ? Math.pow(1 - f, 3) : 0; c = mix(C2, C1, v); if (v > .85) c = mix(c, WHITE, (v - .85) * 6); break;
     }
     case 4: {
       let h = noise(xx * (6 + sz * 10) - time * 2.2, li * 11) * .6 + noise(xx * 28 - time * 5.5, li * 11 + 5) * .4;
@@ -87,62 +110,125 @@ function pixel(S, i, n, li, T, t, time) {
     }
     case 5: {
       const ph = fract(t * .5), pos = 1 - Math.abs(ph * 2 - 1), go = ph < .5; const d = go ? pos - xx : xx - pos;
-      v = d < 0 ? Math.max(0, 1 + d * 80) : Math.exp(-d / (sz * .35 + .01)); c = mix(C2, C1, v); if (d >= 0 && d < .012) c = mix(c, [1, 1, 1], .7); break;
+      v = d < 0 ? Math.max(0, 1 + d / (dux * 1.5)) : Math.exp(-d / (sz * .35 + .01)); c = mix(C2, C1, v); if (d >= 0 && d < dux * 1.5) c = mix(c, WHITE, .7); break;
     }
     case 6: { const b = Math.floor(xx / (sz * .5 + .02)); v = (b + Math.floor(t * 4)) % 2 ? 1 : 0; c = mix(C2, C1, v); break; }
     case 7: { v = noise(xx / (sz * .6 + .04) + t * 2, li * 5) * .65 + noise(xx * 3 - t * 3, li * 5 + 9) * .35; v = .5 + .5 * Math.sin(v * 9); c = mix(C2, C1, v); break; }
-    default: { v = 1 - Math.abs(2 * fract(xx - t) - 1); c = mix(C2, C1, v); }
+    case 8: { v = 1 - Math.abs(2 * fract(xx - t) - 1); c = mix(C2, C1, v); break; }
+    case 9: case 10: {
+      const o = [0, 0, 0, 0], len = .08 + sz * .9;
+      if (S.fx === 9) star(xx, hid, li, t, len, dux, time, C1, C2, o);
+      else for (let s = 0; s < 3; s++) star(xx, hid, li * 3 + s, t * (.8 + hash(s, li) * .7) + hash(li, s + 1), len * .6, dux, time, C1, C2, o);
+      c = [o[0], o[1], o[2]]; w = o[3]; break;
+    }
+    case 11: { v = Math.exp(-fract(t * 4) * (2 + (1 - sz) * 10)); c = mix(C2, C1, v); break; }
+    default: { // náhodné farby po segmentoch, zmena každú dobu
+      const sg = Math.floor(xx / (sz * .5 + .02)), sl = Math.floor(t * 4);
+      c = hsv(hash(sg + li * 17.3, sl * 1.71), .9 + .1 * hash(sg, sl), 1);
+    }
   }
-  let r = c[0], g = c[1], b = c[2], w = 0;
-  if (S.wx > 0) { const m = Math.min(r, g, b) * S.wx; r -= m; g -= m; b -= m; w = m; }
+  let r = c[0], g = c[1], b = c[2];
+  if (S.wx > 0) { const m = Math.min(r, g, b) * S.wx; r -= m; g -= m; b -= m; w = Math.max(w, m); }
   if (S.spark > 0) {
-    const cyc = time * 6 + hash(i, li * 13); const nn = Math.floor(cyc);
-    if (hash(i * 3.1 + nn, li + .5) < S.spark * .18) w = Math.max(w, Math.pow(1 - (cyc - nn), 2));
+    const cyc = time * 6 + hash(hid, li * 13); const nn = Math.floor(cyc);
+    if (hash(hid * 3.1 + nn, li + .5) < S.spark * .18) w = Math.max(w, Math.pow(1 - (cyc - nn), 2));
   }
   w = Math.max(w, S.blind);
   if (S.wsm > 0) {
     const rate = 1 + S.wsr * 24, ph = time * rate, slot = Math.floor(ph), on = ph - slot < .3;
     if (S.wsm === 1) { if (on) w = Math.max(w, S.wsi); }
     else {
-      const unit = S.wsm === 2 ? i : S.wsm === 3 ? Math.floor(i / 8) : 0;
+      const unit = S.wsm === 2 ? hid : S.wsm === 3 ? Math.floor(hid / 8) : 0;
       if (on && hash(unit * 1.7 + li * 311 + .3, slot * .913) < .03 + S.wsd * .6) w = Math.max(w, S.wsi);
     }
   }
   return [r, g, b, w];
 }
 
-// cfg: { lines, pixels, mode:'RGB'|'RGBW', order:'RGBW'|'GRBW'|..., gamma }
-// Vracia render(values, time) -> { universes: Buffer[], preview: Uint8Array (RGBW kanonicky) }
+// Geometria: kde leží každý pixel každej lišty (jednotka = rozstup pixelov)
+function barPoints(b) {
+  const a = b.angle * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a);
+  return i => [b.x + cx * i, b.y + cy * i];
+}
+
+// cfg: { mode, order, gamma, target, mapping, bars:[{pixels,target,universe,address,reverse,group,x,y,angle}] }
+// render(values, time) -> { packets:[{target, universe, data}], preview: Uint8Array RGBW v poradí líšt }
 function makeRenderer(cfg) {
   const ch = cfg.mode === 'RGB' ? 3 : 4;
   const order = [...cfg.order.slice(0, ch)].map(c => 'RGBW'.indexOf(c));
   const lut = new Uint8Array(1024);
   for (let i = 0; i < 1024; i++) lut[i] = Math.round(Math.pow(i / 1023, cfg.gamma || 1) * 255);
   const q = x => lut[Math.max(0, Math.min(1023, Math.round(x * 1023)))];
-  const universes = Array.from({ length: cfg.lines }, () => Buffer.alloc(Math.min(512, cfg.pixels * ch)));
-  const preview = new Uint8Array(cfg.lines * cfg.pixels * 4);
+  const bars = cfg.bars;
+  const P = bars.reduce((s, b) => s + b.pixels, 0);
+
+  // skupiny (spojené lišty) v poradí čísla skupiny, lišty v skupine v poradí zoznamu
+  const gnums = [...new Set(bars.map(b => b.group))].sort((a, b) => a - b);
+  const gIndex = new Map(gnums.map((g, i) => [g, i]));
+  const gLen = new Map(gnums.map(g => [g, bars.filter(b => b.group === g).reduce((s, b) => s + b.pixels, 0)]));
+
+  // priestorové súradnice
+  const pts = []; let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const b of bars) { const f = barPoints(b); for (let i = 0; i < b.pixels; i++) { const p = f(i); pts.push(p); minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); } }
+  const cxm = (minX + maxX) / 2, cym = (minY + maxY) / 2;
+  let maxR = 0; for (const p of pts) maxR = Math.max(maxR, Math.hypot(p[0] - cxm, p[1] - cym));
+
+  const LI = new Int32Array(P), K = new Int32Array(P), N = new Int32Array(P), U = new Float32Array(P);
+  const BUF = new Int32Array(P), OFF = new Int32Array(P);
+  const bufs = [], bufKey = new Map();
+  const mapping = MAPPINGS[cfg.mapping] ? cfg.mapping : 'groups';
+  const spatialR = mapping === 'x' ? Math.ceil(maxX - minX) + 1 : mapping === 'y' ? Math.ceil(maxY - minY) + 1 : mapping === 'radial' ? Math.ceil(maxR) + 1 : 0;
+  const run = new Map(gnums.map(g => [g, 0]));
+  let pi = 0;
+  for (const b of bars) {
+    const target = b.target || cfg.target || '';
+    const key = target + '|' + b.universe;
+    if (!bufKey.has(key)) { bufKey.set(key, bufs.length); bufs.push({ target, universe: b.universe, data: Buffer.alloc(512), len: 0 }); }
+    const bi = bufKey.get(key), bo = bufs[bi];
+    bo.len = Math.max(bo.len, Math.min(512, b.address - 1 + b.pixels * ch));
+    const k0 = run.get(b.group); run.set(b.group, k0 + b.pixels);
+    for (let i = 0; i < b.pixels; i++, pi++) {
+      LI[pi] = gIndex.get(b.group); K[pi] = k0 + i; N[pi] = gLen.get(b.group);
+      const p = pts[pi];
+      U[pi] = mapping === 'x' ? (maxX > minX ? (p[0] - minX) / (maxX - minX) : 0)
+        : mapping === 'y' ? (maxY > minY ? (p[1] - minY) / (maxY - minY) : 0)
+          : mapping === 'radial' ? (maxR > 0 ? Math.hypot(p[0] - cxm, p[1] - cym) / maxR : 0) : 0;
+      BUF[pi] = bi;
+      const slot = b.reverse ? b.pixels - 1 - i : i;
+      OFF[pi] = b.address - 1 + slot * ch;
+    }
+  }
+  for (const b of bufs) if (b.len % 2) b.len++;
+  const packets = bufs.map(b => ({ target: b.target, universe: b.universe, data: b.data.subarray(0, Math.min(512, b.len)) }));
+  const preview = new Uint8Array(P * 4);
   const px = new Array(4);
-  return function render(values, time) {
+  const spatial = mapping !== 'groups';
+
+  function render(values, time) {
     const S = decode(values);
     const T = time * S.bpm / 60, t = T / 4;
     const gate = S.strobe > 0 ? (fract(time * (1 + S.strobe / 255 * 18)) < .35 ? 1 : 0) : 1;
     const dim = S.dim * gate;
-    const n = cfg.pixels;
-    for (let li = 0; li < cfg.lines; li++) {
-      const buf = universes[li];
-      for (let i = 0; i < n; i++) {
-        const c = pixel(S, i, n, li, T, t, time);
-        let r = c[0] * S.mR * dim, g = c[1] * S.mG * dim, b = c[2] * S.mB * dim, w = c[3] * S.mW * dim;
-        if (ch === 3) { r = Math.min(1, r + w); g = Math.min(1, g + w); b = Math.min(1, b + w); w = 0; }
-        px[0] = q(r); px[1] = q(g); px[2] = q(b); px[3] = q(w);
-        const o = i * ch;
-        for (let j = 0; j < ch; j++) buf[o + j] = px[order[j]];
-        const p = (li * n + i) * 4;
-        preview[p] = px[0]; preview[p + 1] = px[1]; preview[p + 2] = px[2]; preview[p + 3] = px[3];
+    for (let i = 0; i < P; i++) {
+      let x, hid, du;
+      if (spatial) {
+        const R = spatialR, idx = Math.round(U[i] * (R - 1)), qq = Math.floor(idx / S.blocks) * S.blocks;
+        x = R > 1 ? qq / (R - 1) : 0; hid = S.blocks > 1 ? qq : i; du = R > 1 ? 1 / (R - 1) : 1;
+      } else {
+        const n = N[i], qq = Math.floor(K[i] / S.blocks) * S.blocks;
+        x = n > 1 ? qq / (n - 1) : 0; hid = qq; du = n > 1 ? 1 / (n - 1) : 1;
       }
+      const c = pixel(S, x, hid, LI[i], du * S.blocks, T, t, time);
+      let r = c[0] * S.mR * dim, g = c[1] * S.mG * dim, b = c[2] * S.mB * dim, w = c[3] * S.mW * dim;
+      if (ch === 3) { r = Math.min(1, r + w); g = Math.min(1, g + w); b = Math.min(1, b + w); w = 0; }
+      px[0] = q(r); px[1] = q(g); px[2] = q(b); px[3] = q(w);
+      const buf = bufs[BUF[i]].data, o = OFF[i];
+      if (o + ch <= 512) for (let j = 0; j < ch; j++) buf[o + j] = px[order[j]];
+      const p = i * 4; preview[p] = px[0]; preview[p + 1] = px[1]; preview[p + 2] = px[2]; preview[p + 3] = px[3];
     }
-    return { universes, preview };
-  };
+    return { packets, preview };
+  }
+  return render;
 }
 
-module.exports = { FX, SLOT, WSM, DIRS, CHANNELS, decode, makeRenderer };
+module.exports = { FX, SLOT, WSM, DIRS, MAPPINGS, CHANNELS, KEY, decode, makeRenderer };

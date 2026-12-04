@@ -2,11 +2,13 @@
 
 Pixelové efekty pre LED lišty ovládané z Avolites Titan.
 Titan posiela 26 DMX kanálov (jedna „riadiaca fixture“), aplikácia z nich počíta efekty
-a posiela sACN do LED nody: 8 universov, 128 RGBW pixelov na universe.
+a posiela sACN do jednej alebo viacerých LED nôd.
 
 ```
-Titan ──sACN/Art-Net, 1 universe──▶ Pixel Engine (Mac) ──sACN, universy 1–8──▶ LED noda
+Titan ──sACN/Art-Net, 1 universe──▶ Pixel Engine (Mac) ──sACN──▶ LED noda 1, noda 2, …
 ```
+
+Aktuálna verzia je v `package.json` a v hlavičke aplikácie, zmeny v [CHANGELOG.md](CHANGELOG.md).
 
 ## 1. Inštalácia na Macu
 
@@ -25,8 +27,10 @@ adresu vypíše Terminál pri štarte.
 ## 2. Sieť
 
 - Mac, Titan a LED noda musia byť v **rovnakej sieti a rozsahu IP** (napr. všetko `10.0.0.x` alebo `2.x.x.x`).
-- V Nastaveniach aplikácie zadaj **IP adresu nody**. Unicast je spoľahlivejší ako multicast.
+- V Nastaveniach aplikácie zadaj **predvolenú IP nody**. Unicast je spoľahlivejší ako multicast.
   Prázdne pole = multicast (239.255.0.x), funguje len ak to sieť a noda podporujú.
+- **Dve a viac nôd:** v tabuľke **Lišty** zadaj pri lištách druhej nody jej IP. Každá noda môže mať
+  vlastné číslovanie universov (obe môžu začínať od 1).
 - Ak má Mac viac sietí (Wi‑Fi + kábel), vyber v **Sieťové rozhranie** to káblové.
 
 ## 3. Titan
@@ -52,10 +56,10 @@ podľa toho zistíš, aké číslo universe Titan naozaj posiela (pri Art-Nete b
 | 4 | Master B | 0–255 |
 | 5 | Master W | 0–255 |
 | 6 | Strobo celé | 0 vyp., 1–255 = 1–19 Hz |
-| 7 | Efekt | 0–27 Chase, 28–55 Vlna, 56–83 Dúha, 84–111 Iskry, 112–139 Oheň, 140–167 Meteor, 168–195 Bloky, 196–223 Plazma, 224–255 Prelínanie |
+| 7 | Efekt | 0–15 Chase, 16–31 Vlna, 32–47 Dúha, 48–63 Iskry, 64–79 Oheň, 80–95 Meteor, 96–111 Bloky, 112–127 Plazma, 128–143 Prelínanie, 144–159 Padajúca hviezda, 160–175 Hviezdny dážď, 176–191 Pulz, 192–255 Náhodné farby |
 | 8 | Tempo | 0–255 = 10–240 BPM (1 cyklus = 1 takt) |
 | 9 | Veľkosť | 0–255 |
-| 10 | Fáza medzi lištami | 0–255 = 0–360° |
+| 10 | Fáza medzi skupinami | 0–255 = 0–360° |
 | 11 | Smer | 0–63 zľava, 64–127 sprava, 128–191 od stredu, 192–255 do stredu |
 | 12 | Wings | 0–255 = 1–8 (po 32) |
 | 13 | Blocks | 0–255 = 1–32 px |
@@ -72,16 +76,47 @@ podľa toho zistíš, aké číslo universe Titan naozaj posiela (pri Art-Nete b
 Tip: v Titane si sprav palety na efekty a W strobo režimy, mastre R G B W a Blinder daj na fadery,
 Blinder aj na flash tlačidlo.
 
-## 5. Manuálny režim
+## 5. Rozloženie líšt
+
+Náhľad hore je zároveň editor. Klikni **Upraviť rozloženie**:
+
+- **Ťahaj** lištu myšou, **Shift + ťahanie** posúva celú skupinu.
+- Vybranú lištu **otáčaš** o 15° alebo 90°, **Otočiť smer dát** = pixel 1 je na druhom konci
+  (červená šípka ukazuje, kde je pixel 1).
+- **Spojiť po 1/2/3/4/Všetky**: lišty sa spoja do jednej dlhej línie, efekt prejde plynulo cez všetky.
+  Rovnaké číslo **skupiny** v tabuľke = spojené, v poradí tabuľky.
+- **Uložiť do tvaru**: pod sebou, zvislo, jedna čiara, had, dva stĺpce, vejár, hviezda.
+- **Efekt beží**:
+  - *Po skupinách líšt*: efekt beží po každej skupine, fáza posúva skupiny voči sebe.
+  - *Priestor vodorovne / zvislo / od stredu*: efekt ide cez celé rozloženie podľa polohy pixelov,
+    napríklad vejár alebo hviezda potom svieti ako jeden obraz.
+
+V tabuľke **Lišty** nastavíš pre každú lištu IP nody, universe, štartovaciu adresu, počet pixelov,
+skupinu a uhol. Viac krátkych líšt sa zmestí do jedného universe cez rôzne adresy. Zmeny sa ukladajú hneď.
+
+## 6. Predvoľby
+
+24 vstavaných predvolieb (padajúca hviezda, hviezdny dážď, dúha, oheň, W strobo…). Predvoľba
+mení len efekt a farby, dimmer, mastre R G B W a blinder nechá tak. Klik na predvoľbu prepne do Manuálu.
+
+**Vlastné predvoľby:** nastav efekt (fadermi alebo z Titanu), napíš názov a **Uložiť aktuálny stav**.
+Ukladajú sa do `presets.json`. Hodnoty faderov po výbere predvoľby môžeš prepísať do paliet v Titane.
+
+## 7. Manuálny režim
 
 Prepínač **Manuál** v hornej lište: fadery v aplikácii ovládajú výstup priamo, Titan sa ignoruje.
 Hodí sa na test lišt a nody bez pultu. Pri prepnutí sa prevezmú aktuálne hodnoty z Titanu.
 
 ## Nastavenia
 
-Ukladajú sa do `config.json` vedľa `server.js`. Poradie farieb (napr. `GRBW`) zmeň, ak noda alebo pásik
+Ukladajú sa do `config.json` (konfigurácia z verzie 0.1.0 sa prevedie sama) vedľa `server.js`. Poradie farieb (napr. `GRBW`) zmeň, ak noda alebo pásik
 má iné poradie. Gamma 2.0–2.2 dáva jemnejšie dobehy pri nízkych úrovniach.
 
 ## Test
 
 `node test.js` pošle na localhost riadiace sACN a overí, že vyjde všetkých 8 universov.
+
+## Verzie
+
+Verzie sa číslujú `hlavná.vedľajšia.oprava` a v gite sú označené tagom (`v0.2.0`).
+Pri zmene rozsahov kanálov (personality) sa zvyšuje vedľajšie číslo a zmena je vypísaná v CHANGELOG.

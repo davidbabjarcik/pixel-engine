@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pixel Engine</title>
 <style>
-:root{color-scheme:dark;--bg:#09090b;--panel:#141519;--line:#26272e;--ink:#ecedf0;--mute:#9a9ca6;--acc:#ff3352;--ok:#2fe05a}
+:root{color-scheme:dark;--bg:#09090b;--panel:#141519;--line:#26272e;--ink:#ecedf0;--mute:#9a9ca6;--acc:#ff3352;--ok:#2fe05a;--f:#1c1d23}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
-h1{font-size:30px;margin:0;letter-spacing:-.01em}
+h1{font-size:30px;margin:0;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
+h1 small{font-size:13px;font-weight:500;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:1px 8px}
 h2{font-size:19px;margin:0 0 12px}
-.wrap{max-width:1300px;margin:0 auto;padding:18px max(3vw,14px)}
+.wrap{max-width:1360px;margin:0 auto;padding:18px max(3vw,14px)}
 .top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel);font-size:14px;white-space:nowrap}
@@ -20,11 +21,17 @@ h2{font-size:19px;margin:0 0 12px}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{min-height:40px;padding:0 14px;border:0;background:var(--panel);color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
-.stage{position:relative;height:clamp(220px,30vw,340px);background:#000;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stage{position:relative;height:clamp(260px,38vw,460px);background:#000;border:1px solid var(--line);border-radius:10px 10px 0 0;overflow:hidden;touch-action:none}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.stage.edit{border-color:#5a5d68;cursor:grab}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px}
+.tools .lbl{color:var(--mute);font-size:13px;margin-left:6px}
+.tools select{min-height:36px;font:15px inherit;font-family:inherit;background:var(--f);color:var(--ink);border:1px solid #33353d;border-radius:6px;padding:0 8px}
+.sel{display:none;gap:6px;align-items:center;flex-wrap:wrap}
+.sel.on{display:flex}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin-top:14px}
 .pnl{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
-.fd{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:10px;align-items:center;min-height:34px}
+.fd{display:grid;grid-template-columns:160px minmax(0,1fr) 44px;gap:10px;align-items:center;min-height:34px}
 .fd span{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fd span b{color:var(--ink);font-weight:500}
 .fd output{text-align:right;font-variant-numeric:tabular-nums}
@@ -36,33 +43,44 @@ input[type=range]:disabled::-webkit-slider-thumb{border-color:#555}
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#2c2e36}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid var(--acc)}
 .hint{color:var(--mute);font-size:13px;margin:8px 0 0}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.btn{min-height:40px;padding:0 14px;border-radius:7px;border:1px solid #33353d;background:#1c1d23;color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.btn{min-height:36px;padding:0 12px;border-radius:7px;border:1px solid #33353d;background:var(--f);color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:#50525c}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.upre{display:inline-flex}
+.upre .btn:first-child{border-radius:7px 0 0 7px;border-color:#4a3f8a}
+.upre .btn:last-child{border-radius:0 7px 7px 0;border-left:0;padding:0 10px;color:var(--mute);border-color:#4a3f8a}
+.save{display:flex;gap:8px;margin-bottom:14px}
+.save input{flex:1;min-height:38px;font:16px inherit;font-family:inherit;background:var(--f);color:var(--ink);border:1px solid #33353d;border-radius:6px;padding:0 10px}
 .flash{width:100%;min-height:56px;margin-top:12px;font-size:17px;border-color:#f3f1ea;touch-action:none;user-select:none}
 .flash[data-on="1"]{background:#f3f1ea;color:#000}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
 form label{font-size:13px;color:var(--mute)}
-form input,form select{display:block;width:100%;min-height:38px;margin-top:4px;font:16px inherit;font-family:inherit;background:#1c1d23;color:var(--ink);border:1px solid #33353d;border-radius:6px;padding:0 10px}
+form input,form select{display:block;width:100%;min-height:38px;margin-top:4px;font:16px inherit;font-family:inherit;background:var(--f);color:var(--ink);border:1px solid #33353d;border-radius:6px;padding:0 10px}
 form .full{grid-column:1/-1}
 .sec{grid-column:1/-1;font-weight:600;color:var(--ink);font-size:14px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.sec:first-child{border-top:0;padding-top:0;margin-top:0}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mute);font-weight:500;font-size:13px}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:500;font-size:13px;white-space:nowrap}
 td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-code{background:#1c1d23;padding:1px 5px;border-radius:4px}
+#bars input{width:100%;min-height:34px;font:15px inherit;font-family:inherit;background:var(--f);color:var(--ink);border:1px solid #33353d;border-radius:5px;padding:0 6px}
+#bars input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--acc)}
+#bars tr.on td{background:#1f1a22}
+#bars .w1{min-width:110px}#bars .w2{min-width:130px}#bars .w3{min-width:72px}
+.del{min-height:34px;width:34px;border-radius:6px;border:1px solid #33353d;background:var(--f);color:var(--mute);cursor:pointer;font-size:18px;line-height:1}
 #msg{min-height:20px;color:var(--ok);font-size:14px}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.fd{grid-template-columns:110px minmax(0,1fr) 36px}form{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.fd{grid-template-columns:118px minmax(0,1fr) 36px}form{grid-template-columns:minmax(0,1fr)}h1{font-size:26px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>Pixel Engine</h1>
+    <h1>Pixel Engine <small id="ver">v–</small></h1>
     <div class="chips">
       <div class="chip"><span class="dot" id="inDot"></span><span id="inTxt">Vstup: čakám</span></div>
       <div class="chip"><span class="dot" id="outDot"></span><span id="outTxt">Výstup</span></div>
@@ -73,12 +91,41 @@ code{background:#1c1d23;padding:1px 5px;border-radius:4px}
     </div>
   </div>
 
-  <div class="stage" id="stage"><canvas id="cv" aria-label="Náhľad výstupu"></canvas></div>
+  <div class="stage" id="stage"><canvas id="cv" aria-label="Náhľad a rozloženie líšt"></canvas></div>
+  <div class="tools">
+    <button class="btn" type="button" id="editBtn" aria-pressed="false">Upraviť rozloženie</button>
+    <span class="lbl">Efekt beží</span>
+    <select id="mapping" aria-label="Mapovanie efektu"></select>
+    <span class="lbl">Spojiť po</span>
+    <span class="btns" style="margin:0" id="join">
+      <button class="btn" type="button" data-k="1">1</button><button class="btn" type="button" data-k="2">2</button><button class="btn" type="button" data-k="3">3</button><button class="btn" type="button" data-k="4">4</button><button class="btn" type="button" data-k="0">Všetky</button>
+    </span>
+    <span class="lbl">Uložiť do tvaru</span>
+    <select id="shape" aria-label="Rýchle rozloženie">
+      <option value="">vybrať…</option><option value="rows">Pod sebou</option><option value="cols">Zvislo vedľa seba</option>
+      <option value="line">Jedna čiara</option><option value="snake">Had (striedavo otočené)</option><option value="grid2">Dva stĺpce</option>
+      <option value="fan">Vejár</option><option value="star">Hviezda</option>
+    </select>
+    <button class="btn" type="button" id="rotAll">Celé o 90°</button>
+    <span class="sel" id="selTools">
+      <span class="lbl" id="selName"></span>
+      <button class="btn" type="button" data-r="-90">⟲ 90°</button><button class="btn" type="button" data-r="-15">⟲ 15°</button>
+      <button class="btn" type="button" data-r="15">⟳ 15°</button><button class="btn" type="button" data-r="90">⟳ 90°</button>
+      <button class="btn" type="button" id="flip">Otočiť smer dát</button>
+    </span>
+  </div>
+  <p class="hint" id="editHint">V režime úprav lištu chyť a ťahaj, Shift + ťahanie posúva celú skupinu. Šípka ukazuje, kde je na lište pixel 1.</p>
 
   <div class="grid">
     <section class="pnl">
-      <h2>Kanály riadiacej fixture</h2>
+      <h2>Predvoľby</h2>
       <div class="btns" id="presets"></div>
+      <div class="btns" id="upresets"></div>
+      <form class="save" id="saveForm" style="display:flex">
+        <input id="pname" maxlength="40" placeholder="Názov vlastnej predvoľby" aria-label="Názov vlastnej predvoľby">
+        <button class="btn pri" type="submit">Uložiť aktuálny stav</button>
+      </form>
+      <h2>Kanály riadiacej fixture</h2>
       <div id="faders"></div>
       <button class="btn flash" id="flash" type="button">Blinder flash (drž, alebo kláves B)</button>
       <p class="hint" id="srcHint"></p>
@@ -86,30 +133,38 @@ code{background:#1c1d23;padding:1px 5px;border-radius:4px}
     <section class="pnl">
       <h2>Nastavenia</h2>
       <form id="cfg">
-        <div class="sec">Výstup na LED nodu (sACN)</div>
-        <label class="full">IP adresa nody <input id="target" placeholder="prázdne = multicast" inputmode="decimal"></label>
-        <label>Prvý universe <input id="outUniverse" type="number" min="1" max="63999"></label>
-        <label>Počet líšt (universov) <input id="lines" type="number" min="1" max="64"></label>
-        <label>Pixelov na lištu <input id="pixels" type="number" min="1" max="170"></label>
+        <div class="sec">Výstup sACN</div>
+        <label class="full">Predvolená IP nody <input id="target" placeholder="prázdne = multicast" inputmode="decimal"></label>
         <label>Typ pixelu <select id="mode"><option>RGBW</option><option>RGB</option></select></label>
         <label>Poradie farieb <input id="order" maxlength="4"></label>
         <label>sACN priorita <input id="priority" type="number" min="0" max="200"></label>
         <label>Snímky za sekundu <input id="fps" type="number" min="10" max="60"></label>
         <label>Gamma (1 = lineárne) <input id="gamma" type="number" min="1" max="3" step="0.1"></label>
+        <label>Sieťové rozhranie <select id="localIp"></select></label>
         <div class="sec">Vstup z Titanu</div>
         <label>Protokol <select id="input"><option value="sacn">sACN</option><option value="artnet">Art-Net</option></select></label>
         <label>Universe <input id="ctrlUniverse" type="number" min="0" max="63999"></label>
         <label>DMX adresa fixture <input id="ctrlAddress" type="number" min="1" max="487"></label>
-        <label>Sieťové rozhranie <select id="localIp"></select></label>
-        <div class="full"><button class="btn pri" type="submit">Uložiť a reštartovať výstup</button> <span id="msg" role="status"></span></div>
+        <div class="full"><button class="btn pri" type="submit">Uložiť nastavenia</button> <span id="msg" role="status"></span></div>
       </form>
       <p class="hint" id="seen">Prijaté universy: –</p>
     </section>
   </div>
 
   <section class="pnl" style="margin-top:14px">
+    <h2>Lišty</h2>
+    <p class="hint" style="margin:0 0 10px">Lišty s rovnakým číslom skupiny sú spojené do jednej dlhej línie, v poradí tejto tabuľky. Prázdna IP = predvolená noda. Zmeny sa ukladajú hneď.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>Názov</th><th>IP nody</th><th>Universe</th><th>Adresa</th><th>Pixely</th><th>Skupina</th><th>Otočiť dáta</th><th>Uhol °</th><th></th></tr></thead>
+      <tbody id="bars"></tbody>
+    </table></div>
+    <div class="btns" style="margin:10px 0 0"><button class="btn" type="button" id="addBar">Pridať lištu</button></div>
+    <p class="hint" id="barInfo"></p>
+  </section>
+
+  <section class="pnl" style="margin-top:14px">
     <h2>Personality pre Titan (Personality Builder)</h2>
-    <p class="hint" style="margin:0 0 10px">Vytvor fixture s týmito kanálmi, všetky 8-bit, typ „Other“ alebo podľa názvu. Patchni ju na universe a adresu z nastavení vyššie.</p>
+    <p class="hint" style="margin:0 0 10px">Fixture s 26 kanálmi, všetky 8-bit. Patchni ju na universe a adresu zo Vstupu z Titanu.</p>
     <div class="scroll"><table><thead><tr><th>Ch</th><th>Funkcia</th><th>Rozsah</th><th>Teraz</th></tr></thead><tbody id="pers"></tbody></table></div>
   </section>
 </div>
@@ -117,62 +172,40 @@ code{background:#1c1d23;padding:1px 5px;border-radius:4px}
 <script>
 {
 const $=id=>document.getElementById(id);
-let INFO=null,values=[],source='dmx',sending=false,queued=null;
+let INFO=null,CFG=null,values=[],source='dmx',sending=false,queued=null,editing=false,sel=-1,frame=null,lastShape='rows';
 const COLOR={1:'#ff3030',2:'#2fe05a',3:'#3d6bff',4:'#f3f1ea'};
-
-const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
-function sendManual(i,v){
-  queued={i,v};if(sending)return;sending=true;
-  const go=()=>{const q=queued;queued=null;post('/api/manual',q).finally(()=>{if(queued)go();else sending=false})};go();
-}
+const post=(u,b,m='POST')=>fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function sendManual(i,v){queued={i,v};if(sending)return;sending=true;
+  const go=()=>{const q=queued;queued=null;post('/api/manual',q).finally(()=>{if(queued)go();else sending=false})};go()}
 
-function buildPresets(){
-  const K={};INFO.channels.forEach((c,i)=>K[c.k]=i);
-  const S=INFO.slot,bpm=b=>Math.round((b-10)*255/230);
-  const P=[
-    ['Dúhová vlna',{fx:2*S,size:140,phase:21,wings:0,blocks:0,dir:0,bpm:bpm(60),spark:0,wsm:0,wx:0}],
-    ['Chase od stredu',{fx:0,size:45,phase:0,dir:128,c1r:255,c1g:255,c1b:255,c2r:0,c2g:0,c2b:0,bpm:bpm(128),wsm:0,wx:255}],
-    ['Zrkadlové krídla',{fx:S,size:60,phase:45,wings:96,dir:0,c1r:255,c1g:31,c1b:75,c2r:10,c2g:28,c2b:255,bpm:bpm(100),wsm:0,wx:0}],
-    ['Oheň',{fx:4*S,size:120,phase:64,c1r:255,c1g:42,c1b:0,c2r:0,c2g:0,c2b:0,bpm:bpm(90),wsm:0,wx:0}],
-    ['Farba + random W strobo',{fx:S,size:110,phase:28,c1r:255,c1g:31,c1b:75,c2r:138,c2g:0,c2b:24,wsm:153,wsr:150,wsd:40,wsi:255,wx:0}],
-    ['Biela vlna len vo W',{fx:S,size:70,phase:21,wings:32,c1r:255,c1g:255,c1b:255,c2r:0,c2g:0,c2b:0,wx:255,wsm:0}],
-    ['Všetko na nulu',Object.fromEntries(INFO.channels.map(c=>[c.k,0]))],
-  ];
-  $('presets').innerHTML=P.map((p,i)=>`<button class="btn" type="button" data-i="${i}">${esc(p[0])}</button>`).join('');
-  $('presets').onclick=e=>{const b=e.target.closest('button');if(!b||source!=='manual')return;
-    const nv=values.slice();for(const[k,v]of Object.entries(P[b.dataset.i][1]))nv[K[k]]=v;
-    post('/api/manual',{values:nv}).then(r=>{values=r.values;paint()})};
+/* ---------- predvoľby ---------- */
+function renderPresets(l){
+  $('presets').innerHTML=l.builtin.map(p=>`<button class="btn" type="button" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('');
+  $('upresets').innerHTML=l.user.length?l.user.map(p=>`<span class="upre"><button class="btn" type="button" data-id="${esc(p.id)}">${esc(p.name)}</button><button class="btn" type="button" data-del="${esc(p.id)}" aria-label="Zmazať ${esc(p.name)}">×</button></span>`).join(''):'<span class="hint" style="margin:0">Vlastné predvoľby: zatiaľ žiadne. Nastav fadery alebo efekt z Titanu a ulož.</span>';
 }
+const applyPreset=id=>post('/api/presets/apply',{id}).then(r=>{if(r.values){source=r.source;values=r.values;paint()}});
+$('presets').onclick=e=>{const b=e.target.closest('[data-id]');if(b)applyPreset(b.dataset.id)};
+$('upresets').onclick=e=>{const d=e.target.closest('[data-del]');if(d){if(confirm('Zmazať predvoľbu?'))fetch('/api/presets/'+encodeURIComponent(d.dataset.del),{method:'DELETE'}).then(r=>r.json()).then(renderPresets);return}
+  const b=e.target.closest('[data-id]');if(b)applyPreset(b.dataset.id)};
+$('saveForm').addEventListener('submit',e=>{e.preventDefault();post('/api/presets',{name:$('pname').value}).then(l=>{renderPresets(l);$('pname').value=''})});
+
+/* ---------- fadery ---------- */
 function buildFaders(){
   $('faders').innerHTML=INFO.channels.map((c,i)=>`<label class="fd"><span title="${esc(c.r)}">${COLOR[i]?`<i style="background:${COLOR[i]}"></i>`:''}<b>${i+1}</b> ${esc(c.n)}</span><input type="range" min="0" max="255" data-i="${i}" aria-label="${esc(c.n)}"><output id="v${i}">0</output></label>`).join('');
   $('faders').addEventListener('input',e=>{const i=+e.target.dataset.i;values[i]=+e.target.value;$('v'+i).textContent=values[i];sendManual(i,values[i])});
   $('pers').innerHTML=INFO.channels.map((c,i)=>`<tr><td class="n">${i+1}</td><td>${esc(c.n)}</td><td>${esc(c.r)}</td><td class="n" id="p${i}">0</td></tr>`).join('');
 }
 function paint(){
-  const ins=$('faders').querySelectorAll('input');
-  ins.forEach((el,i)=>{el.disabled=source!=='manual';if(document.activeElement!==el)el.value=values[i]||0;$('v'+i).textContent=values[i]||0;$('p'+i).textContent=values[i]||0});
+  $('faders').querySelectorAll('input').forEach((el,i)=>{el.disabled=source!=='manual';if(document.activeElement!==el)el.value=values[i]||0;$('v'+i).textContent=values[i]||0;$('p'+i).textContent=values[i]||0});
   $('srcDmx').setAttribute('aria-pressed',source==='dmx');$('srcMan').setAttribute('aria-pressed',source==='manual');
-  $('srcHint').textContent=source==='manual'?'Manuál: fadery ovládajú výstup priamo, Titan sa ignoruje.':'Titan (DMX): fadery len ukazujú hodnoty prichádzajúce z Titanu. Na testovanie bez pultu prepni na Manuál.';
+  $('srcHint').textContent=source==='manual'?'Manuál: fadery ovládajú výstup, Titan sa ignoruje. Hodnoty faderov môžeš prepísať do paliet v Titane.':'Titan (DMX): fadery ukazujú hodnoty z Titanu. Klik na predvoľbu prepne do Manuálu.';
   $('flash').disabled=source!=='manual';
 }
-function fillCfg(c){
-  for(const k of ['target','outUniverse','lines','pixels','mode','order','priority','fps','gamma','input','ctrlUniverse','ctrlAddress'])$(k).value=c[k];
-  $('localIp').innerHTML=`<option value="">Automaticky (všetky)</option>`+INFO.interfaces.map(a=>`<option value="${esc(a.address)}">${esc(a.name)} – ${esc(a.address)}</option>`).join('');
-  $('localIp').value=c.localIp;
-}
-$('cfg').addEventListener('submit',e=>{e.preventDefault();
-  const b={};for(const k of ['target','order','mode','input','localIp'])b[k]=$(k).value;
-  for(const k of ['outUniverse','lines','pixels','priority','fps','gamma','ctrlUniverse','ctrlAddress'])b[k]=+$(k).value;
-  post('/api/config',b).then(r=>{INFO.cfg=r.cfg;fillCfg(r.cfg);$('msg').textContent='Uložené, výstup beží s novým nastavením.';setTimeout(()=>$('msg').textContent='',4000)})
-  .catch(()=>{$('msg').textContent='Uloženie zlyhalo.'})});
 $('srcDmx').onclick=()=>post('/api/source',{source:'dmx'}).then(r=>{source=r.source;paint()});
-$('srcMan').onclick=()=>post('/api/source',{source:'manual',copy:true}).then(r=>{source=r.source;paint()});
-
-// blinder flash v manuáli: kanál Blinder na 255, po pustení späť
+$('srcMan').onclick=()=>post('/api/source',{source:'manual',copy:true}).then(r=>{source=r.source;values=r.values;paint()});
 let flashPrev=null;
-const BL=()=>INFO.channels.findIndex(c=>c.k==='blind');
-const fl=on=>{if(source!=='manual')return;const i=BL();
+const fl=on=>{if(source!=='manual')return;const i=INFO.channels.findIndex(c=>c.k==='blind');
   if(on&&flashPrev===null){flashPrev=values[i]||0;post('/api/manual',{i,v:255})}
   if(!on&&flashPrev!==null){post('/api/manual',{i,v:flashPrev});flashPrev=null}
   $('flash').dataset.on=on?1:0};
@@ -182,38 +215,125 @@ addEventListener('keydown',e=>{if((e.key==='b'||e.key==='B')&&!e.repeat&&!/INPUT
 addEventListener('keyup',e=>{if(e.key==='b'||e.key==='B')fl(false)});
 addEventListener('blur',()=>fl(false));
 
-// náhľad
-const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1,frame=null;
-const resize=()=>{dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;draw()};
-const ro=new ResizeObserver(resize);ro.observe($('stage'));
-function draw(){
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-  if(!frame)return;
-  const{lines,n,px}=frame,left=W<520?34:48,rowH=H/lines,pw=(W-left-14)/n,bh=Math.max(3,Math.min(16,rowH*.34));
-  ctx.font='600 12px -apple-system,Arial,sans-serif';ctx.textBaseline='middle';
-  const u0=INFO?INFO.cfg.outUniverse:1;
-  for(let li=0;li<lines;li++){
-    const y=rowH*li+rowH/2;ctx.globalCompositeOperation='source-over';
-    ctx.fillStyle='#6b6e78';ctx.fillText('U'+(u0+li),6,y);
-    ctx.fillStyle='#111216';ctx.fillRect(left-3,y-bh/2-3,pw*n+6,bh+6);
-    ctx.globalCompositeOperation='lighter';
-    for(let i=0;i<n;i++){const p=(li*n+i)*4,w=px[p+3];
-      const r=Math.min(255,px[p]+w),g=Math.min(255,px[p+1]+w*.96),b=Math.min(255,px[p+2]+w*.88);
-      const xp=left+i*pw,ww=Math.max(1,pw-(pw>4?1:0));
-      if(w>2){ctx.fillStyle=`rgb(${w},${w},${w})`;ctx.fillRect(xp,y+bh/2+5,ww,3)}
-      if(r+g+b<3)continue;
-      ctx.fillStyle=`rgba(${r|0},${g|0},${b|0},.16)`;ctx.fillRect(xp-pw*.6,y-bh*1.5,pw*2.2,bh*3);
-      ctx.fillStyle=`rgb(${r|0},${g|0},${b|0})`;ctx.fillRect(xp,y-bh/2,ww,bh)}
-  }
+/* ---------- nastavenia ---------- */
+const CK=['target','mode','order','priority','fps','gamma','localIp','input','ctrlUniverse','ctrlAddress'];
+function fillCfg(){
+  $('localIp').innerHTML=`<option value="">Automaticky (všetky)</option>`+INFO.interfaces.map(a=>`<option value="${esc(a.address)}">${esc(a.name)} – ${esc(a.address)}</option>`).join('');
+  for(const k of CK)$(k).value=CFG[k];
+  $('mapping').innerHTML=Object.entries(INFO.mappings).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('mapping').value=CFG.mapping;
 }
+$('cfg').addEventListener('submit',e=>{e.preventDefault();const b={};
+  for(const k of CK)b[k]=['priority','fps','gamma','ctrlUniverse','ctrlAddress'].includes(k)?+$(k).value:$(k).value;
+  post('/api/config',b).then(r=>{CFG=r.cfg;fillCfg();renderBars();$('msg').textContent='Uložené.';setTimeout(()=>$('msg').textContent='',3000)}).catch(()=>{$('msg').textContent='Uloženie zlyhalo.'})});
 
+/* ---------- lišty a rozloženie ---------- */
+let saveT=null;
+function saveLayout(now){clearTimeout(saveT);saveT=setTimeout(()=>post('/api/config',{bars:CFG.bars,mapping:CFG.mapping}).then(r=>{if(!drag){CFG.bars=r.cfg.bars;renderBars(true)}}),now?0:350)}
+const F=[['name','text','w2'],['target','text','w1'],['universe','number','w3'],['address','number','w3'],['pixels','number','w3'],['group','number','w3'],['reverse','checkbox',''],['angle','number','w3']];
+function renderBars(keepFocus){
+  const a=document.activeElement;if(keepFocus&&a&&a.closest&&a.closest('#bars'))return barInfo();
+  $('bars').innerHTML=CFG.bars.map((b,i)=>`<tr data-i="${i}" class="${i===sel?'on':''}"><td class="n">${i+1}</td>${F.map(([k,t,c])=>`<td><input class="${c}" type="${t}" data-k="${k}" ${t==='checkbox'?(b[k]?'checked':''):`value="${esc(k==='angle'?Math.round(b[k]*10)/10:b[k])}"`} ${k==='target'?`placeholder="${esc(CFG.target||'multicast')}" inputmode="decimal"`:''} aria-label="${k} ${i+1}"></td>`).join('')}<td><button class="del" type="button" data-del="${i}" aria-label="Zmazať lištu ${i+1}">×</button></td></tr>`).join('');
+  barInfo();
+}
+function barInfo(){
+  const ch=CFG.mode==='RGB'?3:4,nodes=new Set(CFG.bars.map(b=>b.target||CFG.target||'multicast')),groups=new Set(CFG.bars.map(b=>b.group));
+  const px=CFG.bars.reduce((s,b)=>s+b.pixels,0),use=new Map();let warn='';
+  for(const b of CFG.bars){const k=(b.target||CFG.target)+'|'+b.universe,a=b.address,e=b.address-1+b.pixels*ch;for(const[s0,e0]of use.get(k)||[])if(a-1<e0&&e>s0)warn=' Pozor: niektoré lišty sa prekrývajú v rovnakom universe.';use.set(k,[...(use.get(k)||[]),[a-1,e]])}
+  $('barInfo').textContent=`${CFG.bars.length} líšt, ${groups.size} skupín, ${px} pixelov, ${nodes.size} ${nodes.size===1?'noda':'nody'}.`+warn;
+}
+$('bars').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr');if(!tr||!t.dataset.k)return;const b=CFG.bars[+tr.dataset.i],k=t.dataset.k;
+  b[k]=t.type==='checkbox'?t.checked:t.type==='number'?+t.value:t.value;draw();saveLayout()});
+$('bars').addEventListener('focusin',e=>{const tr=e.target.closest('tr');if(tr){sel=+tr.dataset.i;selUI();draw()}});
+$('bars').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;if(CFG.bars.length<2)return;CFG.bars.splice(+d.dataset.del,1);sel=-1;selUI();renderBars();draw();saveLayout(1)});
+$('addBar').onclick=()=>{const l=CFG.bars[CFG.bars.length-1]||{pixels:128,universe:0,y:-12,x:0,angle:0,target:'',group:0};
+  CFG.bars.push({name:'Lišta '+(CFG.bars.length+1),pixels:l.pixels,target:l.target,universe:l.universe+1,address:1,reverse:false,group:Math.max(...CFG.bars.map(b=>b.group),0)+1,x:l.x,y:l.y+12,angle:l.angle});
+  renderBars();draw();saveLayout(1)};
+$('mapping').onchange=e=>{CFG.mapping=e.target.value;saveLayout(1)};
+
+function groupsOf(){const m=new Map();CFG.bars.forEach(b=>{if(!m.has(b.group))m.set(b.group,[]);m.get(b.group).push(b)});return[...m.entries()].sort((a,b)=>a[0]-b[0]).map(e=>e[1])}
+const GAP=2,ROW=12;
+function shape(kind){
+  const G=groupsOf(),len=g=>g.reduce((s,b)=>s+b.pixels,0)+GAP*(g.length-1),maxL=Math.max(...G.map(len));
+  const ray=(g,ang,r0,ox=0,oy=0)=>{const a=ang*Math.PI/180;let d=r0;for(const b of g){b.angle=ang;b.x=ox+Math.cos(a)*d;b.y=oy+Math.sin(a)*d;d+=b.pixels+GAP}};
+  if(kind==='line'){let c=0;for(const g of G)for(const b of g){b.angle=0;b.x=c;b.y=0;c+=b.pixels+GAP}}
+  G.forEach((g,gi)=>{
+    if(kind==='rows')ray(g,0,0,0,gi*ROW);
+    else if(kind==='cols')ray(g,90,0,gi*ROW,0);
+    else if(kind==='snake')ray(g,gi%2?180:0,0,gi%2?len(g)-1:0,gi*ROW);
+    else if(kind==='grid2')ray(g,0,0,(gi%2)*(maxL+16),Math.floor(gi/2)*ROW);
+    else if(kind==='fan')ray(g,G.length>1?200+gi*140/(G.length-1):270,8);
+    else if(kind==='star')ray(g,gi*360/G.length-90,8);
+  });
+  if(kind)lastShape=kind;
+}
+$('shape').onchange=e=>{if(!e.target.value)return;shape(e.target.value);e.target.value='';renderBars();draw();saveLayout(1)};
+$('join').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=+b.dataset.k;
+  CFG.bars.forEach((x,i)=>x.group=k?Math.floor(i/k)+1:1);shape(lastShape);renderBars();draw();saveLayout(1)};
+function rotBar(b,deg){const a=b.angle*Math.PI/180,L=(b.pixels-1)/2,cx=b.x+Math.cos(a)*L,cy=b.y+Math.sin(a)*L;
+  b.angle=((b.angle+deg)%360+360)%360;const n=b.angle*Math.PI/180;b.x=cx-Math.cos(n)*L;b.y=cy-Math.sin(n)*L}
+$('selTools').onclick=e=>{const r=e.target.closest('[data-r]');if(!r||sel<0)return;rotBar(CFG.bars[sel],+r.dataset.r);renderBars();draw();saveLayout()};
+$('flip').onclick=()=>{if(sel<0)return;const b=CFG.bars[sel];b.reverse=!b.reverse;renderBars();draw();saveLayout()};
+$('rotAll').onclick=()=>{const B=bounds(),cx=(B[0]+B[2])/2,cy=(B[1]+B[3])/2;
+  for(const b of CFG.bars){const dx=b.x-cx,dy=b.y-cy;b.x=cx-dy;b.y=cy+dx;b.angle=(b.angle+90)%360}renderBars();draw();saveLayout(1)};
+$('editBtn').onclick=()=>{editing=!editing;$('editBtn').setAttribute('aria-pressed',editing);$('stage').classList.toggle('edit',editing);if(!editing){sel=-1;selUI();renderBars()}draw()};
+function selUI(){$('selTools').classList.toggle('on',sel>=0);$('selName').textContent=sel>=0?`${sel+1}. ${CFG.bars[sel].name}`:''}
+
+/* ---------- kreslenie ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1,view=null,drag=null;
+const resize=()=>{dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;view=null;draw()};
+const ro=new ResizeObserver(resize);ro.observe($('stage'));
+function bounds(){let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;
+  for(const r of CFG.bars){const t=r.angle*Math.PI/180;for(const i of [0,r.pixels-1]){const x=r.x+Math.cos(t)*i,y=r.y+Math.sin(t)*i;a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}}
+  return[a,b,c,d]}
+function fit(){const[a,b,c,d]=bounds(),m=36,bw=Math.max(c-a,1),bh=Math.max(d-b,1);
+  const s=Math.min((W-2*m)/bw,(H-2*m)/bh,14);return{s,ox:W/2-(a+c)/2*s,oy:H/2-(b+d)/2*s}}
+function draw(){
+  if(!CFG||!W)return;
+  if(!drag)view=fit();
+  const{s,ox,oy}=view,th=Math.max(4,Math.min(16,s*2.6)),pw=Math.max(1,s>3?s-1:s);
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  const total=CFG.bars.reduce((t,b)=>t+b.pixels,0),px=frame&&frame.length===total*4?frame:null;
+  let pi=0;
+  CFG.bars.forEach((b,bi)=>{
+    ctx.save();ctx.translate(ox+b.x*s,oy+b.y*s);ctx.rotate(b.angle*Math.PI/180);
+    ctx.globalCompositeOperation='source-over';ctx.fillStyle=editing?'#1d1e25':'#0f1014';ctx.fillRect(-s/2-3,-th/2-3,b.pixels*s+6,th+6);
+    if(editing&&bi===sel){ctx.strokeStyle='#ff3352';ctx.lineWidth=2;ctx.strokeRect(-s/2-5,-th/2-5,b.pixels*s+10,th+10)}
+    ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<b.pixels;i++,pi++){if(!px)continue;const p=pi*4,w=px[p+3];
+      const r=Math.min(255,px[p]+w)|0,g=Math.min(255,px[p+1]+w*.96)|0,bl=Math.min(255,px[p+2]+w*.88)|0;if(r+g+bl<3)continue;
+      ctx.fillStyle=`rgba(${r},${g},${bl},.16)`;ctx.fillRect(i*s-s*1.1,-th*1.4,s*2.2,th*2.8);
+      ctx.fillStyle=`rgb(${r},${g},${bl})`;ctx.fillRect(i*s-s/2,-th/2,pw,th)}
+    ctx.globalCompositeOperation='source-over';
+    if(editing){const st=b.reverse?(b.pixels-1)*s:0,dir=b.reverse?-1:1;
+      ctx.fillStyle='#ff3352';ctx.beginPath();ctx.moveTo(st+dir*10,-th/2-8);ctx.lineTo(st-dir*2,-th/2-14);ctx.lineTo(st-dir*2,-th/2-2);ctx.fill()}
+    ctx.restore();
+    const a=b.angle*Math.PI/180,L=(b.pixels-1)/2*s,off=th/2+12,lx=ox+b.x*s+Math.cos(a)*L+Math.sin(a)*off,ly=oy+b.y*s+Math.sin(a)*L-Math.cos(a)*off;
+    ctx.font='600 12px -apple-system,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle=editing?'#c9cbd3':'#6b6e78';ctx.fillText(editing?`${bi+1}·S${b.group}`:String(bi+1),lx,ly);
+  });
+  if(!px&&frame){ctx.fillStyle='#9a9ca6';ctx.textAlign='left';ctx.fillText('Ukladám rozloženie…',12,18)}
+}
+function hit(mx,my){const{s,ox,oy}=view,th=Math.max(4,Math.min(16,s*2.6));
+  for(let i=CFG.bars.length-1;i>=0;i--){const b=CFG.bars[i],a=b.angle*Math.PI/180,wx=(mx-ox)/s-b.x,wy=(my-oy)/s-b.y;
+    const u=wx*Math.cos(a)+wy*Math.sin(a),v=-wx*Math.sin(a)+wy*Math.cos(a);
+    if(u>=-1.5&&u<=b.pixels+.5&&Math.abs(v)*s<=Math.max(th,18)/2+4)return i}return-1}
+const stage=$('stage');
+stage.addEventListener('pointerdown',e=>{if(!editing)return;const r=stage.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  sel=hit(mx,my);selUI();renderBars();
+  if(sel<0){draw();return}
+  const grp=e.shiftKey?CFG.bars.filter(b=>b.group===CFG.bars[sel].group):[CFG.bars[sel]];
+  drag={mx,my,items:grp.map(b=>({b,x:b.x,y:b.y}))};stage.setPointerCapture(e.pointerId);draw()});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const r=stage.getBoundingClientRect(),dx=(e.clientX-r.left-drag.mx)/view.s,dy=(e.clientY-r.top-drag.my)/view.s;
+  for(const it of drag.items){it.b.x=Math.round(it.x+dx);it.b.y=Math.round(it.y+dy)}draw()});
+const endDrag=()=>{if(!drag)return;drag=null;draw();saveLayout(1)};
+stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
+
+/* ---------- živé dáta ---------- */
 function connect(){
   const es=new EventSource('/events');
-  es.addEventListener('frame',e=>{const d=e.data,a=d.indexOf(','),b=d.indexOf(',',a+1);
-    const bin=atob(d.slice(b+1)),px=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)px[i]=bin.charCodeAt(i);
-    frame={lines:+d.slice(0,a),n:+d.slice(a+1,b),px};requestAnimationFrame(draw)});
-  es.addEventListener('status',e=>{const s=JSON.parse(e.data);
-    source=s.source;
+  es.addEventListener('frame',e=>{const d=e.data,a=d.indexOf(',');const bin=atob(d.slice(a+1)),px=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)px[i]=bin.charCodeAt(i);frame=px;requestAnimationFrame(draw)});
+  es.addEventListener('status',e=>{const s=JSON.parse(e.data);source=s.source;
     if(source==='dmx'||!values.length)values=s.values;
     $('inDot').className='dot '+(s.inputOk?'ok':'bad');
     $('inTxt').textContent=s.inputOk?`Titan: ${s.pps} pkt/s`:(s.lastAgo===null?'Titan: žiadny signál':`Titan: ticho ${Math.round(s.lastAgo/1000)} s`);
@@ -223,8 +343,9 @@ function connect(){
     paint()});
   es.onerror=()=>{$('inTxt').textContent='Aplikácia nebeží';$('inDot').className='dot bad';$('outDot').className='dot bad'};
 }
-
-fetch('/api/info').then(r=>r.json()).then(info=>{INFO=info;source=info.cfg.source;buildFaders();buildPresets();fillCfg(info.cfg);paint();connect()});
+Promise.all([fetch('/api/info').then(r=>r.json()),fetch('/api/presets').then(r=>r.json())]).then(([info,pl])=>{
+  INFO=info;CFG=info.cfg;source=CFG.source;$('ver').textContent='v'+info.version;document.title='Pixel Engine v'+info.version;
+  buildFaders();renderPresets(pl);fillCfg();renderBars();paint();resize();connect()});
 }
 </script>
 </body>

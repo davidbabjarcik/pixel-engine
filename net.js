@@ -30,9 +30,9 @@ function sacnPacket(cid, name, universe, priority, seq, data, options = 0) {
 }
 
 class SacnSender {
-  constructor({ cid, name = 'Pixel Engine', priority = 100, target = '', localIp = '', port = SACN_PORT }) {
+  constructor({ cid, name = 'Pixel Engine', priority = 100, localIp = '', port = SACN_PORT }) {
     this.cid = Buffer.from(cid, 'hex'); this.name = name; this.priority = priority;
-    this.target = target; this.port = port; this.seq = new Map(); this.ready = false; this.errors = 0;
+    this.port = port; this.seq = new Map(); this.ready = false; this.errors = 0;
     this.sock = dgram.createSocket({ type: 'udp4', reuseAddr: true });
     this.sock.on('error', () => { this.errors++; });
     this.sock.bind({ port: 0, address: localIp || undefined }, () => {
@@ -40,21 +40,25 @@ class SacnSender {
       this.ready = true;
     });
   }
-  send(universe, data) {
+  // target = IP nody, prázdne = multicast. Sekvencia sa počíta zvlášť pre každú nodu a universe.
+  send(universe, data, target = '') {
     if (!this.ready) return;
-    const s = ((this.seq.get(universe) || 0) + 1) & 255; this.seq.set(universe, s);
+    const key = target + '|' + universe;
+    const s = ((this.seq.get(key) || 0) + 1) & 255; this.seq.set(key, s);
     const pkt = sacnPacket(this.cid, this.name, universe, this.priority, s, data);
-    this.sock.send(pkt, this.port, this.target || mcast(universe), e => { if (e) this.errors++; });
+    this.sock.send(pkt, this.port, target || mcast(universe), e => { if (e) this.errors++; });
   }
   // E1.31: pri vypnutí 3x "stream terminated", aby noda hneď uvoľnila universe
-  terminate(universes, done) {
+  // list: [{ u: universe, t: IP nody alebo '' }]
+  terminate(list, done) {
     if (!this.ready) return done && done();
-    let left = universes.length * 3;
+    let left = list.length * 3;
     if (!left) return done && done();
-    for (let r = 0; r < 3; r++) for (const u of universes) {
-      const s = ((this.seq.get(u) || 0) + 1) & 255; this.seq.set(u, s);
+    for (let r = 0; r < 3; r++) for (const { u, t } of list) {
+      const key = (t || '') + '|' + u;
+      const s = ((this.seq.get(key) || 0) + 1) & 255; this.seq.set(key, s);
       const pkt = sacnPacket(this.cid, this.name, u, this.priority, s, Buffer.alloc(0), 0x40);
-      this.sock.send(pkt, this.port, this.target || mcast(u), () => { if (--left === 0 && done) done(); });
+      this.sock.send(pkt, this.port, t || mcast(u), () => { if (--left === 0 && done) done(); });
     }
   }
   close() { try { this.sock.close(); } catch (e) { /* ignor */ } }
