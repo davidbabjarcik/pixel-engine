@@ -1,5 +1,11 @@
 # Zmeny
 
+## 0.7.0
+- Nastavenia, predvoľby, posledný stav a povolené zariadenia sa ukladajú na **stále miesto v počítači**
+  (Mac: `~/Library/Application Support/Pixel Engine`, Windows: `%APPDATA%\Pixel Engine`), takže ich nájde
+  aj nová verzia rozbalená do iného priečinka. Staré súbory z priečinka aplikácie sa pri prvom štarte skopírujú.
+  Cestu vypíše okno pri štarte.
+
 ## 0.6.0
 - **Živé náhľady predvolieb**: každé tlačidlo predvoľby (aj vlastnej) ukazuje malú animáciu efektu,
   v nastaveniach aj na ovládacom pulte. Kreslí ich ten istý engine ako výstup.

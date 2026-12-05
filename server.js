@@ -12,8 +12,26 @@ const { DeviceStore } = require('./devices');
 const { createCore } = require('./core');
 const VERSION = require('./package.json').version;
 
-const CFG_PATH = process.env.PXENG_CONFIG || path.join(__dirname, 'config.json');
-const DIR = path.dirname(CFG_PATH);
+// Nastavenia sa ukladajú na stále miesto v počítači, nie do priečinka aplikácie,
+// takže ich nájde aj nová verzia rozbalená inde:
+//   Mac: ~/Library/Application Support/Pixel Engine, Windows: %APPDATA%\Pixel Engine
+function dataDir() {
+  if (process.env.PXENG_DATA) return process.env.PXENG_DATA;
+  const home = require('os').homedir();
+  if (process.platform === 'darwin') return path.join(home, 'Library', 'Application Support', 'Pixel Engine');
+  if (process.platform === 'win32') return path.join(process.env.APPDATA || path.join(home, 'AppData', 'Roaming'), 'Pixel Engine');
+  return path.join(process.env.XDG_CONFIG_HOME || path.join(home, '.config'), 'pixel-engine');
+}
+let DIR = process.env.PXENG_CONFIG ? path.dirname(process.env.PXENG_CONFIG) : dataDir();
+try {
+  fs.mkdirSync(DIR, { recursive: true });
+  // prechod zo starších verzií: súbory z priečinka aplikácie sa raz skopírujú
+  if (!process.env.PXENG_CONFIG) for (const f of ['config.json', 'presets.json', 'state.json', 'devices.json']) {
+    const from = path.join(__dirname, f), to = path.join(DIR, f);
+    if (fs.existsSync(from) && !fs.existsSync(to)) fs.copyFileSync(from, to);
+  }
+} catch (e) { console.error('Neviem použiť priečinok nastavení', DIR, '-', e.message, '→ ukladám vedľa aplikácie'); DIR = __dirname; }
+const CFG_PATH = process.env.PXENG_CONFIG || path.join(DIR, 'config.json');
 const PRESET_PATH = process.env.PXENG_PRESETS || path.join(DIR, 'presets.json');
 const STATE_PATH = process.env.PXENG_STATE || path.join(DIR, 'state.json');
 const readJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
@@ -188,6 +206,7 @@ startNet(); startLoop();
 server.listen(cfg().httpPort, () => {
   const c = cfg();
   console.log(`Pixel Engine ${VERSION} beží. Otvor http://localhost:${c.httpPort}  (ovládací pult: http://localhost:${c.httpPort}/live)`);
+  console.log(`  Nastavenia a predvoľby: ${DIR}`);
   for (const u of urls()) console.log(`  z iPadu / mobilu na tej istej sieti: ${u.url}  (${u.name})`);
   console.log(c.requireApproval ? '  Nové zariadenie treba povoliť v aplikácii na tomto počítači.' : '  Pozor: povoľovanie zariadení je vypnuté, ovládať môže ktokoľvek v sieti.');
   const nodes = [...new Set(c.bars.map(b => b.target || c.target || 'multicast'))];

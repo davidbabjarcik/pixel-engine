@@ -34,8 +34,12 @@ Stiahni balík pre svoj systém. Node.js je v ňom pribalený, nič netreba inš
    Kým aplikácia beží, Mac nezaspí.
 
 Rozhranie otvoríš aj z iPadu alebo mobilu na tej istej sieti, adresu vypíše okno pri štarte.
-Nastavenia (`config.json`), posledný stav (`state.json`), vlastné predvoľby (`presets.json`) a povolené zariadenia (`devices.json`) sú v priečinku aplikácie. Pri prechode
-na novú verziu ich skopíruj do nového priečinka.
+Nastavenia (`config.json`), posledný stav (`state.json`), vlastné predvoľby (`presets.json`) a povolené zariadenia (`devices.json`) sa ukladajú na stále miesto v počítači, takže ich nájde aj každá nová verzia:
+
+- **Mac**: `~/Library/Application Support/Pixel Engine` (vo Finderi Ísť → Ísť do priečinka…)
+- **Windows**: `%APPDATA%\Pixel Engine` (zadaj do riadka adresy v Prieskumníkovi)
+
+Presnú cestu vypíše okno pri štarte. Pri prvom spustení 0.7.0 sa nastavenia zo starého priečinka aplikácie skopírujú samy.
 
 ### Webový náhľad
 
@@ -174,7 +178,7 @@ Hodí sa na test lišt a nody bez pultu. Pri prepnutí sa prevezmú aktuálne ho
 
 ## Nastavenia
 
-Ukladajú sa do `config.json` (konfigurácia z verzie 0.1.0 sa prevedie sama) vedľa `server.js`. Poradie farieb (napr. `GRBW`) zmeň, ak noda alebo pásik
+Ukladajú sa do `config.json` (konfigurácia z verzie 0.1.0 sa prevedie sama) v priečinku nastavení (pozri vyššie). Poradie farieb (napr. `GRBW`) zmeň, ak noda alebo pásik
 má iné poradie. Gamma 2.0–2.2 dáva jemnejšie dobehy pri nízkych úrovniach.
 
 ## Test
