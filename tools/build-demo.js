@@ -69,6 +69,9 @@ Nastavenia a vlastné predvoľby sa ukladajú len v tomto prehliadači.</div>`;
 function page(file, links) {
   let html = read('public/' + file);
   html = html.replace('<script src="/qrcode.js"></script>', () => '<script>' + noEnd('qrcode', read('public/qrcode.js')) + '</script>');
+  const eng = `(function(){const Buffer={alloc:n=>new Uint8Array(n)};const module={exports:{}};\n${read('engine.js')}\nwindow.PXE=module.exports})();`;
+  html = html.replace('<script src="/engine.js"></script>', () => '<script>' + noEnd('engine', eng) + '</script>');
+  html = html.replace('<script src="/thumbs.js"></script>', () => '<script>' + noEnd('thumbs', read('public/thumbs.js')) + '</script>');
   html = html.replace('<body>', '<body>\n' + banner);
   for (const [a, b] of links) html = html.split(a).join(b);
   const at = html.lastIndexOf('<script>');

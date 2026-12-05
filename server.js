@@ -108,6 +108,8 @@ function sendFile(res, f, type) {
   fs.createReadStream(path.join(PUBLIC, f)).pipe(res);
 }
 const urls = () => N.ipv4List().map(a => ({ name: a.name, url: `http://${a.address}:${cfg().httpPort}` }));
+// engine.js zabalený pre prehliadač (náhľady predvolieb)
+const ENGINE_JS = `(function(){const Buffer={alloc:n=>new Uint8Array(n)};const module={exports:{}};\n${fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8')}\nwindow.PXE=module.exports})();`;
 const PAGES = { '/': 'index.html', '/index.html': 'index.html', '/live': 'live.html', '/live.html': 'live.html' };
 
 const server = http.createServer(async (req, res) => {
@@ -116,6 +118,8 @@ const server = http.createServer(async (req, res) => {
     const local = isLocal(req), tok = cookie(req);
     const allowed = local || !cfg().requireApproval || !!devices.isApproved(tok);
     if (req.method === 'GET' && url === '/qrcode.js') return sendFile(res, 'qrcode.js', 'text/javascript; charset=utf-8');
+    if (req.method === 'GET' && url === '/thumbs.js') return sendFile(res, 'thumbs.js', 'text/javascript; charset=utf-8');
+    if (req.method === 'GET' && url === '/engine.js') { res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(ENGINE_JS); }
     // párovanie: zariadenie požiada, PC povolí
     if (url === '/pair/status') return json(res, { status: allowed ? 'approved' : devices.status(tok) });
     if (url === '/pair/request' && req.method === 'POST') {

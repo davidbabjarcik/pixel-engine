@@ -41,6 +41,8 @@ select{min-height:48px;font:600 16px inherit;font-family:inherit;background:var(
 .pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
 .pad{position:relative;min-height:84px;border-radius:10px;border:1px solid #30323b;background:var(--f);text-align:left;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-size:15px;font-weight:600;line-height:1.2;overflow:hidden}
 .pad i{position:absolute;inset:0 0 auto 0;height:8px}
+.pad .thumb{position:absolute;inset:0 0 auto 0;width:100%;height:40px;display:block;background:#000;image-rendering:pixelated}
+.pad.th{min-height:96px}
 .pad.cur{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
 .pad.user{border-color:#4a3f8a}
 .pad em{position:absolute;top:14px;right:8px;font-style:normal;font-size:12px;font-weight:700;background:var(--ok);color:#000;border-radius:4px;padding:0 5px;display:none}
@@ -79,6 +81,7 @@ select{min-height:48px;font:600 16px inherit;font-family:inherit;background:var(
     <button class="b bo" type="button" id="bo" aria-pressed="false">Blackout</button>
     <a class="b link" href="/">Nastavenia</a>
   </div>
+  <div class="dmx" id="pend"><span id="pendTxt"></span><span style="display:flex;gap:8px"><button class="b" type="button" id="pOk" style="background:var(--acc);border-color:var(--acc);color:#fff">Povoliť</button><button class="b" type="button" id="pNo">Zamietnuť</button></span></div>
   <div class="dmx" id="dmx"><span>Teraz ovláda <b>Titan</b>. Predvoľby, fadery a farby prevezmú ovládanie.</span><button class="b" type="button" id="take">Prevziať ovládanie</button></div>
   <div class="stage" id="stage"><canvas id="cv" aria-label="Náhľad líšt"></canvas><div class="beat" id="beat"></div></div>
 
@@ -104,6 +107,8 @@ select{min-height:48px;font:600 16px inherit;font-family:inherit;background:var(
     </div>
   </div>
 </div>
+<script src="/engine.js"></script>
+<script src="/thumbs.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -144,7 +149,8 @@ function paintCols(){for(const b of $('cols').querySelectorAll('.sw')){const k=b
 const sw=v=>{const c=k=>`rgb(${v[k+'r']||0},${v[k+'g']||0},${v[k+'b']||0})`;return v.fx>=32&&v.fx<48?'linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f)':`linear-gradient(90deg,${c('c1')},${c('c2')})`};
 function renderPads(){
   const all=[...PRE.builtin,...PRE.user];
-  $('pads').innerHTML=all.map(p=>`<button class="pad${p.builtin?'':' user'}" type="button" data-id="${esc(p.id)}"><i style="background:${sw(p.values)}"></i><em>A</em>${esc(p.name)}</button>`).join('');
+  $('pads').innerHTML=all.map(p=>`<button class="pad${p.builtin?'':' user'}${window.PXThumbs?' th':''}" type="button" data-id="${esc(p.id)}">${window.PXThumbs?`<canvas class="thumb" data-id="${esc(p.id)}" aria-hidden="true"></canvas>`:`<i style="background:${sw(p.values)}"></i>`}<em>A</em>${esc(p.name)}</button>`).join('');
+  if(window.PXThumbs)PXThumbs.set(all);
   paintPads();
 }
 function paintPads(){if(!live)return;const ids=new Set(live.playlist.ids);
@@ -216,11 +222,17 @@ function draw(){
 function connect(){
   const es=new EventSource('/events');
   es.addEventListener('frame',e=>{const d=e.data,i=d.indexOf(','),bin=atob(d.slice(i+1)),px=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)px[j]=bin.charCodeAt(j);frame=px;requestAnimationFrame(draw)});
-  es.addEventListener('status',e=>{const s=JSON.parse(e.data);source=s.source;live=s.live;if(!busy)values=s.values;
+  es.addEventListener('status',e=>{const s=JSON.parse(e.data);if(INFO&&INFO.local&&s.pending!==lastPend){lastPend=s.pending;loadPend()}source=s.source;live=s.live;if(!busy)values=s.values;
     if(s.layoutRev!==INFO.rev){INFO.rev=s.layoutRev;fetch('/api/info').then(r=>r.json()).then(i=>{INFO={...i,rev:s.layoutRev};draw()})}
     paintAll()});
   es.onerror=()=>{fetch('/pair/status',{cache:'no-store'}).then(r=>r.json()).then(s=>{if(s.status!=='approved'){es.close();location.href='/live'}}).catch(()=>{})};
 }
+/* žiadosti iných zariadení: povoliť sa dajú aj priamo z pultu na tomto počítači */
+let lastPend=0;
+function loadPend(){fetch('/api/devices').then(r=>r.json()).then(d=>{const p=(d.pending||[])[0];$("pend").classList.toggle("on",!!p);if(!p)return;
+  $('pendTxt').textContent=`${p.name} (${p.ip}) chce ovládať aplikáciu`+(d.pending.length>1?` a ďalšie: ${d.pending.length-1}`:'');$('pOk').dataset.id=$('pNo').dataset.id=p.id}).catch(()=>{})}
+const pAct=a=>e=>fetch('/api/devices/'+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:e.currentTarget.dataset.id})}).then(loadPend);
+$('pOk').onclick=pAct('approve');$('pNo').onclick=pAct('deny');
 Promise.all([fetch('/api/info').then(r=>r.json()),fetch('/api/presets').then(r=>r.json()),fetch('/api/live').then(r=>r.json())]).then(([info,pl,l])=>{
   INFO={...info,rev:null};PRE=pl;live=l;source=info.cfg.source;K={};info.channels.forEach((c,i)=>K[c.k]=i);values=info.channels.map(c=>c.d);
   document.title='Pixel Live v'+info.version;buildFaders();buildCols();renderPads();paintAll();connect()});

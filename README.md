@@ -122,13 +122,22 @@ Ak ju chceš používať len bez Titanu, prepni raz hore na **Manuál** a zostan
 2. Na počítači v aplikácii nájdeš panel **Ovládanie z iPadu alebo mobilu** s adresou
    (napr. `http://192.168.1.20:8080`) a QR kódom. Naskenuj ho fotoaparátom iPadu alebo zadaj adresu v Safari.
 3. iPad ukáže **Požiadať o prístup**. Na počítači vyskočí hore lišta **„iPad chce ovládať aplikáciu“** → **Povoliť**.
+   Lišta sa ukáže v nastaveniach aj na ovládacom pulte (`/live`), ak je otvorený na počítači.
 4. iPad sa sám prepne do aplikácie. Nabudúce už povolenie netreba, iPad si ho pamätá.
 
 - Zariadenia sa povoľujú a odoberajú **len na počítači**, kde aplikácia beží (zoznam v tom istom paneli).
   Odobraté zariadenie sa hneď odpojí.
 - V Safari cez **Zdieľať → Pridať na plochu** bude mať Pixel Engine na iPade vlastnú ikonu na celú obrazovku.
-- Ak sa stránka na iPade nenačíta: skontroluj, že sú obe zariadenia na rovnakej sieti a že firewall
-  povolil Node.js (Windows: profil siete **Súkromná**).
+- Ak sa stránka na mobile **vôbec nenačíta**:
+  - mobil musí byť na **tej istej Wi‑Fi** ako počítač: nie na mobilných dátach, nie na sieti pre hostí
+    (tie často zakazujú spojenie medzi zariadeniami),
+  - adresa musí byť tá z panelu na počítači (napr. `http://192.168.1.20:8080`), nie `localhost`,
+  - **Mac**: Nastavenia systému → Sieť → Firewall. Ak je zapnutý, v Možnostiach povoľ prichádzajúce
+    spojenia pre `node` (alebo firewall vypni). Pri prvom spustení sa Mac pýta, klikni **Povoliť**,
+  - **Windows**: pri prvom spustení klikni v okne firewallu **Povoliť prístup**. Ak si to zamietol:
+    Zabezpečenie Windows → Brána firewall → Povoliť aplikáciu → `node.exe` zaškrtni **Súkromná**,
+    a sieť nastav ako **Súkromnú** (Nastavenia → Sieť → vlastnosti Wi‑Fi).
+- Ak mobil ukazuje **„Čakám na povolenie“**, povoľ ho na počítači v aplikácii (nastavenia alebo pult).
 - Povoľovanie sa dá vypnúť (zaškrtávatko v paneli), potom môže ovládať ktokoľvek v sieti. Neodporúča sa.
 - Povolené zariadenia sú v `devices.json`.
 
@@ -152,7 +161,7 @@ skupinu a uhol. Viac krátkych líšt sa zmestí do jedného universe cez rôzne
 
 ## 8. Predvoľby
 
-27 vstavaných predvolieb (kométa, padajúca hviezda, hviezdny dážď, dúha, oheň, W strobo…). Predvoľba
+27 vstavaných predvolieb so živým náhľadom (kométa, padajúca hviezda, hviezdny dážď, dúha, oheň, W strobo…). Predvoľba
 mení len efekt a farby, dimmer, mastre R G B W a blinder nechá tak. Klik na predvoľbu prepne do Manuálu.
 
 **Vlastné predvoľby:** nastav efekt (fadermi alebo z Titanu), napíš názov a **Uložiť aktuálny stav**.

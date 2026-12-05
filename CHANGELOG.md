@@ -1,5 +1,12 @@
 # Zmeny
 
+## 0.6.0
+- **Živé náhľady predvolieb**: každé tlačidlo predvoľby (aj vlastnej) ukazuje malú animáciu efektu,
+  v nastaveniach aj na ovládacom pulte. Kreslí ich ten istý engine ako výstup.
+- Žiadosť iného zariadenia o prístup sa dá povoliť aj priamo na **ovládacom pulte** na počítači
+  (doteraz len v nastaveniach).
+- README: postup, keď sa mobil nevie pripojiť (Wi‑Fi, firewall na Macu a Windows).
+
 ## 0.5.0
 - Nový efekt **Kométa**: hlava vo farbe 1 (napr. oranžová), chvost plynulo prechádza do farby 2 (napr. červená)
   a ďalej sa rozpadá na blikajúce segmenty. Dĺžka chvosta = Veľkosť, posun medzi lištami = Fáza.
