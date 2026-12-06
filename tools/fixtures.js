@@ -235,6 +235,23 @@ function csv() {
   return 'Channel;Name;Default;Ranges\n' + CH.map(c => `${c.n};${c.en};${c.def};${c.sets.map(([a, b, n]) => `${a}-${b} ${n}`).join(', ')}`).join('\n') + '\n';
 }
 
+// FreeStyler .fxt: riadkový textový formát (CRLF), poradie riadkov podľa 26-kanálových fixtúr z knižnice FreeStyleru
+// (bez RGB miešania, bez makier; blok 13 riadkov za názvami: 1 = kanál shutter, 5 = kanál dimmer).
+const NL = String.fromCharCode(13, 10);
+function fxt() {
+  const n = CH.length, dim = CH.find(c => c.k === 'dim');
+  const L = [MAKER, 'Comments:', `"${NAME} ${MODE} v${VERSION} effect control"`, NAME, String(n), '', '', 'megapanel.gif',
+    ...Array(7).fill('0'), ' 0 ', ...CH.map(c => c.en),
+    '', '', '', '', dim ? String(dim.n) : '', ...Array(8).fill(''),
+    'Macros', ' 2 ', '', ' 0 ', '', '0', '', '', '', '', ' 0 ', '', '', '', ' 0 ', ' 0 ', ...Array(9).fill(''), ...Array(n).fill('0'), ''];
+  return L.join(NL);
+}
+// MagicQ: fixtúru importuj z GDTF; rozsahy sa dajú doplniť v Head Editore cez Import Ranges
+// (<chan>,<name>,<min>,<max>,<auto pal>,<icon>,<dep chan>,<dep val>)
+function magicqRanges() {
+  return CH.flatMap(c => c.sets.map(([a, b, nm]) => `${c.n},${String(nm).replace(/,/g, ' ')},${a},${b},0,,0,0`)).join(NL) + NL;
+}
+
 function build() {
   fs.mkdirSync(OUT, { recursive: true });
   const files = {
@@ -243,9 +260,11 @@ function build() {
     'Pixel_Engine@Pixel_Engine@26ch.gdtf': zip([['description.xml', gdtfXml()]]),
     'Pixel-Engine-Pixel-Engine.qxf': qxf(),
     'Pixel_Engine_kanaly.csv': csv(),
+    'Pixel Engine.fxt': fxt(),
+    'Pixel_Engine_MagicQ_rozsahy.csv': magicqRanges(),
   };
   for (const [f, data] of Object.entries(files)) fs.writeFileSync(path.join(OUT, f), data);
   return Object.keys(files);
 }
-module.exports = { build, d4, ma2, gdtfXml, qxf, csv, CH };
+module.exports = { build, d4, ma2, gdtfXml, qxf, csv, fxt, magicqRanges, CH };
 if (require.main === module) for (const f of build()) console.log('fixtures/' + f);

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Fixture Name="Pixel Engine" ShortName="PixelEng" Company="Pixel Engine" Version="1">
-  <History Date="06-12-26" Author="Pixel Engine 0.12.0" Comment="Riadiaca fixture Pixel Engine, 26 kanalov" Version="1" />
+  <History Date="06-12-26" Author="Pixel Engine 0.14.1" Comment="Riadiaca fixture Pixel Engine, 26 kanalov" Version="1" />
   <Manual Filename="" Summary="" />
   <Control>
     <Attribute ID="Dimmer" Name="Dimmer" Description="" Group="I">

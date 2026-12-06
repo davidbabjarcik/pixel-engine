@@ -3,7 +3,7 @@
 <FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
  <Creator>
   <Name>Pixel Engine</Name>
-  <Version>0.12.0</Version>
+  <Version>0.14.1</Version>
   <Author>Pixel Engine</Author>
  </Creator>
  <Manufacturer>Pixel Engine</Manufacturer>

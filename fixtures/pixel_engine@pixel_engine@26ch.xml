@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <MA xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.malighting.de/grandma2/xml/MA" xsi:schemaLocation="http://schemas.malighting.de/grandma2/xml/MA http://schemas.malighting.de/grandma2/xml/3.4.0/MA.xsd" major_vers="3" minor_vers="4" stream_vers="0">
-	<Info datetime="2026-12-06T11:41:19" showfile="None" />
+	<Info datetime="2026-12-06T11:52:51" showfile="None" />
 	<FixtureType name="Pixel Engine" mode="26ch">
 		<short_name>PixelEng</short_name>
 		<manufacturer>Pixel Engine</manufacturer>

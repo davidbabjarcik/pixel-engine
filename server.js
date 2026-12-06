@@ -219,9 +219,10 @@ const freeV4 = p => new Promise(ok => {
   t.once('error', () => ok(false));
   t.listen({ port: p, host: '0.0.0.0', exclusive: true }, () => t.close(() => ok(true)));
 });
-async function listen() {
+// from: pri obsadenom porte (aj len na IPv6, napr. iná bežiaca kópia) sa skúša ďalší
+async function listen(from) {
   const want = cfg().httpPort;
-  for (port = want; port < want + 20 && !(await freeV4(port)); port++);
+  for (port = from || want; port < want + 20 && !(await freeV4(port)); port++);
   if (port >= want + 20) { console.error(`HTTP chyba: porty ${want}–${want + 19} sú obsadené.`); process.exit(1); }
   if (port !== want) console.log(`Pozor: port ${want} používa iný program, Pixel Engine beží na porte ${port}.`);
   server.listen(port, onListen);
@@ -240,7 +241,10 @@ function onListen() {
     if (process.platform === 'win32') cp.exec(`start "" "${u}"`); else if (process.platform === 'darwin') cp.exec(`open "${u}"`);
   }
 }
-server.on('error', e => { console.error('HTTP chyba:', e.message); process.exit(1); });
+server.on('error', e => {
+  if (e.code === 'EADDRINUSE' && !server.listening && port + 1 < cfg().httpPort + 20) return listen(port + 1);
+  console.error('HTTP chyba:', e.message); process.exit(1);
+});
 const bye = () => {
   if (loop) clearTimeout(loop); loop = null;
   flushState();

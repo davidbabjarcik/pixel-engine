@@ -52,7 +52,7 @@ setTimeout(async () => {
   const cok = u12.length === 22 && u12[0] === 255 && u12[1] === 7 && cw > 0 && crgb === 0 && u12[18] === 0;
   console.log('Vlastný typ (U12): dĺžka', u12.length, '| pevné', u12[0], u12[1], '| W súčet:', cw, '| RGB súčet:', crgb);
   console.log('universy:', us.join(','), '| dĺžka U1:', u1.length, '| W súčet:', w, '| RGB súčet:', rgb, '| info OK:', st.includes('"channels"'));
-  const ok = !fail && us.join(',') === '1,2,3,4,5,6,7,8,10,11,12' && cok && u11.length === 94 && argb > 0 && aend === 0 && u10.length === 256 && pw > 0 && prgb === 0 && u1.length === 512 && w > 0 && rgb === 0 && st.includes('"channels"') && st.includes('"version":"0.14.0"');
+  const ok = !fail && us.join(',') === '1,2,3,4,5,6,7,8,10,11,12' && cok && u11.length === 94 && argb > 0 && aend === 0 && u10.length === 256 && pw > 0 && prgb === 0 && u1.length === 512 && w > 0 && rgb === 0 && st.includes('"channels"') && st.includes('"version":"0.14.1"');
   console.log(ok ? 'TEST OK' : 'TEST ZLYHAL ' + fail);
   srv.kill('SIGINT'); rx.close(); tx.close(); fs.unlinkSync(cfgPath); try { fs.unlinkSync(process.env.PXENG_PRESETS); } catch (e) { /* nič */ }
   process.exitCode = ok ? 0 : 1;
