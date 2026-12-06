@@ -64,6 +64,38 @@ select{min-height:48px;font:600 16px inherit;font-family:inherit;background:var(
 .hold.on{background:#f3f1ea;color:#000}
 .hint{color:var(--mute);font-size:13px;margin:8px 0 0}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+/* mobil: záložky a držané tlačidlá dole, vždy po ruke */
+.tabs{display:none}
+.cur-name{display:none}
+@media(max-width:600px){
+  .wrap{padding:10px 10px calc(150px + env(safe-area-inset-bottom));gap:10px}
+  .bar{gap:6px}.bar h1{display:none}
+  .cur-name{display:block;width:100%;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cur-name small{color:var(--mute);font-weight:500;font-size:13px;margin-right:6px}
+  .b,select{min-height:44px;font-size:15px;padding:0 12px}
+  .bpm{min-height:44px}.bpm b{font-size:20px}.bpm .b{min-height:36px;padding:0 10px}
+  .bar .sp{display:none}.bo{margin-left:auto}
+  .bar .t-auto{display:none}
+  body.tab-auto .bar .t-auto{display:inline-flex;align-items:center}body.tab-auto .bar select.t-auto{display:block}
+  .stage{height:84px;border-radius:10px}
+  .main>*{display:none}
+  body.tab-pre #preSec,body.tab-fad #rightCol{display:grid}
+  body.tab-fad #holdSec{display:none}
+  body.tab-auto .main{display:none}
+  #pads{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .pad,.pad.th{min-height:70px;padding:6px 7px;font-size:13px;line-height:1.15;border-radius:9px}
+  .pad .thumb{height:26px}
+  .pad em{top:4px;right:4px}
+  .pnl{padding:10px}
+  .vf{height:min(46vh,300px)}
+  .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(9,9,11,.96);border-top:1px solid var(--line);
+    padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:grid;gap:8px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .dock .holds{gap:6px}.dock .hold{min-height:60px;font-size:16px}
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .tabs button{min-height:40px;border-radius:9px;border:1px solid #33353d;background:transparent;font-size:14px;font-weight:600;color:var(--mute)}
+  .tabs button[aria-selected=true]{background:var(--f);color:var(--ink);border-color:#55576a}
+  .dock-hint{display:none}
+}
 @media(max-width:520px){.pads{grid-template-columns:repeat(2,minmax(0,1fr))}.vf{height:170px}.bar h1{width:100%}.cols div{grid-template-columns:52px repeat(10,minmax(0,1fr))}}
 </style>
 </head>
@@ -71,34 +103,35 @@ select{min-height:48px;font:600 16px inherit;font-family:inherit;background:var(
 <div class="wrap">
   <div class="bar">
     <h1>Pixel Live</h1>
+    <div class="cur-name" id="curName"><small>Teraz</small><span id="curTxt">–</span></div>
     <div class="bpm"><b id="bpm">–</b><small>BPM</small><button class="b" type="button" id="tap">Tap</button><button class="b" type="button" id="lock" aria-pressed="false" title="Predvoľby nemenia tempo">Zámok</button></div>
-    <button class="b" type="button" id="auto" aria-pressed="false">Auto</button>
-    <select id="bars" aria-label="Auto: počet taktov"><option value="1">každý takt</option><option value="2">2 takty</option><option value="4">4 takty</option><option value="8">8 taktov</option><option value="16">16 taktov</option><option value="32">32 taktov</option></select>
-    <button class="b" type="button" id="rnd" aria-pressed="false">Náhodne</button>
-    <button class="b" type="button" id="nxt">Ďalšia</button>
-    <select id="fade" aria-label="Prelínanie"><option value="0">prelínanie 0 s</option><option value="0.5">0,5 s</option><option value="1">1 s</option><option value="2">2 s</option><option value="4">4 s</option><option value="8">8 s</option></select>
+    <button class="b t-auto" type="button" id="auto" aria-pressed="false">Auto</button>
+    <select class="t-auto" id="bars" aria-label="Auto: počet taktov"><option value="1">každý takt</option><option value="2">2 takty</option><option value="4">4 takty</option><option value="8">8 taktov</option><option value="16">16 taktov</option><option value="32">32 taktov</option></select>
+    <button class="b t-auto" type="button" id="rnd" aria-pressed="false">Náhodne</button>
+    <button class="b t-auto" type="button" id="nxt">Ďalšia</button>
+    <select class="t-auto" id="fade" aria-label="Prelínanie"><option value="0">prelínanie 0 s</option><option value="0.5">0,5 s</option><option value="1">1 s</option><option value="2">2 s</option><option value="4">4 s</option><option value="8">8 s</option></select>
     <span class="sp"></span>
     <button class="b bo" type="button" id="bo" aria-pressed="false">Blackout</button>
-    <a class="b link" href="/">Nastavenia</a>
+    <a class="b t-auto link" href="/">Nastavenia</a>
   </div>
   <div class="dmx" id="pend"><span id="pendTxt"></span><span style="display:flex;gap:8px"><button class="b" type="button" id="pOk" style="background:var(--acc);border-color:var(--acc);color:#fff">Povoliť</button><button class="b" type="button" id="pNo">Zamietnuť</button></span></div>
   <div class="dmx" id="dmx"><span>Teraz ovláda <b>Titan</b>. Predvoľby, fadery a farby prevezmú ovládanie.</span><button class="b" type="button" id="take">Prevziať ovládanie</button></div>
   <div class="stage" id="stage"><canvas id="cv" aria-label="Náhľad líšt"></canvas><div class="beat" id="beat"></div></div>
 
   <div class="main">
-    <section class="pnl">
+    <section class="pnl" id="preSec">
       <h2><span>Predvoľby</span><button class="b" type="button" id="pick" aria-pressed="false" style="min-height:38px;font-size:14px">Vybrať do Auto</button></h2>
       <div class="pads" id="pads"></div>
       <p class="hint" id="pickHint">Ťuknutie spustí predvoľbu s prelínaním. Auto ich strieda podľa tempa, zelené A = je v zozname Auto.</p>
     </section>
-    <div style="display:grid;gap:12px">
-      <section class="pnl">
-        <div class="holds">
+    <div style="display:grid;gap:12px" id="rightCol">
+      <section class="pnl" id="holdSec">
+        <div class="holds" id="holds">
           <button class="hold" type="button" data-h="blind">Blinder</button>
           <button class="hold" type="button" data-h="strobe">Strobo</button>
           <button class="hold" type="button" data-h="wsync">W strobo</button>
         </div>
-        <p class="hint">Svieti, kým držíš. Klávesy B, S, W, tempo T.</p>
+        <p class="hint dock-hint">Svieti, kým držíš. Klávesy B, S, W, tempo T.</p>
       </section>
       <section class="pnl">
         <div class="faders" id="faders"></div>
@@ -107,6 +140,13 @@ select{min-height:48px;font:600 16px inherit;font-family:inherit;background:var(
     </div>
   </div>
 </div>
+<nav class="dock" id="dock" aria-label="Rýchle ovládanie">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="pre" aria-selected="true">Predvoľby</button>
+    <button type="button" role="tab" data-tab="fad" aria-selected="false">Fadery a farby</button>
+    <button type="button" role="tab" data-tab="auto" aria-selected="false">Auto a tempo</button>
+  </div>
+</nav>
 <script src="/engine.js"></script>
 <script src="/thumbs.js"></script>
 <script>
@@ -190,8 +230,18 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||e.repea
 addEventListener('keyup',e=>{const k=KEYS[e.key.toLowerCase()];if(k){hold(k,false);holdT[k]=0}});
 addEventListener('blur',()=>{for(const k in holdT)if(holdT[k]){hold(k,false);holdT[k]=0}});
 
+/* mobil: záložky, držané tlačidlá sa presunú do spodného panelu */
+const setTab=t=>{document.body.classList.remove('tab-pre','tab-fad','tab-auto');document.body.classList.add('tab-'+t);
+  for(const b of document.querySelectorAll('.tabs [data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===t);try{localStorage.pxTab=t}catch(e){}};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){setTab(b.dataset.tab);scrollTo(0,0)}};
+setTab((()=>{try{return localStorage.pxTab}catch(e){}})()||'pre');
+const phone=matchMedia('(max-width:600px)');
+const placeHolds=()=>{const h=$('holds');if(phone.matches){if(h.parentNode!==$('dock'))$('dock').prepend(h)}else if(h.parentNode!==$('holdSec'))$('holdSec').prepend(h)};
+phone.addEventListener('change',placeHolds);placeHolds();
+
 function paintAll(){
   if(!live)return;
+  const cp=PRE&&[...PRE.builtin,...PRE.user].find(p=>p.id===live.current);$('curTxt').textContent=source!=='manual'?'Titan':cp?cp.name:'vlastné';
   $('bpm').textContent=live.bpm;
   $('auto').setAttribute('aria-pressed',live.playlist.on);$('auto').textContent=live.playlist.on?'Auto zap.':'Auto';
   $('rnd').setAttribute('aria-pressed',live.playlist.random);$('bars').value=live.playlist.bars;

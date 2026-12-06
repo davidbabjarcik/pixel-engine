@@ -1,5 +1,11 @@
 # Zmeny
 
+## 0.9.0
+- **Ovládací pult na mobile**: na úzkej obrazovke (do 600 px) sú Blinder, Strobo a W strobo stále dole na dosah palca,
+  pod nimi záložky **Predvoľby**, **Fadery a farby** a **Auto a tempo**. Predvoľby sú v troch stĺpcoch,
+  hore je názov práve bežiacej predvoľby, tempo s Tap a Blackout. Vybraná záložka sa pamätá.
+  iPad a počítač majú pult ako doteraz.
+
 ## 0.8.1
 - **Oprava ovládania z mobilu**: ak port 8080 už používa iný program (napr. služba National Instruments
   „NI Application Web Server“), Pixel Engine to zistí a spustí sa na ďalšom voľnom porte (8081, …).

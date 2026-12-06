@@ -117,6 +117,9 @@ Tlačidlo **Ovládací pult** v hlavičke, alebo adresa `/live` (napr. `http://1
 - Fadery Dimmer, Veľkosť, Fáza a mastre R G B W, rýchle farby pre farbu 1 a 2.
 - Keď ovláda Titan, pult to ukáže. Ťuknutie na predvoľbu, fader alebo **Prevziať ovládanie** prepne na vlastné ovládanie.
 
+Na **mobile** sa pult prispôsobí: Blinder, Strobo a W strobo sú stále dole, pod nimi záložky Predvoľby,
+Fadery a farby, Auto a tempo. Hore vidíš, ktorá predvoľba práve beží.
+
 Aplikácia si pamätá posledný stav (`state.json`) aj zdroj ovládania, takže po reštarte svieti tak, ako svietila.
 Ak ju chceš používať len bez Titanu, prepni raz hore na **Manuál** a zostane tak.
 
