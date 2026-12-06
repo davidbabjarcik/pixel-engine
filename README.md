@@ -1,17 +1,53 @@
-# Pixel Engine
+<p align="center">
+  <img src="docs/logo.svg" width="128" height="128" alt="Pixel Engine logo">
+</p>
 
-Pixelové efekty pre LED lišty. Ovládať ich môžeš z Avolites Titan (26 DMX kanálov, jedna „riadiaca fixture“)
-alebo **úplne bez pultu** z ovládacieho pultu v aplikácii, aj z iPadu. Výstup ide cez sACN do jednej alebo viacerých LED nôd.
+<h1 align="center">Pixel Engine</h1>
+
+<p align="center">
+  <b>Pixelové efekty pre LED lišty a svetlá. Z Avolites Titan, z počítača, z iPadu aj z mobilu.</b><br>
+  27 hotových efektov so živým náhľadom, výstup sACN na ľubovoľný počet nôd, nič netreba inštalovať.
+</p>
+
+<p align="center">
+  <a href="https://github.com/davidbabjarcik/pixel-engine/releases/latest"><b>⬇ Stiahnuť pre Windows a Mac</b></a>
+  &nbsp;·&nbsp; <a href="CHANGELOG.md">Zmeny</a>
+  &nbsp;·&nbsp; <a href="#1-inštalácia">Inštalácia</a>
+</p>
+
+<p align="center">
+  <img src="docs/nastavenia.png" alt="Nastavenia s náhľadom rozloženia líšt vo vejári" width="100%">
+</p>
+
+<table>
+  <tr>
+    <td width="68%"><img src="docs/pult-ipad.png" alt="Ovládací pult na iPade"></td>
+    <td width="32%"><img src="docs/pult-mobil.png" alt="Ovládací pult na mobile"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Ovládací pult na iPade: predvoľby, fadery, Blinder a Strobo</sub></td>
+    <td align="center"><sub>Na mobile s tlačidlami vždy dole</sub></td>
+  </tr>
+</table>
+
+## Čo vie
+
+- **Efekty**: kométa, padajúca hviezda, hviezdny dážď, dúha, oheň, plazma, bloky, pulz, W strobo a ďalšie,
+  každý so živým náhľadom. Vlastné predvoľby uložíš jedným ťuknutím.
+- **Ovládanie z Titanu** cez jednu 26-kanálovú fixture, alebo **úplne bez pultu** z počítača, iPadu či mobilu
+  (s povoľovaním zariadení a QR kódom).
+- **Rozloženie líšt** ťahaním myšou: vejár, hviezda, had, stĺpce. Efekt ide po skupinách alebo cez celý priestor.
+- **Svetlá**: obyčajné RGB/RGBW lišty, Ding Yang **PXE 480** (256 DMX), Light4Me **Wash Aura RGB** (94 DMX).
+  **Nájsť** a **Test** ukážu, ktoré svetlo je ktoré a kde má pixel 1.
+- **Show**: prelínanie, Auto striedanie podľa tempa, Tap tempo, Blinder, Strobo a W strobo kým držíš, Blackout.
 
 ```
-Titan ──sACN/Art-Net, 1 universe──▶ Pixel Engine (Mac) ──sACN──▶ LED noda 1, noda 2, …
+Titan ──sACN/Art-Net, 1 universe──▶ Pixel Engine (Windows / Mac) ──sACN──▶ LED noda 1, noda 2, …
 ```
-
-Aktuálna verzia je v `package.json` a v hlavičke aplikácie, zmeny v [CHANGELOG.md](CHANGELOG.md).
 
 ## 1. Inštalácia
 
-Stiahni balík pre svoj systém. Node.js je v ňom pribalený, nič netreba inštalovať.
+Stiahni balík pre svoj systém z [Releases](https://github.com/davidbabjarcik/pixel-engine/releases/latest). Node.js je v ňom pribalený, nič netreba inštalovať.
 
 ### Windows (`pixel-engine-…-win.zip`)
 
