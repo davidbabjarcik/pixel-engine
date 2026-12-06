@@ -66,6 +66,17 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
     return apply(id);
   }
 
+  // vlastný efekt lišty: predvoľba nanesená na hlavné hodnoty (dimmer, mastre a tempo ostávajú z hlavného ovládania)
+  let pass = null;
+  function altFor(src) {
+    if (!cfg.bars.some(b => b.fx)) return undefined;
+    return cfg.bars.map(b => {
+      const p = b.fx && presets.get(b.fx); if (!p) return null;
+      const a = Uint8Array.from(src); PB.applyTo(p, a); a[K.bpm] = src[K.bpm]; return a;
+    });
+  }
+  const rnd = (r, src, time) => r(src, time, null, altFor(src));
+
   // time v sekundách (monotónny)
   function frame(time) {
     const dt = lastTime === null ? 0 : Math.max(0, Math.min(1, time - lastTime));
@@ -80,8 +91,8 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
     if (ident) return rB(manual, time, ident);
     if (fade && man) {
       const k = Math.min(1, (time - fade.start) / fade.dur), m = ease(k);
-      const a = rA(withHolds(fadeFrom, wA), time);
-      out = rB(withHolds(manual, wB), time);
+      const a = rnd(rA, withHolds(fadeFrom, wA), time);
+      out = rnd(rB, withHolds(manual, wB), time);
       for (let p = 0; p < out.packets.length; p++) {
         const x = a.packets[p].data, y = out.packets[p].data;
         for (let i = 0; i < y.length; i++) y[i] = Math.round(x[i] + (y[i] - x[i]) * m);
@@ -90,8 +101,9 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
       for (let i = 0; i < y.length; i++) y[i] = Math.round(x[i] + (y[i] - x[i]) * m);
       if (k >= 1) fade = null;
     } else {
-      out = rB(withHolds(active(), wB), time);
+      out = rnd(rB, withHolds(active(), wB), time);
     }
+    if (pass) pass(out);
     if (blackout) { for (const p of out.packets) p.data.fill(0); out.preview.fill(0); }
     return out;
   }
@@ -168,6 +180,7 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
 
   return {
     get cfg() { return cfg; },
+    setPass(fn) { pass = fn; },
     setCfg(next) { cfg = validate({ ...cfg, ...next, cid: cfg.cid }); build(); onCfg(cfg); if (ident && ident.bar >= cfg.bars.length) ident = null; return cfg; },
     setDmx(data, address) { const a = address - 1; for (let i = 0; i < NCH; i++) dmxIn[i] = data[a + i] || 0; inputCount++; lastInput = Date.now(); },
     input: () => ({ count: inputCount, last: lastInput, ok: inputActive() }),

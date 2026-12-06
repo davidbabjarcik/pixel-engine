@@ -31,6 +31,7 @@ function validate(c) {
   c.output = c.output === 'artnet' ? 'artnet' : 'sacn';
   c.artBase = Number(c.artBase) === 0 ? 0 : 1;
   c.artPort = int(c.artPort, 1, 65535, 6454);
+  c.passOffset = int(c.passOffset, -63999, 63999, 0); // pixely z Titanu: vstupný universe = universe svetla + posun
   c.input = c.input === 'artnet' ? 'artnet' : 'sacn';
   c.ctrlUniverse = int(c.ctrlUniverse, 0, 63999, 9);
   c.ctrlAddress = int(c.ctrlAddress, 1, 512 - E.CHANNELS.length + 1, 1);
@@ -91,6 +92,8 @@ function vBars(list, ch) {
       universe: int(b.universe, 1, 63999, i + 1),
       address,
       reverse: !!b.reverse,
+      src: ['titan', 'mix'].includes(b.src) ? b.src : 'fx', // fx = efekt, titan = pixely z Titanu, mix = HTP oboch
+      fx: typeof b.fx === 'string' ? b.fx.slice(0, 40) : '', // vlastná predvoľba svetla ('' = hlavný efekt)
       group: int(b.group, 1, 999, i + 1),
       x: num(b.x, -100000, 100000, 0), y: num(b.y, -100000, 100000, 0),
       angle: ((num(b.angle, -3600, 3600, 0) % 360) + 360) % 360,

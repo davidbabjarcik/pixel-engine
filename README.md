@@ -219,6 +219,17 @@ Hore prepni na **Patch (fixtures)**. Tam nastavuješ, aké svetlá máš:
 - **Fixtures**: tabuľka, kde každé svetlo upravíš ručne (typ, IP, universe, adresa, skupina, otočenie).
 - Nižšie je **Zostava svetiel**, **Uložené rozloženia** a **Vlastné typy svetiel**.
 
+### Efekt a zdroj pre každé svetlo
+
+V tabuľke **Fixtures** sú dva stĺpce, ktoré platia pre celú spojenú skupinu:
+
+- **Efekt**: `hlavný` alebo konkrétna predvoľba. Takto môže mať každá skupina iný efekt, dimmer, mastre
+  farieb a tempo ostávajú spoločné.
+- **Zdroj**: `Efekt` = svetlo riadi Pixel Engine, `Titan` = pixely z Titanu idú cez Pixel Engine na nodu,
+  `Mix` = svetlejšie z oboch (HTP). Pre Titan a Mix nastav v Titane výstup universa svetla na **IP počítača**
+  s Pixel Engine (nie priamo na nodu). Ak Titan čísluje inak, nastav **Pixely z Titanu: posun universe**
+  v Nastaveniach. Náhľad pri zdroji Titan ukazuje efekt, nie pixely z Titanu.
+
 ### Úprava rozloženia v náhľade
 
 Náhľad hore je zároveň editor. Klikni **Upraviť rozloženie**:

@@ -1,5 +1,12 @@
 # Zmeny
 
+## 0.19.0
+- **Efekt pre každú skupinu**: v tabuľke Fixtures stĺpec **Efekt** vyberie pre svetlo (a jeho spojenú skupinu)
+  vlastnú predvoľbu. Dimmer, mastre farieb a tempo ostávajú spoločné z hlavného ovládania.
+- **Titan cez Pixel Engine**: stĺpec **Zdroj** = **Efekt** (Pixel Engine), **Titan** (pixely, ktoré Titan pošle
+  na počítač, idú ďalej na nodu) alebo **Mix** (svetlejšie z oboch, HTP). Titan posiela universe svetla
+  (+ voliteľný posun v Nastaveniach) na IP počítača. Bez signálu z Titanu 3 s je svetlo tmavé.
+
 ## 0.18.0
 - **Obľúbené predvoľby** na ovládacom pulte (aj na mobile): **Upraviť ★** a ťuknutím ich vyberieš, sú vždy prvé
   a filter **★ Obľúbené** ukáže len ich. Ukladajú sa v aplikácii, takže ich vidí každé zariadenie (aj v zálohe).

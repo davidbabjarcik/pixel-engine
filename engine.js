@@ -262,13 +262,17 @@ function makeRenderer(cfg) {
 
   // ov = { bar, mode: 'find' | 'test' }: všetko zhasne okrem jednej lišty, ktorá bliká alebo ukáže testovací vzor
   // (pixel 1 v dátach červený, posledný modrý, zelený bod beží v smere dát)
-  function render(values, time, ov) {
-    const S = decode(values);
-    const T = time * S.bpm / 60, t = T / 4;
+  // alt: pole hodnôt pre jednotlivé lišty (vlastný efekt), null = hlavný efekt
+  const ctx = (values, time) => {
+    const S = decode(values), T = time * S.bpm / 60;
     const gate = S.strobe > 0 ? (fract(time * (1 + S.strobe / 255 * 18)) < .35 ? 1 : 0) : 1;
-    const dim = S.dim * gate;
+    return { S, T, t: T / 4, dim: S.dim * gate };
+  };
+  function render(values, time, ov, alt) {
+    const M = ctx(values, time), AC = alt ? alt.map(v => v && ctx(v, time)) : [];
     acc.fill(0);
     for (let i = 0; i < P; i++) {
+      const X = AC[BI[i]] || M, S = X.S, T = X.T, t = X.t, dim = X.dim;
       let x, hid, du;
       if (spatial) {
         const R = spatialR, idx = Math.round(U[i] * (R - 1)), qq = Math.floor(idx / S.blocks) * S.blocks;

@@ -63,13 +63,34 @@ const t0 = process.hrtime.bigint();
 const onSeen = (kind, u) => { if (kind === 'error') { lastError = String(u); return; } seen.set(kind + ':' + u, Date.now()); };
 const onData = data => core.setDmx(data, cfg().ctrlAddress);
 
+// pixely z Titanu pre svetlá v režime Titan / Mix: posledné dáta každého vstupného universa
+const passBuf = new Map();
+const passSet = c => new Set(c.bars.filter(b => b.src !== 'fx').map(b => b.universe + c.passOffset).filter(u => u > 0 && u !== c.ctrlUniverse));
+const netChanged = (a, b) => NET_KEYS.some(k => a[k] !== b[k]) || [...passSet(a)].join() !== [...passSet(b)].join();
+const onExtra = (u, d) => {
+  let e = passBuf.get(u); if (!e) passBuf.set(u, e = { data: new Uint8Array(512), t: 0 });
+  e.data.fill(0); e.data.set(d.subarray(0, 512)); e.t = Date.now();
+};
+core.setPass(out => {
+  const c = cfg(); if (!c.bars.some(b => b.src !== 'fx')) return;
+  const now = Date.now(), ch = c.mode === 'RGB' ? 3 : 4;
+  for (const b of c.bars) {
+    if (b.src === 'fx') continue;
+    const pk = out.packets.find(p => p.universe === b.universe && p.target === (b.target || c.target || ''));
+    if (!pk) continue;
+    const e = passBuf.get(b.universe + c.passOffset), src = e && now - e.t < 3000 ? e.data : null; // bez signálu 3 s = tma
+    const a0 = b.address - 1, n = Math.min(pk.data.length - a0, E.barChannels(b, ch));
+    for (let i = 0; i < n; i++) { const v = src ? src[a0 + i] : 0; pk.data[a0 + i] = b.src === 'titan' ? v : Math.max(pk.data[a0 + i], v); }
+  }
+});
+
 function startNet() {
   stopNet();
   const c = cfg();
   const snd = sender = c.output === 'artnet' ? new N.ArtnetSender({ localIp: c.localIp, port: c.artPort, base: c.artBase })
     : new N.SacnSender({ cid: c.cid, priority: c.priority, localIp: c.localIp, port: c.outPort });
   const own = new Set(N.ipv4List().map(a => a.address).concat('127.0.0.1'));
-  const inOpts = { universe: c.ctrlUniverse, localIp: c.localIp, ownCid: c.cid, isOwn: r => snd.localPort === r.port && own.has(r.address) };
+  const inOpts = { universe: c.ctrlUniverse, localIp: c.localIp, ownCid: c.cid, isOwn: r => snd.localPort === r.port && own.has(r.address), extra: passSet(c), onExtra };
   if (c.inPort) inOpts.port = c.inPort;
   receiver = c.input === 'artnet' ? N.artnetReceiver(inOpts, onData, onSeen) : N.sacnReceiver(inOpts, onData, onSeen);
   lastError = '';
@@ -112,7 +133,7 @@ function body(req, max = 1e6) {
   });
 }
 function json(res, obj, code = 200) { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); }
-const NET_KEYS = ['input', 'ctrlUniverse', 'inPort', 'localIp', 'priority', 'outPort', 'output', 'artBase', 'artPort'];
+const NET_KEYS = ['passOffset', 'input', 'ctrlUniverse', 'inPort', 'localIp', 'priority', 'outPort', 'output', 'artBase', 'artPort'];
 
 // --- prístup z iných zariadení ---
 const COOKIE = 'pxeng_dev';
@@ -192,7 +213,7 @@ const server = http.createServer(async (req, res) => {
       if (!b || b.app !== 'pixel-engine' || !b.config || typeof b.config !== 'object') return json(res, { error: 'Súbor nie je záloha Pixel Engine' }, 400);
       const old = cfg(), { cid, httpPort, localIp, ...rest } = b.config; // port a sieťová karta patria tomuto počítaču
       const c = core.setCfg(rest);
-      if (NET_KEYS.some(k => old[k] !== c[k])) startNet();
+      if (netChanged(old, c)) startNet();
       if (Array.isArray(b.presets)) presets.replaceAll(b.presets);
       return json(res, { cfg: c, presets: presets.list().user.length });
     }
@@ -202,7 +223,7 @@ const server = http.createServer(async (req, res) => {
       delete b.source; delete b.playlist; delete b.favs; delete b.fadeTime; delete b.tempoLock;
       const old = cfg();
       const c = core.setCfg(b);
-      if (NET_KEYS.some(k => old[k] !== c[k])) startNet();
+      if (netChanged(old, c)) startNet();
       return json(res, { cfg: c, restartNeeded: c.httpPort !== old.httpPort });
     }
     if (req.method === 'GET' && url === '/events') {

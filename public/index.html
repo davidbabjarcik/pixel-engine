@@ -186,6 +186,7 @@ body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,
         <label>Protokol <select id="input"><option value="sacn">sACN</option><option value="artnet">Art-Net</option></select></label>
         <label>Universe <input id="ctrlUniverse" type="number" min="0" max="63999"></label>
         <label>DMX adresa fixture <input id="ctrlAddress" type="number" min="1" max="487"></label>
+        <label title="Svetlá so zdrojom Titan alebo Mix berú pixely z Titanu z universe = universe svetla + posun">Pixely z Titanu: posun universe <input id="passOffset" type="number" min="-63999" max="63999"></label>
         <div class="full"><button class="btn pri" type="submit">Uložiť nastavenia</button> <span id="msg" role="status"></span></div>
       </form>
       <p class="hint" id="seen">Prijaté universy: –</p>
@@ -240,7 +241,7 @@ body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,
     <h2>Fixtures</h2>
     <p class="hint" style="margin:0 0 10px">Fixtures s rovnakým číslom skupiny sú spojené do jednej dlhej línie, v poradí tejto tabuľky. Prázdna IP = predvolená noda. Zmeny sa ukladajú hneď.</p>
     <div class="scroll"><table>
-      <thead><tr><th>#</th><th>Názov</th><th>Typ</th><th>IP nody</th><th>Universe</th><th>Adresa</th><th>Pixely</th><th>Skupina</th><th>Otočiť dáta</th><th>Uhol °</th><th>Svetlo</th><th></th></tr></thead>
+      <thead><tr><th>#</th><th>Názov</th><th>Typ</th><th>IP nody</th><th>Universe</th><th>Adresa</th><th>Pixely</th><th>Skupina</th><th>Otočiť dáta</th><th>Uhol °</th><th>Zdroj</th><th>Efekt</th><th>Svetlo</th><th></th></tr></thead>
       <tbody id="bars"></tbody>
     </table></div>
     <div class="btns" style="margin:10px 0 0"><button class="btn" type="button" id="addBar">Pridať fixture</button></div>
@@ -327,7 +328,8 @@ function sendManual(i,v){queued={i,v};if(sending)return;sending=true;
   const go=()=>{const q=queued;queued=null;post('/api/manual',q).finally(()=>{if(queued)go();else sending=false})};go()}
 
 /* ---------- predvoľby ---------- */
-function renderPresets(l){
+let PL=null;
+function renderPresets(l){PL=l;
   $('presets').innerHTML=l.builtin.map(p=>`<button class="btn pre" type="button" data-id="${esc(p.id)}"><canvas class="thumb" data-id="${esc(p.id)}" aria-hidden="true"></canvas>${esc(p.name)}</button>`).join('');
   $('upresets').innerHTML=l.user.length?l.user.map(p=>`<span class="upre"><button class="btn pre" type="button" data-id="${esc(p.id)}"><canvas class="thumb" data-id="${esc(p.id)}" aria-hidden="true"></canvas>${esc(p.name)}</button><button class="btn" type="button" data-del="${esc(p.id)}" aria-label="Zmazať ${esc(p.name)}">×</button></span>`).join(''):'<span class="hint" style="margin:0">Vlastné predvoľby: zatiaľ žiadne. Nastav fadery alebo efekt z Titanu a ulož.</span>';
   if(window.PXThumbs)PXThumbs.set([...l.builtin,...l.user]);
@@ -364,14 +366,14 @@ addEventListener('keyup',e=>{if(e.key==='b'||e.key==='B')fl(false)});
 addEventListener('blur',()=>fl(false));
 
 /* ---------- nastavenia ---------- */
-const CK=['output','artBase','target','mode','order','priority','fps','gamma','localIp','input','ctrlUniverse','ctrlAddress'];
+const CK=['passOffset','output','artBase','target','mode','order','priority','fps','gamma','localIp','input','ctrlUniverse','ctrlAddress'];
 function fillCfg(){
   $('localIp').innerHTML=`<option value="">Automaticky (všetky)</option>`+INFO.interfaces.map(a=>`<option value="${esc(a.address)}">${esc(a.name)} – ${esc(a.address)}</option>`).join('');
   for(const k of CK)$(k).value=CFG[k];
   $('mapping').innerHTML=Object.entries(INFO.mappings).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('mapping').value=CFG.mapping;
 }
 $('cfg').addEventListener('submit',e=>{e.preventDefault();const b={};
-  for(const k of CK)b[k]=['priority','fps','gamma','ctrlUniverse','ctrlAddress','artBase'].includes(k)?+$(k).value:$(k).value;
+  for(const k of CK)b[k]=['priority','fps','gamma','ctrlUniverse','ctrlAddress','artBase','passOffset'].includes(k)?+$(k).value:$(k).value;
   post('/api/config',b).then(r=>{CFG=r.cfg;fillCfg();renderBars();$('msg').textContent='Uložené.';setTimeout(()=>$('msg').textContent='',3000)}).catch(()=>{$('msg').textContent='Uloženie zlyhalo.'})});
 
 /* ---------- lišty a rozloženie ---------- */
@@ -380,7 +382,7 @@ function saveLayout(now){clearTimeout(saveT);saveT=setTimeout(()=>post('/api/con
 const F=[['name','text','w2'],['type','select','w2'],['target','text','w1'],['universe','number','w3'],['address','number','w3'],['pixels','number','w3'],['group','number','w3'],['reverse','checkbox',''],['angle','number','w3']];
 function renderBars(keepFocus){
   const a=document.activeElement;if(keepFocus&&a&&a.closest&&a.closest('#bars'))return barInfo();
-  $('bars').innerHTML=CFG.bars.map((b,i)=>`<tr data-i="${i}" class="${i===sel?'on':''}"><td class="n">${i+1}</td>${F.map(([k,t,c])=>t==='select'?`<td><select class="${c}" data-k="${k}" aria-label="typ ${i+1}">${Object.entries(PXE.TYPES).map(([v,T])=>`<option value="${v}"${(b.type||'strip')===v?' selected':''}>${esc(T.label)}</option>`).join('')}</select></td>`:`<td><input class="${c}" type="${t}" data-k="${k}" ${k==='pixels'&&fixed(b)?'disabled':''} ${t==='checkbox'?(b[k]?'checked':''):`value="${esc(k==='angle'?Math.round(b[k]*10)/10:b[k])}"`} ${k==='target'?`placeholder="${esc(CFG.target||'multicast')}" inputmode="decimal"`:''} aria-label="${k} ${i+1}"></td>`).join('')}<td style="white-space:nowrap"><button class="idb" type="button" data-id-bar="${i}" data-mode="find" aria-pressed="false" title="Rozbliká len toto svetlo, ostatné zhasnú">Nájsť</button><button class="idb" type="button" data-id-bar="${i}" data-mode="test" aria-pressed="false" title="Pixel 1 červený, posledný modrý, zelený bod beží v smere dát">Test</button></td><td><button class="del" type="button" data-del="${i}" aria-label="Zmazať lištu ${i+1}">×</button></td></tr>`).join('');
+  $('bars').innerHTML=CFG.bars.map((b,i)=>`<tr data-i="${i}" class="${i===sel?'on':''}"><td class="n">${i+1}</td>${F.map(([k,t,c])=>t==='select'?`<td><select class="${c}" data-k="${k}" aria-label="typ ${i+1}">${Object.entries(PXE.TYPES).map(([v,T])=>`<option value="${v}"${(b.type||'strip')===v?' selected':''}>${esc(T.label)}</option>`).join('')}</select></td>`:`<td><input class="${c}" type="${t}" data-k="${k}" ${k==='pixels'&&fixed(b)?'disabled':''} ${t==='checkbox'?(b[k]?'checked':''):`value="${esc(k==='angle'?Math.round(b[k]*10)/10:b[k])}"`} ${k==='target'?`placeholder="${esc(CFG.target||'multicast')}" inputmode="decimal"`:''} aria-label="${k} ${i+1}"></td>`).join('')}<td><select class="w2" data-k="src" aria-label="zdroj ${i+1}" title="Efekt = Pixel Engine, Titan = pixely z Titanu, Mix = svetlejšie z oboch">${[['fx','Efekt'],['titan','Titan'],['mix','Mix']].map(([v,n])=>`<option value="${v}"${(b.src||'fx')===v?' selected':''}>${n}</option>`).join('')}</select></td><td><select class="w2" data-k="fx" aria-label="efekt ${i+1}"${b.src==='titan'?' disabled':''}><option value="">hlavný</option>${PL?[...PL.builtin,...PL.user].map(p=>`<option value="${esc(p.id)}"${b.fx===p.id?' selected':''}>${esc(p.name)}</option>`).join(''):''}</select></td><td style="white-space:nowrap"><button class="idb" type="button" data-id-bar="${i}" data-mode="find" aria-pressed="false" title="Rozbliká len toto svetlo, ostatné zhasnú">Nájsť</button><button class="idb" type="button" data-id-bar="${i}" data-mode="test" aria-pressed="false" title="Pixel 1 červený, posledný modrý, zelený bod beží v smere dát">Test</button></td><td><button class="del" type="button" data-del="${i}" aria-label="Zmazať lištu ${i+1}">×</button></td></tr>`).join('');
   barInfo();paintIdent();
 }
 let ident=null;
@@ -398,7 +400,9 @@ function barInfo(){
 }
 $('bars').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr');if(!tr||!t.dataset.k)return;const b=CFG.bars[+tr.dataset.i],k=t.dataset.k;
   b[k]=t.type==='checkbox'?t.checked:t.type==='number'?+t.value:t.value;
-  if(k==='type'){b.pixels=fixed(b)||(b.pixels===64?128:b.pixels);renderBars()}draw();saveLayout()});
+  if(k==='type'){b.pixels=fixed(b)||(b.pixels===64?128:b.pixels);renderBars()}
+  if(k==='src'||k==='fx'){for(const x of CFG.bars)if(x.group===b.group)x[k]=b[k];renderBars()} // spojená skupina má jeden zdroj aj efekt
+  draw();saveLayout()});
 $('bars').addEventListener('focusin',e=>{const tr=e.target.closest('tr');if(tr){sel=+tr.dataset.i;selUI();draw()}});
 $('bars').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;if(CFG.bars.length<2)return;CFG.bars.splice(+d.dataset.del,1);sel=-1;selUI();renderBars();draw();saveLayout(1)});
 $('addBar').onclick=()=>{const l=CFG.bars[CFG.bars.length-1]||{pixels:128,universe:0,y:-12,x:0,angle:0,target:'',group:0};
