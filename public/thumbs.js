@@ -1,5 +1,21 @@
 // Živé náhľady predvolieb: každá predvoľba sa kreslí tým istým enginom ako výstup, na 5 lištách po 36 pixelov.
 // Použitie: <canvas class="thumb" data-id="..."> v stránke, PXThumbs.set([...predvoľby]) po načítaní zoznamu.
+// PXE 480 v náhľade rozloženia: horný a spodný rad RGB (bunka cez 2 segmenty), v strede biele segmenty.
+// Kreslí sa v súradniciach lišty (už posunuté a otočené), vráti index ďalšieho pixelu.
+window.drawPxe = function (ctx, px, pi, n, s, th, pw) {
+  const col = (r, g, b) => `rgb(${r | 0},${g | 0},${b | 0})`;
+  for (let i = 0; i < n; i += 2) {
+    const a = (pi + i) * 4, b = (pi + Math.min(i + 1, n - 1)) * 4;
+    const r = (px[a] + px[b]) / 2, g = (px[a + 1] + px[b + 1]) / 2, bl = (px[a + 2] + px[b + 2]) / 2;
+    if (r + g + bl >= 3) { ctx.fillStyle = col(r, g, bl); ctx.fillRect(i * s - s / 2, -th * 1.5, s + pw, th * .9); ctx.fillRect(i * s - s / 2, th * .6, s + pw, th * .9); }
+  }
+  for (let i = 0; i < n; i++) {
+    const w = px[(pi + i) * 4 + 3];
+    if (w >= 3) { ctx.fillStyle = col(w, w * .96, w * .88); ctx.fillRect(i * s - s / 2, -th * .4, pw, th * .8); }
+  }
+  return pi + n;
+};
+
 (function () {
   const E = window.PXE;
   if (!E) return;

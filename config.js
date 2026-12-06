@@ -48,11 +48,13 @@ function validate(c) {
   const bars = Array.isArray(c.bars) ? c.bars.slice(0, MAX_BARS) : defaultBars({});
   c.bars = bars.map((b, i) => {
     b = b && typeof b === 'object' ? b : {};
-    const address = int(b.address, 1, 512, 1);
+    const type = E.TYPES[b.type] ? b.type : 'strip', T = E.TYPES[type];
+    const address = int(b.address, 1, T.channels ? 513 - T.channels : 512, 1);
     const target = String(b.target || '').trim();
     return {
+      type,
       name: String(b.name || 'Lišta ' + (i + 1)).slice(0, 24),
-      pixels: int(b.pixels, 1, Math.floor((513 - address) / ch), 128),
+      pixels: T.pixels || int(b.pixels, 1, Math.floor((513 - address) / ch), 128),
       target: isIp(target) ? target : '',
       universe: int(b.universe, 1, 63999, i + 1),
       address,

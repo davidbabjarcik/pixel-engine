@@ -163,6 +163,21 @@ Náhľad hore je zároveň editor. Klikni **Upraviť rozloženie**:
 V tabuľke **Lišty** nastavíš pre každú lištu IP nody, universe, štartovaciu adresu, počet pixelov,
 skupinu a uhol. Viac krátkych líšt sa zmestí do jedného universe cez rôzne adresy. Zmeny sa ukladajú hneď.
 
+### Fixtures PXE 480 (Ding Yang)
+
+V stĺpci **Typ** vyber **PXE 480 (256 DMX)** a fixture prepni do režimu **256 DMX**. Zaberá 256 kanálov:
+RGB 1–64 na kanáloch 1–192 (R, G, B), White 1–64 na kanáloch 193–256. Do jedného universe sa zmestia
+dve PXE (adresy 1 a 257). Biele segmenty sú v strede zľava doprava, RGB bunky nad a pod nimi
+(spodný rad zľava RGB 1–32, horný rad zľava RGB 64–33), každá RGB bunka svieti nad dvomi segmentmi.
+Efekt sa počíta po 64 bielych segmentoch, takže PXE môžeš spájať do skupín s inými lištami ako obyčajnú lištu.
+
+### Light4Me Wash Aura RGB
+
+V stĺpci **Typ** vyber **Wash Aura RGB (94 DMX)** a svetlo prepni do režimu **94 DMX**. Cell 1–30 sú na kanáloch
+1–90 (R, G, B) v jednom rade, kanály 91–94 posiela aplikácia ako 0, rovnako ako Titan s personality, ktorá ich nemá.
+Ďalšie svetlo v tom istom universe daj na adresu o 94 vyššie (1, 95, 189, …, najviac 5 v jednom universe).
+Ak efekt ide opačným smerom, zaškrtni **Otočiť dáta**.
+
 ## 8. Predvoľby
 
 27 vstavaných predvolieb so živým náhľadom (kométa, padajúca hviezda, hviezdny dážď, dúha, oheň, W strobo…). Predvoľba

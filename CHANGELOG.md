@@ -1,5 +1,14 @@
 # Zmeny
 
+## 0.8.0
+- Nový typ fixture **PXE 480 (256 DMX)** od Ding Yang: v tabuľke Lišty vyber v stĺpci **Typ**.
+  Zaberá 256 kanálov (RGB 1–64 = kanály 1–192, White 1–64 = kanály 193–256), počet pixelov je pevne 64.
+  Efekt beží po 64 bielych segmentoch, horný aj spodný rad RGB ukazuje rovnakú farbu nad segmentmi,
+  biela robí W strobo, blinder, iskry a W z farby. Náhľad ho kreslí v troch radoch ako Cell Layout v Titane.
+- Nový typ **Wash Aura RGB (94 DMX)** od Light4Me: 30 RGB buniek v jednom rade na kanáloch 1–90,
+  kanály 91–94 ostávajú na 0 (ako z Titan personality). Biela časť efektu sa primieša do RGB.
+- Typ sa vyberá pre každú lištu zvlášť, takže lišty, PXE a Wash Aura môžu bežať naraz a spájať sa do skupín.
+
 ## 0.7.0
 - Nastavenia, predvoľby, posledný stav a povolené zariadenia sa ukladajú na **stále miesto v počítači**
   (Mac: `~/Library/Application Support/Pixel Engine`, Windows: `%APPDATA%\Pixel Engine`), takže ich nájde

@@ -170,6 +170,19 @@ function pixel(S, x, hid, li, du, T, t, time) {
   return [r, g, b, w];
 }
 
+// Typy fixtures. strip = obyčajná lišta (RGB/RGBW podľa nastavení), pxe480 = Ding Yang PXE 480 v režime 256 DMX:
+// kanály 1–192 = RGB 1–64 (R,G,B), 193–256 = White 1–64. Biele segmenty sú v strede zľava doprava,
+// nad a pod nimi 32 RGB buniek (každá cez 2 segmenty).
+// Číslovanie RGB ako v Titane: spodný rad zľava RGB 1–32, horný rad zľava RGB 64–33.
+const TYPES = {
+  strip: { label: 'Lišta' },
+  pxe480: { label: 'PXE 480 (256 DMX)', layout: 'pxe', pixels: 64, channels: 256, rgbBase: 0, wBase: 192 },
+  // Light4Me Wash Aura RGB v režime 94 DMX: Cell 1–30 = kanály 1–90 (R,G,B), jeden rad. 91–94 nie sú v Titan personality,
+  // Titan tam posiela 0, takže aj tu ostávajú 0.
+  aura94: { label: 'Wash Aura RGB (94 DMX)', layout: 'rgb', pixels: 30, channels: 94 },
+};
+const barChannels = (b, ch) => (TYPES[b.type] && TYPES[b.type].channels) || b.pixels * ch;
+
 // Geometria: kde leží každý pixel každej lišty (jednotka = rozstup pixelov)
 function barPoints(b) {
   const a = b.angle * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a);
@@ -199,7 +212,9 @@ function makeRenderer(cfg) {
   let maxR = 0; for (const p of pts) maxR = Math.max(maxR, Math.hypot(p[0] - cxm, p[1] - cym));
 
   const LI = new Int32Array(P), K = new Int32Array(P), N = new Int32Array(P), U = new Float32Array(P);
-  const BUF = new Int32Array(P), OFF = new Int32Array(P);
+  const BUF = new Int32Array(P), OFF = new Int32Array(P), WOFF = new Int32Array(P).fill(-1), CELL = new Int32Array(P).fill(-1);
+  const PCH = new Uint8Array(P), ORD = new Uint8Array(P), orders = [order, [0, 1, 2]]; // kanály na pixel a poradie farieb
+  const cells = []; // PXE: RGB bunka = priemer 2 susedných segmentov, zapisuje sa do horného aj spodného radu
   const bufs = [], bufKey = new Map();
   const mapping = MAPPINGS[cfg.mapping] ? cfg.mapping : 'groups';
   const spatialR = mapping === 'x' ? Math.ceil(maxX - minX) + 1 : mapping === 'y' ? Math.ceil(maxY - minY) + 1 : mapping === 'radial' ? Math.ceil(maxR) + 1 : 0;
@@ -210,7 +225,9 @@ function makeRenderer(cfg) {
     const key = target + '|' + b.universe;
     if (!bufKey.has(key)) { bufKey.set(key, bufs.length); bufs.push({ target, universe: b.universe, data: Buffer.alloc(512), len: 0 }); }
     const bi = bufKey.get(key), bo = bufs[bi];
-    bo.len = Math.max(bo.len, Math.min(512, b.address - 1 + b.pixels * ch));
+    bo.len = Math.max(bo.len, Math.min(512, b.address - 1 + barChannels(b, ch)));
+    const TT = TYPES[b.type] || {}, T = TT.layout === 'pxe' ? TT : null, rgbOnly = TT.layout === 'rgb', c0 = cells.length;
+    if (T) for (let j = 0; j < 32; j++) cells.push({ buf: bi, bot: b.address - 1 + T.rgbBase + j * 3, top: b.address - 1 + T.rgbBase + (63 - j) * 3 });
     const k0 = run.get(b.group); run.set(b.group, k0 + b.pixels);
     for (let i = 0; i < b.pixels; i++, pi++) {
       LI[pi] = gIndex.get(b.group); K[pi] = k0 + i; N[pi] = gLen.get(b.group);
@@ -220,7 +237,9 @@ function makeRenderer(cfg) {
           : mapping === 'radial' ? (maxR > 0 ? Math.hypot(p[0] - cxm, p[1] - cym) / maxR : 0) : 0;
       BUF[pi] = bi;
       const slot = b.reverse ? b.pixels - 1 - i : i;
-      OFF[pi] = b.address - 1 + slot * ch;
+      if (T) { OFF[pi] = -1; WOFF[pi] = b.address - 1 + T.wBase + slot; CELL[pi] = c0 + (slot >> 1); }
+      else if (rgbOnly) { OFF[pi] = b.address - 1 + slot * 3; PCH[pi] = 3; ORD[pi] = 1; }
+      else { OFF[pi] = b.address - 1 + slot * ch; PCH[pi] = ch; }
     }
   }
   for (const b of bufs) if (b.len % 2) b.len++;
@@ -228,12 +247,14 @@ function makeRenderer(cfg) {
   const preview = new Uint8Array(P * 4);
   const px = new Array(4);
   const spatial = mapping !== 'groups';
+  const acc = new Float32Array(cells.length * 3);
 
   function render(values, time) {
     const S = decode(values);
     const T = time * S.bpm / 60, t = T / 4;
     const gate = S.strobe > 0 ? (fract(time * (1 + S.strobe / 255 * 18)) < .35 ? 1 : 0) : 1;
     const dim = S.dim * gate;
+    acc.fill(0);
     for (let i = 0; i < P; i++) {
       let x, hid, du;
       if (spatial) {
@@ -245,15 +266,28 @@ function makeRenderer(cfg) {
       }
       const c = pixel(S, x, hid, LI[i], du * S.blocks, T, t, time);
       let r = c[0] * S.mR * dim, g = c[1] * S.mG * dim, b = c[2] * S.mB * dim, w = c[3] * S.mW * dim;
-      if (ch === 3) { r = Math.min(1, r + w); g = Math.min(1, g + w); b = Math.min(1, b + w); w = 0; }
+      if (CELL[i] >= 0) {
+        const k = CELL[i] * 3; acc[k] += r / 2; acc[k + 1] += g / 2; acc[k + 2] += b / 2;
+        px[0] = q(r); px[1] = q(g); px[2] = q(b); px[3] = q(w);
+        const o = WOFF[i]; if (o < 512) bufs[BUF[i]].data[o] = px[3];
+        const p = i * 4; preview[p] = px[0]; preview[p + 1] = px[1]; preview[p + 2] = px[2]; preview[p + 3] = px[3];
+        continue;
+      }
+      const pc = PCH[i];
+      if (pc === 3) { r = Math.min(1, r + w); g = Math.min(1, g + w); b = Math.min(1, b + w); w = 0; }
       px[0] = q(r); px[1] = q(g); px[2] = q(b); px[3] = q(w);
       const buf = bufs[BUF[i]].data, o = OFF[i];
-      if (o + ch <= 512) for (let j = 0; j < ch; j++) buf[o + j] = px[order[j]];
+      const od = orders[ORD[i]];
+      if (o + pc <= 512) for (let j = 0; j < pc; j++) buf[o + j] = px[od[j]];
       const p = i * 4; preview[p] = px[0]; preview[p + 1] = px[1]; preview[p + 2] = px[2]; preview[p + 3] = px[3];
+    }
+    for (let j = 0; j < cells.length; j++) {
+      const C = cells[j], d = bufs[C.buf].data, k = j * 3;
+      for (let m = 0; m < 3; m++) { const v = q(acc[k + m]); if (C.bot + m < 512) d[C.bot + m] = v; if (C.top + m < 512) d[C.top + m] = v; }
     }
     return { packets, preview };
   }
   return render;
 }
 
-module.exports = { FX, SLOT, WSM, DIRS, MAPPINGS, CHANNELS, KEY, decode, makeRenderer };
+module.exports = { TYPES, barChannels, FX, SLOT, WSM, DIRS, MAPPINGS, CHANNELS, KEY, decode, makeRenderer };
