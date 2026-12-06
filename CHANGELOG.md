@@ -1,5 +1,10 @@
 # Zmeny
 
+## 0.16.0
+- **Záloha a obnova**: v Nastaveniach **Stiahnuť zálohu** uloží jeden súbor s patchom, rozloženiami, vlastnými typmi,
+  nastaveniami a vlastnými predvoľbami. **Obnoviť zo zálohy** ho načíta (len na počítači s aplikáciou).
+  Port a sieťová karta ostávajú podľa počítača, na ktorom obnovuješ.
+
 ## 0.15.0
 - **Patch stránka**: hore prepínač **Prehľad / Patch**. Na Patchi je **Rýchly patch** (typ, počet kusov, prvý universe
   a adresa, kusov na universe, rozloženie → nastaví všetky naraz), tabuľka **Fixtures** (predtým Lišty),

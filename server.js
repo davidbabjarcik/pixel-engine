@@ -103,9 +103,9 @@ function status() {
 // ---------- HTTP ----------
 const clients = new Set();
 const PUBLIC = path.join(__dirname, 'public');
-function body(req) {
+function body(req, max = 1e6) {
   return new Promise((res, rej) => {
-    let s = ''; req.on('data', d => { s += d; if (s.length > 1e6) req.destroy(); });
+    let s = ''; req.on('data', d => { s += d; if (s.length > max) req.destroy(); });
     req.on('end', () => { try { res(JSON.parse(s || '{}')); } catch (e) { rej(e); } });
   });
 }
@@ -177,6 +177,22 @@ const server = http.createServer(async (req, res) => {
       else if (act === 'remove') { const t = devices.remove(String(b.id)); if (t) for (const c of clients) if (c.tok === t) c.end(); }
       else if (act === 'require') core.setCfg({ requireApproval: !!b.on });
       return json(res, out());
+    }
+    // záloha: nastavenia (patch, rozloženia, vlastné typy…) a vlastné predvoľby v jednom súbore
+    if (req.method === 'GET' && url === '/api/backup') {
+      const { cid, ...config } = cfg(), d = new Date().toISOString().slice(0, 10);
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Disposition': `attachment; filename="pixel-engine-zaloha-${d}.json"` });
+      return res.end(JSON.stringify({ app: 'pixel-engine', version: VERSION, date: new Date().toISOString(), config, presets: presets.list().user }, null, 1));
+    }
+    if (req.method === 'POST' && url === '/api/restore') {
+      if (!local) return json(res, { error: 'Zálohu obnovíš len na počítači s aplikáciou' }, 403);
+      let b; try { b = await body(req, 2e7); } catch (e) { return json(res, { error: 'Súbor nie je platná záloha' }, 400); }
+      if (!b || b.app !== 'pixel-engine' || !b.config || typeof b.config !== 'object') return json(res, { error: 'Súbor nie je záloha Pixel Engine' }, 400);
+      const old = cfg(), { cid, httpPort, localIp, ...rest } = b.config; // port a sieťová karta patria tomuto počítaču
+      const c = core.setCfg(rest);
+      if (NET_KEYS.some(k => old[k] !== c[k])) startNet();
+      if (Array.isArray(b.presets)) presets.replaceAll(b.presets);
+      return json(res, { cfg: c, presets: presets.list().user.length });
     }
     if (req.method === 'POST' && url === '/api/config') {
       const b = await body(req);

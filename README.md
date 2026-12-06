@@ -293,6 +293,11 @@ Hodí sa na test lišt a nody bez pultu. Pri prepnutí sa prevezmú aktuálne ho
 
 ## Nastavenia
 
+### Záloha
+
+V Nastaveniach klikni **Stiahnuť zálohu**: dostaneš súbor `pixel-engine-zaloha-<dátum>.json` so všetkým
+(patch, rozloženia, vlastné typy, nastavenia, vlastné predvoľby). **Obnoviť zo zálohy** ho načíta späť, aj na inom počítači.
+
 Ukladajú sa do `config.json` (konfigurácia z verzie 0.1.0 sa prevedie sama) v priečinku nastavení (pozri vyššie). Poradie farieb (napr. `GRBW`) zmeň, ak noda alebo pásik
 má iné poradie. Gamma 2.0–2.2 dáva jemnejšie dobehy pri nízkych úrovniach.
 

@@ -185,6 +185,13 @@ body[data-pg=patch] .pg-main,body[data-pg=main] .pg-patch{display:none!important
         <div class="full"><button class="btn pri" type="submit">Uložiť nastavenia</button> <span id="msg" role="status"></span></div>
       </form>
       <p class="hint" id="seen">Prijaté universy: –</p>
+      <div class="sec" style="margin-top:14px">Záloha</div>
+      <p class="hint" style="margin:4px 0 8px">Jeden súbor so všetkým: patch, rozloženia, vlastné typy, nastavenia a vlastné predvoľby. Hodí sa pred show alebo na prenos na iný počítač.</p>
+      <div class="btns">
+        <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="/api/backup" download>Stiahnuť zálohu</a>
+        <label class="btn" style="display:inline-flex;align-items:center">Obnoviť zo zálohy<input type="file" id="restore" accept=".json,application/json" hidden></label>
+        <span class="hint" id="bkMsg" role="status" style="align-self:center"></span>
+      </div>
     </section>
   </div>
 
@@ -464,6 +471,15 @@ $('tyRows').addEventListener('click',e=>{const d=e.target.closest('[data-ty-del]
   if(t.id&&CFG.bars.some(b=>b.type===t.id)&&!confirm(`Typ „${t.name}“ používajú niektoré fixtures, zmenia sa na obyčajnú lištu. Zmazať?`))return;TY.splice(+d.dataset.tyDel,1);tyRender();$('tyMsg').textContent='Neuložené zmeny.'});
 $('tyAdd').onclick=()=>{TY.push({name:'Moje svetlo '+(TY.length+1),pixels:8,colors:'RGB',start:1,channels:24,fixed:[]});tyRender()};
 $('tySave').onclick=()=>post('/api/config',{types:TY}).then(r=>{CFG=r.cfg;tyLoad();fillCfg();renderBars();const v=$('rgType').value;rgInit();if(PXE.TYPES[v])$('rgType').value=v;rgDraw();qpInit();draw();$('tyMsg').textContent='Uložené.'}).catch(()=>{$('tyMsg').textContent='Uloženie zlyhalo.'});
+
+/* záloha a obnova */
+$('restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  let b;try{b=JSON.parse(await f.text())}catch(x){return $('bkMsg').textContent='Súbor nie je platná záloha.'}
+  if(!b||b.app!=='pixel-engine')return $('bkMsg').textContent='Súbor nie je záloha Pixel Engine.';
+  if(!confirm(`Obnoviť zálohu z ${String(b.date||'').slice(0,10)||'?'} (v${b.version||'?'})? Nahradí patch, nastavenia aj vlastné predvoľby.`))return;
+  const r=await fetch('/api/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json()).catch(()=>({error:'Obnova zlyhala.'}));
+  if(r.error)return $('bkMsg').textContent=r.error;
+  $('bkMsg').textContent=`Obnovené: ${r.cfg.bars.length} fixtures, ${r.presets} vlastných predvolieb. Načítavam…`;setTimeout(()=>location.reload(),800)};
 
 /* stránky Prehľad / Patch */
 function setPg(pg){pg=pg==='patch'?'patch':'main';document.body.dataset.pg=pg;document.querySelectorAll('.pages [data-pg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pg===pg));
