@@ -103,7 +103,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:700px){.dev{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.fd{grid-template-columns:118px minmax(0,1fr) 36px}form{grid-template-columns:minmax(0,1fr)}h1{font-size:26px}}
-body[data-pg=patch] .pg-main,body[data-pg=main] .pg-patch{display:none!important}
+body[data-pg=main] .pg:not(.pg-main),body[data-pg=patch] .pg:not(.pg-patch),body[data-pg=set] .pg:not(.pg-set){display:none!important}
+body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,1fr)}
 .pages{margin:0 0 12px}
 </style>
 </head>
@@ -126,10 +127,11 @@ body[data-pg=patch] .pg-main,body[data-pg=main] .pg-patch{display:none!important
   <div class="seg pages" role="group" aria-label="Stránka">
     <button type="button" data-pg="main">Prehľad</button>
     <button type="button" data-pg="patch">Patch (fixtures)</button>
+    <button type="button" data-pg="set">Nastavenia</button>
   </div>
 
-  <div class="stage" id="stage"><canvas id="cv" aria-label="Náhľad a rozloženie fixtures"></canvas></div>
-  <div class="tools">
+  <div class="stage pg pg-main pg-patch" id="stage"><canvas id="cv" aria-label="Náhľad a rozloženie fixtures"></canvas></div>
+  <div class="tools pg pg-main pg-patch">
     <button class="btn" type="button" id="editBtn" aria-pressed="false">Upraviť rozloženie</button>
     <span class="lbl">Efekt beží</span>
     <select id="mapping" aria-label="Mapovanie efektu"></select>
@@ -151,10 +153,10 @@ body[data-pg=patch] .pg-main,body[data-pg=main] .pg-patch{display:none!important
       <button class="btn" type="button" id="flip">Otočiť smer dát</button>
     </span>
   </div>
-  <p class="hint" id="editHint">V režime úprav fixture chyť a ťahaj, Shift + ťahanie posúva celú skupinu. Šípka ukazuje, kde je na lište pixel 1.</p>
+  <p class="hint pg pg-main pg-patch" id="editHint">V režime úprav fixture chyť a ťahaj, Shift + ťahanie posúva celú skupinu. Šípka ukazuje, kde je na lište pixel 1.</p>
 
-  <div class="grid pg-main">
-    <section class="pnl">
+  <div class="grid">
+    <section class="pnl pg pg-main">
       <h2>Predvoľby</h2>
       <div class="btns" id="presets"></div>
       <div class="btns" id="upresets"></div>
@@ -167,11 +169,13 @@ body[data-pg=patch] .pg-main,body[data-pg=main] .pg-patch{display:none!important
       <button class="btn flash" id="flash" type="button">Blinder flash (drž, alebo kláves B)</button>
       <p class="hint" id="srcHint"></p>
     </section>
-    <section class="pnl">
+    <section class="pnl pg pg-set">
       <h2>Nastavenia</h2>
       <form id="cfg">
-        <div class="sec">Výstup sACN</div>
-        <label class="full">Predvolená IP nody <input id="target" placeholder="prázdne = multicast" inputmode="decimal"></label>
+        <div class="sec">Výstup na LED nody</div>
+        <label>Protokol výstupu <select id="output"><option value="sacn">sACN (E1.31)</option><option value="artnet">Art-Net</option></select></label>
+        <label>Číslovanie Art-Net <select id="artBase"><option value="1">universe 1 = Art-Net 0 (bežné)</option><option value="0">universe 1 = Art-Net 1</option></select></label>
+        <label class="full">Predvolená IP nody <input id="target" placeholder="prázdne = multicast (sACN) / broadcast (Art-Net)" inputmode="decimal"></label>
         <label>Typ pixelu <select id="mode"><option>RGBW</option><option>RGB</option></select></label>
         <label>Poradie farieb <input id="order" maxlength="4"></label>
         <label>sACN priorita <input id="priority" type="number" min="0" max="200"></label>
@@ -195,7 +199,7 @@ body[data-pg=patch] .pg-main,body[data-pg=main] .pg-patch{display:none!important
     </section>
   </div>
 
-  <section class="pnl pg-main" style="margin-top:14px;display:none" id="devPanel">
+  <section class="pnl pg pg-set" style="margin-top:14px;display:none" id="devPanel">
     <h2>Ovládanie z iPadu alebo mobilu</h2>
     <div class="dev">
       <div>
@@ -215,7 +219,7 @@ body[data-pg=patch] .pg-main,body[data-pg=main] .pg-patch{display:none!important
     </div>
   </section>
 
-  <section class="pnl pg-patch" style="margin-top:14px" id="qpPanel">
+  <section class="pnl pg pg-patch" style="margin-top:14px" id="qpPanel">
     <h2>Rýchly patch</h2>
     <p class="hint" style="margin:0 0 10px">Zadaj, koľko kusov a akých svetiel máš. Všetky sa nastavia naraz: adresy idú za sebou a keď sa universe naplní, pokračuje sa na ďalšom. Universe vstupu z Titanu sa preskočí. Potom môžeš čokoľvek upraviť v tabuľke nižšie.</p>
     <div class="rig">
@@ -232,7 +236,7 @@ body[data-pg=patch] .pg-main,body[data-pg=main] .pg-patch{display:none!important
     <div class="btns" style="margin:6px 0 0"><button class="btn pri" type="button" id="qpGo">Nastaviť všetky (nahradí fixtures)</button></div>
   </section>
 
-  <section class="pnl pg-patch" style="margin-top:14px">
+  <section class="pnl pg pg-patch" style="margin-top:14px">
     <h2>Fixtures</h2>
     <p class="hint" style="margin:0 0 10px">Fixtures s rovnakým číslom skupiny sú spojené do jednej dlhej línie, v poradí tejto tabuľky. Prázdna IP = predvolená noda. Zmeny sa ukladajú hneď.</p>
     <div class="scroll"><table>
@@ -243,7 +247,7 @@ body[data-pg=patch] .pg-main,body[data-pg=main] .pg-patch{display:none!important
     <p class="hint" id="barInfo"></p>
   </section>
 
-  <section class="pnl pg-patch" style="margin-top:14px" id="rigPanel">
+  <section class="pnl pg pg-patch" style="margin-top:14px" id="rigPanel">
     <h2>Zostava svetiel</h2>
     <p class="hint" style="margin:0 0 10px">Zadaj, aké svetlá a ako sú poskladané. Aplikácia ich rozmiestni, otočí a pridelí universe a adresy. Ťuknutím na svetlo v mriežke ho otočíš o 180° (pixel 1 je na druhom konci).</p>
     <div class="rig">
@@ -292,7 +296,7 @@ body[data-pg=patch] .pg-main,body[data-pg=main] .pg-patch{display:none!important
   </section>
 
 
-  <section class="pnl pg-main" style="margin-top:14px">
+  <section class="pnl pg pg-set" style="margin-top:14px">
     <h2>Personality pre Titan (Personality Builder)</h2>
     <p class="hint" style="margin:0 0 10px">Fixture s 26 kanálmi, všetky 8-bit. Patchni ju na universe a adresu zo Vstupu z Titanu.</p>
     <div class="btns" style="margin:0 0 12px">
@@ -360,14 +364,14 @@ addEventListener('keyup',e=>{if(e.key==='b'||e.key==='B')fl(false)});
 addEventListener('blur',()=>fl(false));
 
 /* ---------- nastavenia ---------- */
-const CK=['target','mode','order','priority','fps','gamma','localIp','input','ctrlUniverse','ctrlAddress'];
+const CK=['output','artBase','target','mode','order','priority','fps','gamma','localIp','input','ctrlUniverse','ctrlAddress'];
 function fillCfg(){
   $('localIp').innerHTML=`<option value="">Automaticky (všetky)</option>`+INFO.interfaces.map(a=>`<option value="${esc(a.address)}">${esc(a.name)} – ${esc(a.address)}</option>`).join('');
   for(const k of CK)$(k).value=CFG[k];
   $('mapping').innerHTML=Object.entries(INFO.mappings).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('mapping').value=CFG.mapping;
 }
 $('cfg').addEventListener('submit',e=>{e.preventDefault();const b={};
-  for(const k of CK)b[k]=['priority','fps','gamma','ctrlUniverse','ctrlAddress'].includes(k)?+$(k).value:$(k).value;
+  for(const k of CK)b[k]=['priority','fps','gamma','ctrlUniverse','ctrlAddress','artBase'].includes(k)?+$(k).value:$(k).value;
   post('/api/config',b).then(r=>{CFG=r.cfg;fillCfg();renderBars();$('msg').textContent='Uložené.';setTimeout(()=>$('msg').textContent='',3000)}).catch(()=>{$('msg').textContent='Uloženie zlyhalo.'})});
 
 /* ---------- lišty a rozloženie ---------- */
@@ -389,7 +393,7 @@ function barInfo(){
   const px=CFG.bars.reduce((s,b)=>s+b.pixels,0),use=new Map();let warn='';
   for(const b of CFG.bars){const k=(b.target||CFG.target)+'|'+b.universe,a=b.address,e=b.address-1+PXE.barChannels(b,ch);for(const[s0,e0]of use.get(k)||[])if(a-1<e0&&e>s0)warn=' Pozor: niektoré fixtures sa prekrývajú v rovnakom universe.';use.set(k,[...(use.get(k)||[]),[a-1,e]])}
   const cu=CFG.bars.map((b,i)=>b.universe===CFG.ctrlUniverse?i+1:0).filter(Boolean);
-  if(cu.length)warn+=` Pozor: fixture ${cu.join(', ')} je na universe ${CFG.ctrlUniverse}, na ktorom prijímaš ovládanie z Titanu. Titan a svetlo sa budú biť, daj svetlu iný universe alebo zmeň universe vstupu.`;
+  if(cu.length&&CFG.input===CFG.output)warn+=` Pozor: fixture ${cu.join(', ')} je na universe ${CFG.ctrlUniverse}, na ktorom prijímaš ovládanie z Titanu. Titan a svetlo sa budú biť, daj svetlu iný universe alebo zmeň universe vstupu.`;
   $('barInfo').textContent=`${CFG.bars.length} fixtures, ${groups.size} skupín, ${px} pixelov, ${nodes.size} ${nodes.size===1?'noda':'nody'}.`+warn;
 }
 $('bars').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr');if(!tr||!t.dataset.k)return;const b=CFG.bars[+tr.dataset.i],k=t.dataset.k;
@@ -482,15 +486,15 @@ $('restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   $('bkMsg').textContent=`Obnovené: ${r.cfg.bars.length} fixtures, ${r.presets} vlastných predvolieb. Načítavam…`;setTimeout(()=>location.reload(),800)};
 
 /* stránky Prehľad / Patch */
-function setPg(pg){pg=pg==='patch'?'patch':'main';document.body.dataset.pg=pg;document.querySelectorAll('.pages [data-pg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pg===pg));
-  if(location.hash!=='#'+pg)history.replaceState(null,'',pg==='patch'?'#patch':location.pathname);try{resize()}catch(e){}}
+function setPg(pg){pg=['patch','set'].includes(pg)?pg:'main';document.body.dataset.pg=pg;document.querySelectorAll('.pages [data-pg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pg===pg));
+  if(location.hash!=='#'+pg)history.replaceState(null,'',pg==='main'?location.pathname:'#'+pg);try{resize()}catch(e){}}
 document.querySelector('.pages').onclick=e=>{const b=e.target.closest('[data-pg]');if(b)setPg(b.dataset.pg)};
 setPg(location.hash.slice(1));
 
 /* rýchly patch: N kusov jedného typu, adresy za sebou */
 function qpPlan(){const type=$('qpType').value,T=PXE.TYPES[type]||{},px=T.pixels||Math.max(1,Math.min(170,+$('qpPx').value||128));
   const ch=PXE.barChannels({type,pixels:px},CFG.mode==='RGB'?3:4),n=Math.max(1,Math.min(128,+$('qpN').value||1)),per=+$('qpPer').value||0;
-  const skip=u=>CFG.input!=='artnet'&&u===CFG.ctrlUniverse;let u=Math.max(1,+$('qpU').value||1),a=Math.max(1,Math.min(512,+$('qpA').value||1)),k=0;while(skip(u))u++;
+  const skip=u=>CFG.input===CFG.output&&u===CFG.ctrlUniverse;let u=Math.max(1,+$('qpU').value||1),a=Math.max(1,Math.min(512,+$('qpA').value||1)),k=0;while(skip(u))u++;
   const out=[];for(let i=0;i<n;i++){if(a-1+ch>512||(per&&k>=per)){u++;a=1;k=0;while(skip(u))u++}
     out.push({name:'Fixture '+(i+1),type,pixels:px,target:$('qpIp').value.trim(),universe:u,address:a,reverse:false,group:i+1,x:0,y:i*12,angle:0});a+=ch;k++}
   return{out,ch,px,T}}

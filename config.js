@@ -4,7 +4,7 @@ const E = require('./engine');
 const SACN_PORT = 5568;
 
 const DEF = {
-  mode: 'RGBW', order: 'RGBW', gamma: 1, target: '', localIp: '', priority: 150, fps: 40, outPort: SACN_PORT,
+  mode: 'RGBW', order: 'RGBW', gamma: 1, target: '', localIp: '', priority: 150, fps: 40, outPort: SACN_PORT, output: 'sacn', artBase: 1, artPort: 6454,
   input: 'sacn', ctrlUniverse: 9, ctrlAddress: 1, inPort: 0,
   source: 'dmx', httpPort: 8787, cid: '', mapping: 'groups', bars: null, requireApproval: true,
   fadeTime: 1, tempoLock: false, playlist: { on: false, ids: [], bars: 8, random: false },
@@ -28,6 +28,9 @@ function validate(c) {
   c.fps = int(c.fps, 10, 60, 40);
   c.outPort = int(c.outPort, 1, 65535, SACN_PORT);
   c.inPort = int(c.inPort, 0, 65535, 0);
+  c.output = c.output === 'artnet' ? 'artnet' : 'sacn';
+  c.artBase = Number(c.artBase) === 0 ? 0 : 1;
+  c.artPort = int(c.artPort, 1, 65535, 6454);
   c.input = c.input === 'artnet' ? 'artnet' : 'sacn';
   c.ctrlUniverse = int(c.ctrlUniverse, 0, 63999, 9);
   c.ctrlAddress = int(c.ctrlAddress, 1, 512 - E.CHANNELS.length + 1, 1);

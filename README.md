@@ -92,7 +92,10 @@ S nainštalovaným Node.js 18 alebo novším: `node server.js`. Balíky pre Wind
 - Mac, Titan a LED noda musia byť v **rovnakej sieti a rozsahu IP** (napr. všetko `10.0.0.x` alebo `2.x.x.x`).
 - V Nastaveniach aplikácie zadaj **predvolenú IP nody**. Unicast je spoľahlivejší ako multicast.
   Prázdne pole = multicast (239.255.0.x), funguje len ak to sieť a noda podporujú.
-- **Dve a viac nôd:** v tabuľke **Lišty** zadaj pri lištách druhej nody jej IP. Každá noda môže mať
+- **Art-Net:** ak noda nevie sACN, v **Nastaveniach** prepni **Protokol výstupu** na Art-Net. Predvolene je
+  universe 1 = Art-Net 0 (tak to má väčšina nôd); ak noda čísluje od 1, zmeň **Číslovanie Art-Net**.
+  Bez IP nody sa posiela broadcast.
+- **Dve a viac nôd:** v tabuľke **Fixtures** (stránka Patch) zadaj pri svetlách druhej nody jej IP. Každá noda môže mať
   vlastné číslovanie universov (obe môžu začínať od 1).
 - Ak má Mac viac sietí (Wi‑Fi + kábel), vyber v **Sieťové rozhranie** to káblové.
 

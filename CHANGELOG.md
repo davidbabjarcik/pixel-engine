@@ -1,5 +1,11 @@
 # Zmeny
 
+## 0.17.0
+- **Art-Net výstup**: v Nastaveniach zvolíš **Protokol výstupu** sACN alebo Art-Net a číslovanie
+  (universe 1 = Art-Net 0 alebo 1). Bez IP nody ide broadcast.
+- **Nastavenia** majú vlastnú kartičku hore (Prehľad / Patch / Nastavenia), spolu s ovládaním z mobilu,
+  zálohou a fixtúrami pre pulty.
+
 ## 0.16.0
 - **Záloha a obnova**: v Nastaveniach **Stiahnuť zálohu** uloží jeden súbor s patchom, rozloženiami, vlastnými typmi,
   nastaveniami a vlastnými predvoľbami. **Obnoviť zo zálohy** ho načíta (len na počítači s aplikáciou).

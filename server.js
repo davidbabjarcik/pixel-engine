@@ -66,8 +66,10 @@ const onData = data => core.setDmx(data, cfg().ctrlAddress);
 function startNet() {
   stopNet();
   const c = cfg();
-  sender = new N.SacnSender({ cid: c.cid, priority: c.priority, localIp: c.localIp, port: c.outPort });
-  const inOpts = { universe: c.ctrlUniverse, localIp: c.localIp, ownCid: c.cid };
+  const snd = sender = c.output === 'artnet' ? new N.ArtnetSender({ localIp: c.localIp, port: c.artPort, base: c.artBase })
+    : new N.SacnSender({ cid: c.cid, priority: c.priority, localIp: c.localIp, port: c.outPort });
+  const own = new Set(N.ipv4List().map(a => a.address).concat('127.0.0.1'));
+  const inOpts = { universe: c.ctrlUniverse, localIp: c.localIp, ownCid: c.cid, isOwn: r => snd.localPort === r.port && own.has(r.address) };
   if (c.inPort) inOpts.port = c.inPort;
   receiver = c.input === 'artnet' ? N.artnetReceiver(inOpts, onData, onSeen) : N.sacnReceiver(inOpts, onData, onSeen);
   lastError = '';
@@ -110,7 +112,7 @@ function body(req, max = 1e6) {
   });
 }
 function json(res, obj, code = 200) { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); }
-const NET_KEYS = ['input', 'ctrlUniverse', 'inPort', 'localIp', 'priority', 'outPort'];
+const NET_KEYS = ['input', 'ctrlUniverse', 'inPort', 'localIp', 'priority', 'outPort', 'output', 'artBase', 'artPort'];
 
 // --- prístup z iných zariadení ---
 const COOKIE = 'pxeng_dev';
