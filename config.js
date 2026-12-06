@@ -45,12 +45,32 @@ function validate(c) {
     bars: [1, 2, 4, 8, 16, 32].includes(Number(pl.bars)) ? Number(pl.bars) : 8,
     ids: Array.isArray(pl.ids) ? [...new Set(pl.ids.map(String).filter(s => s.length <= 40))].slice(0, 200) : [],
   };
+  c.types = vTypes(c.types);
+  E.setCustomTypes(c.types);
   c.bars = vBars(Array.isArray(c.bars) ? c.bars : defaultBars({}), ch);
   if (!c.bars.length) c.bars = defaultBars({ lines: 1 });
   // uložené rozloženia: { name, mapping, bars }
   c.layouts = (Array.isArray(c.layouts) ? c.layouts : []).filter(l => l && typeof l === 'object' && Array.isArray(l.bars) && l.bars.length).slice(0, 50)
     .map(l => ({ name: String(l.name || 'Rozloženie').slice(0, 40), mapping: E.MAPPINGS[l.mapping] ? l.mapping : 'groups', bars: vBars(l.bars, ch) }));
   return c;
+}
+
+// vlastné typy svetiel (zadané v Nastaveniach)
+function vTypes(list) {
+  const ids = new Set();
+  return (Array.isArray(list) ? list : []).filter(t => t && typeof t === 'object').slice(0, 30).map((t, i) => {
+    let id = /^u[a-z0-9]{1,12}$/.test(t.id) && !ids.has(t.id) ? t.id : '';
+    for (let n = i + 1; !id; n++) if (!ids.has('u' + n)) id = 'u' + n;
+    ids.add(id);
+    const col = String(t.colors || '').toUpperCase();
+    const colors = /^[RGBW]{3,4}$/.test(col) && new Set(col).size === col.length && /R/.test(col) && /G/.test(col) && /B/.test(col) ? col : 'RGB';
+    const pch = colors.length, start = int(t.start, 1, 513 - pch, 1);
+    const pixels = int(t.pixels, 1, Math.floor((513 - start) / pch), 8), need = start - 1 + pixels * pch;
+    const channels = int(t.channels, need, 512, need);
+    const fixed = (Array.isArray(t.fixed) ? t.fixed : []).map(f => ({ ch: int(f && f.ch, 0, 512, 0), val: int(f && f.val, 0, 255, 0) }))
+      .filter(f => f.ch && f.ch <= channels && (f.ch < start || f.ch > need)).slice(0, 64);
+    return { id, name: String(t.name || 'Vlastné svetlo ' + (i + 1)).trim().slice(0, 30) || 'Svetlo', pixels, colors, start, channels, fixed };
+  });
 }
 
 function vBars(list, ch) {

@@ -11,7 +11,9 @@ process.env.PXENG_STATE = path.join(os.tmpdir(), 'pxeng-test-state-' + process.p
 const bars = Array.from({ length: 8 }, (_, i) => ({ pixels: 128, universe: i + 1, address: 1, group: Math.floor(i / 2) + 1, x: (i % 2) * 130, y: Math.floor(i / 2) * 12, angle: 0, reverse: i === 3 }));
 bars.push({ type: 'pxe480', universe: 10, address: 1, group: 9, x: 0, y: 60, angle: 0 }); // Ding Yang PXE 480, 256 ch
 bars.push({ type: 'aura94', universe: 11, address: 1, group: 10, x: 0, y: 72, angle: 0 }); // Light4Me Wash Aura RGB, 94 ch
-fs.writeFileSync(cfgPath, JSON.stringify({ target: '127.0.0.1', outPort: 25568, inPort: 25569, ctrlUniverse: 9, ctrlAddress: 10, httpPort: 18080, source: 'dmx', bars }));
+bars.push({ type: 'utest', universe: 12, address: 1, group: 11, x: 0, y: 84, angle: 0 }); // vlastný typ: 4 px GRBW od kanála 3, pevné 1=255 2=7
+const types = [{ id: 'utest', name: 'Test', pixels: 4, colors: 'GRBW', start: 3, channels: 22, fixed: [{ ch: 1, val: 255 }, { ch: 2, val: 7 }] }];
+fs.writeFileSync(cfgPath, JSON.stringify({ types, target: '127.0.0.1', outPort: 25568, inPort: 25569, ctrlUniverse: 9, ctrlAddress: 10, httpPort: 18080, source: 'dmx', bars }));
 const srv = spawn(process.execPath, [path.join(__dirname, 'server.js')], { env: { ...process.env, PXENG_CONFIG: cfgPath }, stdio: 'inherit' });
 const got = new Map(); let fail = '';
 const rx = dgram.createSocket('udp4');
@@ -45,8 +47,12 @@ setTimeout(async () => {
   let argb = 0; for (let i = 0; i < 90; i++) argb += u11[i] || 0;
   const aend = [...u11.subarray(90, 94)].reduce((a, b) => a + b, 0);
   console.log('Wash Aura (U11): dĺžka', u11.length, '| RGB súčet:', argb, '| kanály 91–94:', aend);
+  const u12 = got.get(12) || Buffer.alloc(0);
+  let cw = 0, crgb = 0; for (let i = 2; i < 18; i += 4) { crgb += u12[i] + u12[i + 1] + u12[i + 2]; cw += u12[i + 3]; }
+  const cok = u12.length === 22 && u12[0] === 255 && u12[1] === 7 && cw > 0 && crgb === 0 && u12[18] === 0;
+  console.log('Vlastný typ (U12): dĺžka', u12.length, '| pevné', u12[0], u12[1], '| W súčet:', cw, '| RGB súčet:', crgb);
   console.log('universy:', us.join(','), '| dĺžka U1:', u1.length, '| W súčet:', w, '| RGB súčet:', rgb, '| info OK:', st.includes('"channels"'));
-  const ok = !fail && us.join(',') === '1,2,3,4,5,6,7,8,10,11' && u11.length === 94 && argb > 0 && aend === 0 && u10.length === 256 && pw > 0 && prgb === 0 && u1.length === 512 && w > 0 && rgb === 0 && st.includes('"channels"') && st.includes('"version":"0.13.0"');
+  const ok = !fail && us.join(',') === '1,2,3,4,5,6,7,8,10,11,12' && cok && u11.length === 94 && argb > 0 && aend === 0 && u10.length === 256 && pw > 0 && prgb === 0 && u1.length === 512 && w > 0 && rgb === 0 && st.includes('"channels"') && st.includes('"version":"0.14.0"');
   console.log(ok ? 'TEST OK' : 'TEST ZLYHAL ' + fail);
   srv.kill('SIGINT'); rx.close(); tx.close(); fs.unlinkSync(cfgPath); try { fs.unlinkSync(process.env.PXENG_PRESETS); } catch (e) { /* nič */ }
   process.exitCode = ok ? 0 : 1;

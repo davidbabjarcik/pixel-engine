@@ -285,7 +285,7 @@ function loadPend(){fetch('/api/devices').then(r=>r.json()).then(d=>{const p=(d.
 const pAct=a=>e=>fetch('/api/devices/'+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:e.currentTarget.dataset.id})}).then(loadPend);
 $('pOk').onclick=pAct('approve');$('pNo').onclick=pAct('deny');
 Promise.all([fetch('/api/info').then(r=>r.json()),fetch('/api/presets').then(r=>r.json()),fetch('/api/live').then(r=>r.json())]).then(([info,pl,l])=>{
-  INFO={...info,rev:null};PRE=pl;live=l;source=info.cfg.source;K={};info.channels.forEach((c,i)=>K[c.k]=i);values=info.channels.map(c=>c.d);
+  PXE.setCustomTypes(info.cfg.types);INFO={...info,rev:null};PRE=pl;live=l;source=info.cfg.source;K={};info.channels.forEach((c,i)=>K[c.k]=i);values=info.channels.map(c=>c.d);
   document.title='Pixel Live v'+info.version;buildFaders();buildCols();renderPads();paintAll();connect()});
 }
 </script>

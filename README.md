@@ -254,6 +254,18 @@ V stĺpci **Typ** vyber **Wash Aura RGB (94 DMX)** a svetlo prepni do režimu **
 Ďalšie svetlo v tom istom universe daj na adresu o 94 vyššie (1, 95, 189, …, najviac 5 v jednom universe).
 Ak efekt ide opačným smerom, zaškrtni **Otočiť dáta**.
 
+### Vlastné typy svetiel
+
+Ak tvoje svetlo nie je v zozname, pridaj ho v Nastaveniach v časti **Vlastné typy svetiel**:
+
+- **Pixely**: koľko pixelov (buniek) svetlo má.
+- **Farby**: poradie kanálov jedného pixelu, napr. `RGB`, `GRB`, `RGBW`, `GRBW`.
+- **Prvý pixel na kanáli**: ak má svetlo pred pixelmi napr. dimmer a strobo, prvý pixel začína na kanáli 3.
+- **Kanálov spolu**: celková dĺžka režimu, aby sa ďalšie svetlo neprekrývalo.
+- **Pevné kanály**: hodnoty, ktoré sa posielajú stále, napr. `1=255, 2=0` (dimmer naplno, strobo vypnuté).
+
+Po uložení typ vyberieš v tabuľke Lišty aj v Zostave svetiel.
+
 ## 8. Predvoľby
 
 27 vstavaných predvolieb so živým náhľadom (kométa, padajúca hviezda, hviezdny dážď, dúha, oheň, W strobo…). Predvoľba

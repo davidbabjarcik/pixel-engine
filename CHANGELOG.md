@@ -1,5 +1,10 @@
 # Zmeny
 
+## 0.14.0
+- **Vlastné typy svetiel** bez programovania: v Nastaveniach zadáš názov, počet pixelov, farby v poradí kanálov
+  (RGB, GRB, RGBW…), kanál prvého pixelu, počet kanálov spolu a pevné kanály (napr. dimmer `1=255`).
+  Typ potom vyberieš v tabuľke Lišty aj v Zostave svetiel.
+
 ## 0.13.0
 - **Hotové fixtúry pre pulty**: Avolites Titan (.d4), grandMA2 (.xml), grandMA3 a ďalšie (GDTF), QLC+ (.qxf)
   a tabuľka kanálov (.csv) pre Sunlite, Freestyler a iné. Stiahneš ich v Nastaveniach pri Personality pre Titan

@@ -181,6 +181,12 @@ const TYPES = {
   // Titan tam posiela 0, takže aj tu ostávajú 0.
   aura94: { label: 'Wash Aura RGB (94 DMX)', layout: 'rgb', pixels: 30, channels: 94 },
 };
+// Vlastné typy z nastavení: { id, name, pixels, colors:'RGB'|'GRBW'…, start, channels, fixed:[{ch,val}] }
+const BUILTIN = Object.keys(TYPES);
+function setCustomTypes(list) {
+  for (const k of Object.keys(TYPES)) if (!BUILTIN.includes(k)) delete TYPES[k];
+  for (const t of list || []) TYPES[t.id] = { label: `${t.name} (${t.channels} DMX)`, layout: 'custom', pixels: t.pixels, channels: t.channels, colors: t.colors, start: t.start, fixed: t.fixed || [] };
+}
 const barChannels = (b, ch) => (TYPES[b.type] && TYPES[b.type].channels) || b.pixels * ch;
 
 // Geometria: kde leží každý pixel každej lišty (jednotka = rozstup pixelov)
@@ -228,6 +234,8 @@ function makeRenderer(cfg) {
     const bi = bufKey.get(key), bo = bufs[bi];
     bo.len = Math.max(bo.len, Math.min(512, b.address - 1 + barChannels(b, ch)));
     const TT = TYPES[b.type] || {}, T = TT.layout === 'pxe' ? TT : null, rgbOnly = TT.layout === 'rgb', c0 = cells.length;
+    const cu = TT.layout === 'custom' ? TT : null, cuOrd = cu ? orders.push([...cu.colors].map(c => 'RGBW'.indexOf(c))) - 1 : 0;
+    if (cu) for (const f of cu.fixed) { const o = b.address - 2 + f.ch; if (o < 512) bo.data[o] = f.val; }
     if (T) for (let j = 0; j < 32; j++) cells.push({ buf: bi, bot: b.address - 1 + T.rgbBase + j * 3, top: b.address - 1 + T.rgbBase + (63 - j) * 3 });
     const k0 = run.get(b.group); run.set(b.group, k0 + b.pixels);
     for (let i = 0; i < b.pixels; i++, pi++) {
@@ -240,6 +248,7 @@ function makeRenderer(cfg) {
       const slot = b.reverse ? b.pixels - 1 - i : i;
       BI[pi] = bars.indexOf(b); SL[pi] = slot; BN[pi] = b.pixels;
       if (T) { OFF[pi] = -1; WOFF[pi] = b.address - 1 + T.wBase + slot; CELL[pi] = c0 + (slot >> 1); }
+      else if (cu) { OFF[pi] = b.address - 2 + cu.start + slot * cu.colors.length; PCH[pi] = cu.colors.length; ORD[pi] = cuOrd; }
       else if (rgbOnly) { OFF[pi] = b.address - 1 + slot * 3; PCH[pi] = 3; ORD[pi] = 1; }
       else { OFF[pi] = b.address - 1 + slot * ch; PCH[pi] = ch; }
     }
@@ -304,4 +313,4 @@ function makeRenderer(cfg) {
   return render;
 }
 
-module.exports = { TYPES, barChannels, FX, SLOT, WSM, DIRS, MAPPINGS, CHANNELS, KEY, decode, makeRenderer };
+module.exports = { TYPES, setCustomTypes, barChannels, FX, SLOT, WSM, DIRS, MAPPINGS, CHANNELS, KEY, decode, makeRenderer };

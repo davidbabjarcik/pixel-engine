@@ -237,6 +237,16 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <button class="btn pri" type="button" id="lySave">Uložiť aktuálne</button>
     </div>
     <p class="hint">Uloží polohy, otočenie, typy, adresy a skupiny všetkých svetiel. Načítanie nahradí aktuálne lišty.</p>
+
+    <h2 style="margin-top:18px">Vlastné typy svetiel</h2>
+    <p class="hint" style="margin:0 0 8px">Svetlo, ktoré tu nie je: zadaj počet pixelov, farby v poradí kanálov (napr. RGB, GRB, RGBW),
+      kanál prvého pixelu a koľko kanálov má svetlo spolu. Pevné kanály (dimmer, režim…) zapíš ako <b>kanál=hodnota</b>, napr. <b>1=255, 2=0</b>.
+      Typ potom vyberieš v tabuľke Lišty aj v Zostave.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Názov</th><th>Pixely</th><th>Farby</th><th>Prvý pixel na kanáli</th><th>Kanálov spolu</th><th>Pevné kanály</th><th></th></tr></thead>
+      <tbody id="tyRows"></tbody>
+    </table></div>
+    <div class="btns" style="margin:8px 0 0"><button class="btn" type="button" id="tyAdd">+ Pridať typ</button><button class="btn pri" type="button" id="tySave">Uložiť typy</button><span class="hint" id="tyMsg" style="align-self:center"></span></div>
   </section>
 
   <section class="pnl" style="margin-top:14px">
@@ -413,6 +423,19 @@ $('lySave').onclick=()=>{const name=$('lyName').value.trim();if(!name)return $('
 $('lyDel').onclick=()=>{const v=$('lyList').value;if(!v||v[0]!=='u')return;const l=CFG.layouts[+v.slice(1)];if(!confirm(`Zmazať rozloženie „${l.name}“?`))return;
   post('/api/config',{layouts:CFG.layouts.filter((_,i)=>i!==+v.slice(1))}).then(r=>{CFG.layouts=r.cfg.layouts;lyRender()})};
 
+/* vlastné typy svetiel */
+let TY=[];
+const tyFix=s=>String(s||'').split(/[,;\s]+/).map(x=>x.split('=')).filter(p=>p.length===2&&p[0]&&p[1]!=='').map(([c,v])=>({ch:+c,val:+v}));
+function tyRender(){$('tyRows').innerHTML=TY.map((t,i)=>`<tr data-i="${i}"><td><input data-k="name" maxlength="30" value="${esc(t.name)}" aria-label="názov typu"></td><td><input data-k="pixels" type="number" min="1" max="170" value="${t.pixels}" aria-label="pixely"></td><td><input data-k="colors" maxlength="4" style="width:70px" value="${esc(t.colors)}" aria-label="farby"></td><td><input data-k="start" type="number" min="1" max="512" value="${t.start}" aria-label="prvý pixel na kanáli"></td><td><input data-k="channels" type="number" min="1" max="512" value="${t.channels}" aria-label="kanálov spolu"></td><td><input data-k="fixed" value="${esc(t.fixed.map(f=>f.ch+'='+f.val).join(', '))}" placeholder="napr. 1=255" aria-label="pevné kanály"></td><td><button class="del" type="button" data-ty-del="${i}" aria-label="Zmazať typ">×</button></td></tr>`).join('')||'<tr><td colspan="7" class="hint">Zatiaľ žiadny vlastný typ.</td></tr>'}
+function tyLoad(){TY=JSON.parse(JSON.stringify(CFG.types||[]));PXE.setCustomTypes(CFG.types);tyRender()}
+$('tyRows').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr');if(!tr||!t.dataset.k)return;const o=TY[+tr.dataset.i],k=t.dataset.k;
+  o[k]=k==='fixed'?tyFix(t.value):k==='name'?t.value:k==='colors'?t.value.toUpperCase():+t.value;
+  if(k!=='name')o.channels=Math.max(o.channels,o.start-1+o.pixels*o.colors.length,...o.fixed.map(f=>f.ch));tyRender();$('tyMsg').textContent='Neuložené zmeny.'});
+$('tyRows').addEventListener('click',e=>{const d=e.target.closest('[data-ty-del]');if(!d)return;const t=TY[+d.dataset.tyDel];
+  if(t.id&&CFG.bars.some(b=>b.type===t.id)&&!confirm(`Typ „${t.name}“ používajú niektoré lišty, zmenia sa na obyčajnú lištu. Zmazať?`))return;TY.splice(+d.dataset.tyDel,1);tyRender();$('tyMsg').textContent='Neuložené zmeny.'});
+$('tyAdd').onclick=()=>{TY.push({name:'Moje svetlo '+(TY.length+1),pixels:8,colors:'RGB',start:1,channels:24,fixed:[]});tyRender()};
+$('tySave').onclick=()=>post('/api/config',{types:TY}).then(r=>{CFG=r.cfg;tyLoad();fillCfg();renderBars();const v=$('rgType').value;rgInit();if(PXE.TYPES[v])$('rgType').value=v;rgDraw();draw();$('tyMsg').textContent='Uložené.'}).catch(()=>{$('tyMsg').textContent='Uloženie zlyhalo.'});
+
 function groupsOf(){const m=new Map();CFG.bars.forEach(b=>{if(!m.has(b.group))m.set(b.group,[]);m.get(b.group).push(b)});return[...m.entries()].sort((a,b)=>a[0]-b[0]).map(e=>e[1])}
 const GAP=2,ROW=12;
 function shape(kind){
@@ -536,7 +559,7 @@ function connect(){
 }
 Promise.all([fetch('/api/info').then(r=>r.json()),fetch('/api/presets').then(r=>r.json())]).then(([info,pl])=>{
   INFO=info;CFG=info.cfg;source=CFG.source;$('ver').textContent='v'+info.version;document.title='Pixel Engine v'+info.version;
-  buildFaders();renderPresets(pl);fillCfg();renderBars();rgInit();lyRender();paint();resize();connect();if(info.local){loadDev();setInterval(loadDev,15000)}});
+  PXE.setCustomTypes(CFG.types);buildFaders();renderPresets(pl);fillCfg();renderBars();rgInit();lyRender();tyLoad();paint();resize();connect();if(info.local){loadDev();setInterval(loadDev,15000)}});
 }
 </script>
 </body>
