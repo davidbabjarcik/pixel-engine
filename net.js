@@ -65,13 +65,15 @@ class SacnSender {
 }
 
 // Spoločné pre prijímače: hlási každý videný universe (pomáha pri hľadaní správneho čísla)
-function sacnReceiver({ universe, localIp = '', port = SACN_PORT }, onData, onSeen) {
+function sacnReceiver({ universe, localIp = '', port = SACN_PORT, ownCid = '' }, onData, onSeen) {
+  const own = ownCid ? Buffer.from(ownCid, 'hex') : null;
   const sock = dgram.createSocket({ type: 'udp4', reuseAddr: true });
   sock.on('error', e => onSeen && onSeen('error', e.message));
   sock.on('message', msg => {
     if (msg.length < 126 || !msg.subarray(4, 16).equals(ACN_ID)) return;
     if (msg.readUInt32BE(18) !== 4 || msg.readUInt32BE(40) !== 2) return;
     if (msg[112] & 0x40) return; // stream terminated
+    if (own && own.length === 16 && msg.subarray(22, 38).equals(own)) return; // vlastný výstup (svetlo na universe vstupu)
     const u = msg.readUInt16BE(113);
     if (onSeen) onSeen('sacn', u);
     if (u !== universe || msg[125] !== 0) return;

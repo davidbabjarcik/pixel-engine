@@ -103,6 +103,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:700px){.dev{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.fd{grid-template-columns:118px minmax(0,1fr) 36px}form{grid-template-columns:minmax(0,1fr)}h1{font-size:26px}}
+body[data-pg=patch] .pg-main,body[data-pg=main] .pg-patch{display:none!important}
+.pages{margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -121,7 +123,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     </div>
   </div>
 
-  <div class="stage" id="stage"><canvas id="cv" aria-label="Náhľad a rozloženie líšt"></canvas></div>
+  <div class="seg pages" role="group" aria-label="Stránka">
+    <button type="button" data-pg="main">Prehľad</button>
+    <button type="button" data-pg="patch">Patch (fixtures)</button>
+  </div>
+
+  <div class="stage" id="stage"><canvas id="cv" aria-label="Náhľad a rozloženie fixtures"></canvas></div>
   <div class="tools">
     <button class="btn" type="button" id="editBtn" aria-pressed="false">Upraviť rozloženie</button>
     <span class="lbl">Efekt beží</span>
@@ -144,9 +151,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <button class="btn" type="button" id="flip">Otočiť smer dát</button>
     </span>
   </div>
-  <p class="hint" id="editHint">V režime úprav lištu chyť a ťahaj, Shift + ťahanie posúva celú skupinu. Šípka ukazuje, kde je na lište pixel 1.</p>
+  <p class="hint" id="editHint">V režime úprav fixture chyť a ťahaj, Shift + ťahanie posúva celú skupinu. Šípka ukazuje, kde je na lište pixel 1.</p>
 
-  <div class="grid">
+  <div class="grid pg-main">
     <section class="pnl">
       <h2>Predvoľby</h2>
       <div class="btns" id="presets"></div>
@@ -181,7 +188,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     </section>
   </div>
 
-  <section class="pnl" style="margin-top:14px;display:none" id="devPanel">
+  <section class="pnl pg-main" style="margin-top:14px;display:none" id="devPanel">
     <h2>Ovládanie z iPadu alebo mobilu</h2>
     <div class="dev">
       <div>
@@ -201,7 +208,35 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     </div>
   </section>
 
-  <section class="pnl" style="margin-top:14px" id="rigPanel">
+  <section class="pnl pg-patch" style="margin-top:14px" id="qpPanel">
+    <h2>Rýchly patch</h2>
+    <p class="hint" style="margin:0 0 10px">Zadaj, koľko kusov a akých svetiel máš. Všetky sa nastavia naraz: adresy idú za sebou a keď sa universe naplní, pokračuje sa na ďalšom. Universe vstupu z Titanu sa preskočí. Potom môžeš čokoľvek upraviť v tabuľke nižšie.</p>
+    <div class="rig">
+      <label>Typ svetla <select id="qpType"></select></label>
+      <label>Počet kusov <input id="qpN" type="number" min="1" max="128" value="16"></label>
+      <label>Pixely (lišta) <input id="qpPx" type="number" min="1" max="170" value="128"></label>
+      <label>IP nody <input id="qpIp" placeholder="predvolená" inputmode="decimal"></label>
+      <label>Prvý universe <input id="qpU" type="number" min="1" max="63999" value="1"></label>
+      <label>Prvá adresa <input id="qpA" type="number" min="1" max="512" value="1"></label>
+      <label>Kusov na universe <input id="qpPer" type="number" min="1" max="170" placeholder="koľko sa zmestí"></label>
+      <label>Rozloženie <select id="qpShape"><option value="rows">pod sebou</option><option value="cols">zvislo vedľa seba</option><option value="line">jedna čiara</option><option value="grid2">dva stĺpce</option><option value="fan">vejár</option><option value="star">hviezda</option></select></label>
+    </div>
+    <p class="hint" id="qpInfo"></p>
+    <div class="btns" style="margin:6px 0 0"><button class="btn pri" type="button" id="qpGo">Nastaviť všetky (nahradí fixtures)</button></div>
+  </section>
+
+  <section class="pnl pg-patch" style="margin-top:14px">
+    <h2>Fixtures</h2>
+    <p class="hint" style="margin:0 0 10px">Fixtures s rovnakým číslom skupiny sú spojené do jednej dlhej línie, v poradí tejto tabuľky. Prázdna IP = predvolená noda. Zmeny sa ukladajú hneď.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>Názov</th><th>Typ</th><th>IP nody</th><th>Universe</th><th>Adresa</th><th>Pixely</th><th>Skupina</th><th>Otočiť dáta</th><th>Uhol °</th><th>Svetlo</th><th></th></tr></thead>
+      <tbody id="bars"></tbody>
+    </table></div>
+    <div class="btns" style="margin:10px 0 0"><button class="btn" type="button" id="addBar">Pridať fixture</button></div>
+    <p class="hint" id="barInfo"></p>
+  </section>
+
+  <section class="pnl pg-patch" style="margin-top:14px" id="rigPanel">
     <h2>Zostava svetiel</h2>
     <p class="hint" style="margin:0 0 10px">Zadaj, aké svetlá a ako sú poskladané. Aplikácia ich rozmiestni, otočí a pridelí universe a adresy. Ťuknutím na svetlo v mriežke ho otočíš o 180° (pixel 1 je na druhom konci).</p>
     <div class="rig">
@@ -226,7 +261,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <button class="btn" type="button" data-fl="all">všetky</button>
     </div>
     <p class="hint" id="rgInfo"></p>
-    <div class="btns" style="margin:6px 0 0"><button class="btn pri" type="button" id="rgMake">Vytvoriť zostavu (nahradí lišty)</button></div>
+    <div class="btns" style="margin:6px 0 0"><button class="btn pri" type="button" id="rgMake">Vytvoriť zostavu (nahradí fixtures)</button></div>
 
     <h2 style="margin-top:18px">Uložené rozloženia</h2>
     <div class="lay">
@@ -236,12 +271,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <label class="hint" style="margin:0">Názov <input id="lyName" maxlength="40" placeholder="napr. Klub 16× PXE"></label>
       <button class="btn pri" type="button" id="lySave">Uložiť aktuálne</button>
     </div>
-    <p class="hint">Uloží polohy, otočenie, typy, adresy a skupiny všetkých svetiel. Načítanie nahradí aktuálne lišty.</p>
+    <p class="hint">Uloží polohy, otočenie, typy, adresy a skupiny všetkých svetiel. Načítanie nahradí aktuálne fixtures.</p>
 
     <h2 style="margin-top:18px">Vlastné typy svetiel</h2>
     <p class="hint" style="margin:0 0 8px">Svetlo, ktoré tu nie je: zadaj počet pixelov, farby v poradí kanálov (napr. RGB, GRB, RGBW),
       kanál prvého pixelu a koľko kanálov má svetlo spolu. Pevné kanály (dimmer, režim…) zapíš ako <b>kanál=hodnota</b>, napr. <b>1=255, 2=0</b>.
-      Typ potom vyberieš v tabuľke Lišty aj v Zostave.</p>
+      Typ potom vyberieš v Rýchlom patchi, v tabuľke Fixtures aj v Zostave.</p>
     <div class="scroll"><table>
       <thead><tr><th>Názov</th><th>Pixely</th><th>Farby</th><th>Prvý pixel na kanáli</th><th>Kanálov spolu</th><th>Pevné kanály</th><th></th></tr></thead>
       <tbody id="tyRows"></tbody>
@@ -249,18 +284,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div class="btns" style="margin:8px 0 0"><button class="btn" type="button" id="tyAdd">+ Pridať typ</button><button class="btn pri" type="button" id="tySave">Uložiť typy</button><span class="hint" id="tyMsg" style="align-self:center"></span></div>
   </section>
 
-  <section class="pnl" style="margin-top:14px">
-    <h2>Lišty</h2>
-    <p class="hint" style="margin:0 0 10px">Lišty s rovnakým číslom skupiny sú spojené do jednej dlhej línie, v poradí tejto tabuľky. Prázdna IP = predvolená noda. Zmeny sa ukladajú hneď.</p>
-    <div class="scroll"><table>
-      <thead><tr><th>#</th><th>Názov</th><th>Typ</th><th>IP nody</th><th>Universe</th><th>Adresa</th><th>Pixely</th><th>Skupina</th><th>Otočiť dáta</th><th>Uhol °</th><th>Svetlo</th><th></th></tr></thead>
-      <tbody id="bars"></tbody>
-    </table></div>
-    <div class="btns" style="margin:10px 0 0"><button class="btn" type="button" id="addBar">Pridať lištu</button></div>
-    <p class="hint" id="barInfo"></p>
-  </section>
 
-  <section class="pnl" style="margin-top:14px">
+  <section class="pnl pg-main" style="margin-top:14px">
     <h2>Personality pre Titan (Personality Builder)</h2>
     <p class="hint" style="margin:0 0 10px">Fixture s 26 kanálmi, všetky 8-bit. Patchni ju na universe a adresu zo Vstupu z Titanu.</p>
     <div class="btns" style="margin:0 0 12px">
@@ -353,8 +378,10 @@ const fixed=b=>(PXE.TYPES[b.type]||{}).pixels,isPxe=b=>(PXE.TYPES[b.type]||{}).l
 function barInfo(){
   const ch=CFG.mode==='RGB'?3:4,nodes=new Set(CFG.bars.map(b=>b.target||CFG.target||'multicast')),groups=new Set(CFG.bars.map(b=>b.group));
   const px=CFG.bars.reduce((s,b)=>s+b.pixels,0),use=new Map();let warn='';
-  for(const b of CFG.bars){const k=(b.target||CFG.target)+'|'+b.universe,a=b.address,e=b.address-1+PXE.barChannels(b,ch);for(const[s0,e0]of use.get(k)||[])if(a-1<e0&&e>s0)warn=' Pozor: niektoré lišty sa prekrývajú v rovnakom universe.';use.set(k,[...(use.get(k)||[]),[a-1,e]])}
-  $('barInfo').textContent=`${CFG.bars.length} líšt, ${groups.size} skupín, ${px} pixelov, ${nodes.size} ${nodes.size===1?'noda':'nody'}.`+warn;
+  for(const b of CFG.bars){const k=(b.target||CFG.target)+'|'+b.universe,a=b.address,e=b.address-1+PXE.barChannels(b,ch);for(const[s0,e0]of use.get(k)||[])if(a-1<e0&&e>s0)warn=' Pozor: niektoré fixtures sa prekrývajú v rovnakom universe.';use.set(k,[...(use.get(k)||[]),[a-1,e]])}
+  const cu=CFG.bars.map((b,i)=>b.universe===CFG.ctrlUniverse?i+1:0).filter(Boolean);
+  if(cu.length)warn+=` Pozor: fixture ${cu.join(', ')} je na universe ${CFG.ctrlUniverse}, na ktorom prijímaš ovládanie z Titanu. Titan a svetlo sa budú biť, daj svetlu iný universe alebo zmeň universe vstupu.`;
+  $('barInfo').textContent=`${CFG.bars.length} fixtures, ${groups.size} skupín, ${px} pixelov, ${nodes.size} ${nodes.size===1?'noda':'nody'}.`+warn;
 }
 $('bars').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr');if(!tr||!t.dataset.k)return;const b=CFG.bars[+tr.dataset.i],k=t.dataset.k;
   b[k]=t.type==='checkbox'?t.checked:t.type==='number'?+t.value:t.value;
@@ -362,7 +389,7 @@ $('bars').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr');if(!
 $('bars').addEventListener('focusin',e=>{const tr=e.target.closest('tr');if(tr){sel=+tr.dataset.i;selUI();draw()}});
 $('bars').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;if(CFG.bars.length<2)return;CFG.bars.splice(+d.dataset.del,1);sel=-1;selUI();renderBars();draw();saveLayout(1)});
 $('addBar').onclick=()=>{const l=CFG.bars[CFG.bars.length-1]||{pixels:128,universe:0,y:-12,x:0,angle:0,target:'',group:0};
-  CFG.bars.push({name:'Lišta '+(CFG.bars.length+1),type:l.type||'strip',pixels:l.pixels,target:l.target,universe:l.universe+1,address:1,reverse:false,group:Math.max(...CFG.bars.map(b=>b.group),0)+1,x:l.x,y:l.y+12,angle:l.angle});
+  CFG.bars.push({name:'Fixture '+(CFG.bars.length+1),type:l.type||'strip',pixels:l.pixels,target:l.target,universe:l.universe+1,address:1,reverse:false,group:Math.max(...CFG.bars.map(b=>b.group),0)+1,x:l.x,y:l.y+12,angle:l.angle});
   renderBars();draw();saveLayout(1)};
 $('mapping').onchange=e=>{CFG.mapping=e.target.value;saveLayout(1)};
 
@@ -414,7 +441,7 @@ $('rgMake').onclick=()=>{
 const LY_BUILTIN=[{name:'Vejár: 8 líšt × 128 px',make(){CFG.bars=Array.from({length:8},(_,i)=>({name:'Lišta '+(i+1),type:'strip',pixels:128,target:'',universe:i+1,address:1,reverse:false,group:i+1,x:0,y:0,angle:0}));CFG.mapping='groups';shape('fan')}}];
 function lyRender(){const L=CFG.layouts||[];
   $('lyList').innerHTML=LY_BUILTIN.map((l,i)=>`<option value="b${i}">${esc(l.name)} (ukážka)</option>`).join('')+L.map((l,i)=>`<option value="u${i}">${esc(l.name)} · ${l.bars.length} svetiel</option>`).join('')}
-$('lyLoad').onclick=()=>{const v=$('lyList').value;if(!v||!confirm('Načítať rozloženie? Nahradí aktuálne lišty.'))return;
+$('lyLoad').onclick=()=>{const v=$('lyList').value;if(!v||!confirm('Načítať rozloženie? Nahradí aktuálne fixtures.'))return;
   if(v[0]==='b')LY_BUILTIN[+v.slice(1)].make();else{const l=CFG.layouts[+v.slice(1)];CFG.bars=JSON.parse(JSON.stringify(l.bars));CFG.mapping=l.mapping}
   $('mapping').value=CFG.mapping;sel=-1;selUI();renderBars();draw();saveLayout(1)};
 $('lySave').onclick=()=>{const name=$('lyName').value.trim();if(!name)return $('lyName').focus();
@@ -432,9 +459,30 @@ $('tyRows').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr');if
   o[k]=k==='fixed'?tyFix(t.value):k==='name'?t.value:k==='colors'?t.value.toUpperCase():+t.value;
   if(k!=='name')o.channels=Math.max(o.channels,o.start-1+o.pixels*o.colors.length,...o.fixed.map(f=>f.ch));tyRender();$('tyMsg').textContent='Neuložené zmeny.'});
 $('tyRows').addEventListener('click',e=>{const d=e.target.closest('[data-ty-del]');if(!d)return;const t=TY[+d.dataset.tyDel];
-  if(t.id&&CFG.bars.some(b=>b.type===t.id)&&!confirm(`Typ „${t.name}“ používajú niektoré lišty, zmenia sa na obyčajnú lištu. Zmazať?`))return;TY.splice(+d.dataset.tyDel,1);tyRender();$('tyMsg').textContent='Neuložené zmeny.'});
+  if(t.id&&CFG.bars.some(b=>b.type===t.id)&&!confirm(`Typ „${t.name}“ používajú niektoré fixtures, zmenia sa na obyčajnú lištu. Zmazať?`))return;TY.splice(+d.dataset.tyDel,1);tyRender();$('tyMsg').textContent='Neuložené zmeny.'});
 $('tyAdd').onclick=()=>{TY.push({name:'Moje svetlo '+(TY.length+1),pixels:8,colors:'RGB',start:1,channels:24,fixed:[]});tyRender()};
-$('tySave').onclick=()=>post('/api/config',{types:TY}).then(r=>{CFG=r.cfg;tyLoad();fillCfg();renderBars();const v=$('rgType').value;rgInit();if(PXE.TYPES[v])$('rgType').value=v;rgDraw();draw();$('tyMsg').textContent='Uložené.'}).catch(()=>{$('tyMsg').textContent='Uloženie zlyhalo.'});
+$('tySave').onclick=()=>post('/api/config',{types:TY}).then(r=>{CFG=r.cfg;tyLoad();fillCfg();renderBars();const v=$('rgType').value;rgInit();if(PXE.TYPES[v])$('rgType').value=v;rgDraw();qpInit();draw();$('tyMsg').textContent='Uložené.'}).catch(()=>{$('tyMsg').textContent='Uloženie zlyhalo.'});
+
+/* stránky Prehľad / Patch */
+function setPg(pg){pg=pg==='patch'?'patch':'main';document.body.dataset.pg=pg;document.querySelectorAll('.pages [data-pg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pg===pg));
+  if(location.hash!=='#'+pg)history.replaceState(null,'',pg==='patch'?'#patch':location.pathname);try{resize()}catch(e){}}
+document.querySelector('.pages').onclick=e=>{const b=e.target.closest('[data-pg]');if(b)setPg(b.dataset.pg)};
+setPg(location.hash.slice(1));
+
+/* rýchly patch: N kusov jedného typu, adresy za sebou */
+function qpPlan(){const type=$('qpType').value,T=PXE.TYPES[type]||{},px=T.pixels||Math.max(1,Math.min(170,+$('qpPx').value||128));
+  const ch=PXE.barChannels({type,pixels:px},CFG.mode==='RGB'?3:4),n=Math.max(1,Math.min(128,+$('qpN').value||1)),per=+$('qpPer').value||0;
+  const skip=u=>CFG.input!=='artnet'&&u===CFG.ctrlUniverse;let u=Math.max(1,+$('qpU').value||1),a=Math.max(1,Math.min(512,+$('qpA').value||1)),k=0;while(skip(u))u++;
+  const out=[];for(let i=0;i<n;i++){if(a-1+ch>512||(per&&k>=per)){u++;a=1;k=0;while(skip(u))u++}
+    out.push({name:'Fixture '+(i+1),type,pixels:px,target:$('qpIp').value.trim(),universe:u,address:a,reverse:false,group:i+1,x:0,y:i*12,angle:0});a+=ch;k++}
+  return{out,ch,px,T}}
+function qpDraw(){$('qpPx').disabled=!!(PXE.TYPES[$('qpType').value]||{}).pixels;const{out,ch,px}=qpPlan(),f=out[0],l=out[out.length-1];
+  $('qpInfo').textContent=`${out.length}× ${ch} kanálov (${px} px). Universe ${f.universe} adresa ${f.address} až universe ${l.universe} adresa ${l.address}–${l.address+ch-1}.`}
+function qpInit(){const v=$('qpType').value;$('qpType').innerHTML=Object.entries(PXE.TYPES).map(([k,T])=>`<option value="${k}">${esc(T.label)}</option>`).join('');
+  $('qpType').value=PXE.TYPES[v]?v:(CFG.bars[0]&&PXE.TYPES[CFG.bars[0].type]?CFG.bars[0].type:'strip');qpDraw()}
+$('qpPanel').addEventListener('input',qpDraw);$('qpPanel').addEventListener('change',qpDraw);
+$('qpGo').onclick=()=>{const{out}=qpPlan();if(!confirm(`Nastaviť ${out.length} fixtures? Nahradí aktuálne.`))return;
+  CFG.bars=out;shape($('qpShape').value);sel=-1;selUI();renderBars();draw();saveLayout(1)};
 
 function groupsOf(){const m=new Map();CFG.bars.forEach(b=>{if(!m.has(b.group))m.set(b.group,[]);m.get(b.group).push(b)});return[...m.entries()].sort((a,b)=>a[0]-b[0]).map(e=>e[1])}
 const GAP=2,ROW=12;
@@ -559,7 +607,7 @@ function connect(){
 }
 Promise.all([fetch('/api/info').then(r=>r.json()),fetch('/api/presets').then(r=>r.json())]).then(([info,pl])=>{
   INFO=info;CFG=info.cfg;source=CFG.source;$('ver').textContent='v'+info.version;document.title='Pixel Engine v'+info.version;
-  PXE.setCustomTypes(CFG.types);buildFaders();renderPresets(pl);fillCfg();renderBars();rgInit();lyRender();tyLoad();paint();resize();connect();if(info.local){loadDev();setInterval(loadDev,15000)}});
+  PXE.setCustomTypes(CFG.types);buildFaders();renderPresets(pl);fillCfg();renderBars();rgInit();lyRender();tyLoad();qpInit();paint();resize();connect();if(info.local){loadDev();setInterval(loadDev,15000)}});
 }
 </script>
 </body>

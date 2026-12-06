@@ -67,7 +67,7 @@ function startNet() {
   stopNet();
   const c = cfg();
   sender = new N.SacnSender({ cid: c.cid, priority: c.priority, localIp: c.localIp, port: c.outPort });
-  const inOpts = { universe: c.ctrlUniverse, localIp: c.localIp };
+  const inOpts = { universe: c.ctrlUniverse, localIp: c.localIp, ownCid: c.cid };
   if (c.inPort) inOpts.port = c.inPort;
   receiver = c.input === 'artnet' ? N.artnetReceiver(inOpts, onData, onSeen) : N.sacnReceiver(inOpts, onData, onSeen);
   lastError = '';
