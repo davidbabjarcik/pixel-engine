@@ -40,6 +40,9 @@ function loadCfg() {
   let c = readJson(CFG_PATH) || {};
   if (!Array.isArray(c.bars)) c.bars = defaultBars(c); // prechod z 0.1.0
   delete c.lines; delete c.pixels; delete c.outUniverse;
+  // 0.10.0: predvolený port 8080 → 8787 (8080 často drží iný program a adresa pre mobil by sa menila)
+  if (!c.cfgVer && (c.httpPort === undefined || c.httpPort === 8080)) c.httpPort = 8787;
+  c.cfgVer = 2;
   c = { ...DEF, ...c };
   if (!/^[0-9a-f]{32}$/.test(c.cid)) c.cid = crypto.randomBytes(16).toString('hex');
   return c;

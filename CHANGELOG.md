@@ -1,5 +1,10 @@
 # Zmeny
 
+## 0.10.0
+- **Stála adresa**: predvolený port je **8787** (namiesto 8080, ktorý často používajú iné programy).
+  Uložené nastavenie s 8080 sa pri prvom štarte prevedie samo. Ikonu na ploche mobilu treba raz pridať nanovo
+  s novou adresou, potom sa už meniť nebude.
+
 ## 0.9.0
 - **Ovládací pult na mobile**: na úzkej obrazovke (do 600 px) sú Blinder, Strobo a W strobo stále dole na dosah palca,
   pod nimi záložky **Predvoľby**, **Fadery a farby** a **Auto a tempo**. Predvoľby sú v troch stĺpcoch,

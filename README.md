@@ -21,7 +21,7 @@ Stiahni balík pre svoj systém. Node.js je v ňom pribalený, nič netreba inš
    - Ak Windows SmartScreen zahlási neznámu aplikáciu: **Ďalšie informácie** → **Spustiť aj tak**.
    - Keď sa Windows Firewall spýta na Node.js, povoľ **Súkromné siete**. Bez toho nepríde nič z Titanu.
    - Sieťová karta pripojená k svetlám musí mať profil **Súkromná sieť** (Nastavenia → Sieť → vlastnosti pripojenia).
-3. Otvorí sa prehliadač na `http://localhost:8080`. Čierne okno nechaj otvorené, zatvorením aplikáciu vypneš.
+3. Otvorí sa prehliadač na `http://localhost:8787`. Čierne okno nechaj otvorené, zatvorením aplikáciu vypneš.
 4. Aby počítač počas show nezaspal, nastav v Napájaní spánok na **Nikdy**.
 
 ### Mac (`pixel-engine-…-mac.zip`)
@@ -30,7 +30,7 @@ Stiahni balík pre svoj systém. Node.js je v ňom pribalený, nič netreba inš
 2. Spusti dvojklikom **`start.command`**. Balík obsahuje Node.js pre Apple Silicon (M1–M4) aj Intel, vyberie sa sám.
    - Pri prvom spustení macOS môže zahlásiť neznámeho vývojára: pravé tlačidlo → **Otvoriť** → **Otvoriť**.
    - Ak sa macOS spýta, či povoliť prichádzajúce sieťové pripojenia, daj **Povoliť**.
-3. Otvorí sa prehliadač na `http://localhost:8080`. Okno Terminálu nechaj otvorené (vypnutie: zatvoriť alebo Ctrl+C).
+3. Otvorí sa prehliadač na `http://localhost:8787`. Okno Terminálu nechaj otvorené (vypnutie: zatvoriť alebo Ctrl+C).
    Kým aplikácia beží, Mac nezaspí.
 
 Rozhranie otvoríš aj z iPadu alebo mobilu na tej istej sieti, adresu vypíše okno pri štarte.
@@ -105,7 +105,7 @@ Blinder aj na flash tlačidlo.
 
 ## 5. Bez Titanu: ovládací pult (Live)
 
-Tlačidlo **Ovládací pult** v hlavičke, alebo adresa `/live` (napr. `http://192.168.1.20:8080/live` z iPadu).
+Tlačidlo **Ovládací pult** v hlavičke, alebo adresa `/live` (napr. `http://192.168.1.20:8787/live` z iPadu).
 
 - **Predvoľby ako veľké tlačidlá**: ťuknutie spustí predvoľbu s **prelínaním** (0–8 s, výber hore).
 - **Tap** tempo a **Zámok** tempa: kým je zámok zapnutý, predvoľby nemenia tempo (Tap ho zapne sám).
@@ -127,7 +127,7 @@ Ak ju chceš používať len bez Titanu, prepni raz hore na **Manuál** a zostan
 
 1. iPad pripoj na **tú istú sieť** ako počítač s aplikáciou (rovnaká Wi‑Fi alebo router).
 2. Na počítači v aplikácii nájdeš panel **Ovládanie z iPadu alebo mobilu** s adresou
-   (napr. `http://192.168.1.20:8080`) a QR kódom. Naskenuj ho fotoaparátom iPadu alebo zadaj adresu v Safari.
+   (napr. `http://192.168.1.20:8787`) a QR kódom. Naskenuj ho fotoaparátom iPadu alebo zadaj adresu v Safari.
 3. iPad ukáže **Požiadať o prístup**. Na počítači vyskočí hore lišta **„iPad chce ovládať aplikáciu“** → **Povoliť**.
    Lišta sa ukáže v nastaveniach aj na ovládacom pulte (`/live`), ak je otvorený na počítači.
 4. iPad sa sám prepne do aplikácie. Nabudúce už povolenie netreba, iPad si ho pamätá.
@@ -138,8 +138,8 @@ Ak ju chceš používať len bez Titanu, prepni raz hore na **Manuál** a zostan
 - Ak sa stránka na mobile **vôbec nenačíta**:
   - mobil musí byť na **tej istej Wi‑Fi** ako počítač: nie na mobilných dátach, nie na sieti pre hostí
     (tie často zakazujú spojenie medzi zariadeniami),
-  - adresa musí byť tá z panelu na počítači (napr. `http://192.168.1.20:8080`), nie `localhost`.
-    Ak port 8080 používa iný program, aplikácia beží na 8081 alebo ďalšom a okno to pri štarte vypíše,
+  - adresa musí byť tá z panelu na počítači (napr. `http://192.168.1.20:8787`), nie `localhost`.
+    Ak port 8787 používa iný program, aplikácia beží na 8788 alebo ďalšom a okno to pri štarte vypíše,
   - **Mac**: Nastavenia systému → Sieť → Firewall. Ak je zapnutý, v Možnostiach povoľ prichádzajúce
     spojenia pre `node` (alebo firewall vypni). Pri prvom spustení sa Mac pýta, klikni **Povoliť**,
   - **Windows**: pri prvom spustení klikni v okne firewallu **Povoliť prístup**. Ak si to zamietol:

@@ -6,7 +6,7 @@ const SACN_PORT = 5568;
 const DEF = {
   mode: 'RGBW', order: 'RGBW', gamma: 1, target: '', localIp: '', priority: 150, fps: 40, outPort: SACN_PORT,
   input: 'sacn', ctrlUniverse: 9, ctrlAddress: 1, inPort: 0,
-  source: 'dmx', httpPort: 8080, cid: '', mapping: 'groups', bars: null, requireApproval: true,
+  source: 'dmx', httpPort: 8787, cid: '', mapping: 'groups', bars: null, requireApproval: true,
   fadeTime: 1, tempoLock: false, playlist: { on: false, ids: [], bars: 8, random: false },
 };
 const MAX_BARS = 128;
@@ -32,7 +32,7 @@ function validate(c) {
   c.ctrlUniverse = int(c.ctrlUniverse, 0, 63999, 9);
   c.ctrlAddress = int(c.ctrlAddress, 1, 512 - E.CHANNELS.length + 1, 1);
   c.source = c.source === 'manual' ? 'manual' : 'dmx';
-  c.httpPort = int(c.httpPort, 1, 65535, 8080);
+  c.httpPort = int(c.httpPort, 1, 65535, 8787);
   c.target = String(c.target || '').trim(); if (c.target && !isIp(c.target)) c.target = '';
   c.localIp = String(c.localIp || '').trim(); if (c.localIp && !isIp(c.localIp)) c.localIp = '';
   c.mapping = E.MAPPINGS[c.mapping] ? c.mapping : 'groups';
