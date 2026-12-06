@@ -11,7 +11,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-start "" cmd /c "timeout /t 2 >nul & start http://localhost:8080"
+set "PXENG_OPEN=1"
 "%NODE%" server.js
 echo.
 echo Pixel Engine skoncil.

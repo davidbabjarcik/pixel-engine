@@ -11,6 +11,6 @@ else
   echo "Chýba Node.js. Použi balík pre Mac s priečinkom runtime, alebo nainštaluj Node.js LTS z https://nodejs.org"
   read -n 1 -s -r -p "Stlač kláves..."; exit 1
 fi
-(sleep 1.5; open "http://localhost:8080") &
+export PXENG_OPEN=1
 # caffeinate: Mac počas behu nezaspí
 caffeinate -i "$NODE" server.js

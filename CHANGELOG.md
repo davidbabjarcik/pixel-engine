@@ -1,5 +1,11 @@
 # Zmeny
 
+## 0.8.1
+- **Oprava ovládania z mobilu**: ak port 8080 už používa iný program (napr. služba National Instruments
+  „NI Application Web Server“), Pixel Engine to zistí a spustí sa na ďalšom voľnom porte (8081, …).
+  Doteraz sa na Windows potichu spustil len pre tento počítač a mobil sa pripájal k tomu inému programu.
+  Správnu adresu vypíše okno pri štarte a ukáže QR kód, prehliadač sa otvorí na správnom porte.
+
 ## 0.8.0
 - Nový typ fixture **PXE 480 (256 DMX)** od Ding Yang: v tabuľke Lišty vyber v stĺpci **Typ**.
   Zaberá 256 kanálov (RGB 1–64 = kanály 1–192, White 1–64 = kanály 193–256), počet pixelov je pevne 64.

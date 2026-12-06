@@ -125,7 +125,8 @@ function sendFile(res, f, type) {
   res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
   fs.createReadStream(path.join(PUBLIC, f)).pipe(res);
 }
-const urls = () => N.ipv4List().map(a => ({ name: a.name, url: `http://${a.address}:${cfg().httpPort}` }));
+let port = 0; // skutočný port (ak je nastavený obsadený iným programom, použije sa ďalší voľný)
+const urls = () => N.ipv4List().map(a => ({ name: a.name, url: `http://${a.address}:${port}` }));
 // engine.js zabalený pre prehliadač (náhľady predvolieb)
 const ENGINE_JS = `(function(){const Buffer={alloc:n=>new Uint8Array(n)};const module={exports:{}};\n${fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8')}\nwindow.PXE=module.exports})();`;
 const PAGES = { '/': 'index.html', '/index.html': 'index.html', '/live': 'live.html', '/live.html': 'live.html' };
@@ -202,16 +203,34 @@ setInterval(() => {
   for (const c of clients) c.write(msg);
 }, 250);
 
-startNet(); startLoop();
-server.listen(cfg().httpPort, () => {
+// Je port voľný na IPv4 pre celú sieť? Na Windows môže iný program držať 0.0.0.0:port a Node by sa potichu
+// naviazal len na IPv6: na počítači cez localhost by to fungovalo, ale mobil by trafil ten iný program.
+const freeV4 = p => new Promise(ok => {
+  const t = require('net').createServer();
+  t.once('error', () => ok(false));
+  t.listen({ port: p, host: '0.0.0.0', exclusive: true }, () => t.close(() => ok(true)));
+});
+async function listen() {
+  const want = cfg().httpPort;
+  for (port = want; port < want + 20 && !(await freeV4(port)); port++);
+  if (port >= want + 20) { console.error(`HTTP chyba: porty ${want}–${want + 19} sú obsadené.`); process.exit(1); }
+  if (port !== want) console.log(`Pozor: port ${want} používa iný program, Pixel Engine beží na porte ${port}.`);
+  server.listen(port, onListen);
+}
+startNet(); startLoop(); listen();
+function onListen() {
   const c = cfg();
-  console.log(`Pixel Engine ${VERSION} beží. Otvor http://localhost:${c.httpPort}  (ovládací pult: http://localhost:${c.httpPort}/live)`);
+  console.log(`Pixel Engine ${VERSION} beží. Otvor http://localhost:${port}  (ovládací pult: http://localhost:${port}/live)`);
   console.log(`  Nastavenia a predvoľby: ${DIR}`);
   for (const u of urls()) console.log(`  z iPadu / mobilu na tej istej sieti: ${u.url}  (${u.name})`);
   console.log(c.requireApproval ? '  Nové zariadenie treba povoliť v aplikácii na tomto počítači.' : '  Pozor: povoľovanie zariadení je vypnuté, ovládať môže ktokoľvek v sieti.');
   const nodes = [...new Set(c.bars.map(b => b.target || c.target || 'multicast'))];
   console.log(`Zdroj: ${c.source === 'manual' ? 'vlastné ovládanie' : `Titan, ${c.input} universe ${c.ctrlUniverse}, adresa ${c.ctrlAddress}`}. Výstup: ${c.bars.length} líšt -> ${nodes.join(', ')}`);
-});
+  if (process.env.PXENG_OPEN) { // štartovacie skripty: otvor prehliadač na skutočnom porte
+    const u = `http://localhost:${port}`, cp = require('child_process');
+    if (process.platform === 'win32') cp.exec(`start "" "${u}"`); else if (process.platform === 'darwin') cp.exec(`open "${u}"`);
+  }
+}
 server.on('error', e => { console.error('HTTP chyba:', e.message); process.exit(1); });
 const bye = () => {
   if (loop) clearTimeout(loop); loop = null;

@@ -135,7 +135,8 @@ Ak ju chceš používať len bez Titanu, prepni raz hore na **Manuál** a zostan
 - Ak sa stránka na mobile **vôbec nenačíta**:
   - mobil musí byť na **tej istej Wi‑Fi** ako počítač: nie na mobilných dátach, nie na sieti pre hostí
     (tie často zakazujú spojenie medzi zariadeniami),
-  - adresa musí byť tá z panelu na počítači (napr. `http://192.168.1.20:8080`), nie `localhost`,
+  - adresa musí byť tá z panelu na počítači (napr. `http://192.168.1.20:8080`), nie `localhost`.
+    Ak port 8080 používa iný program, aplikácia beží na 8081 alebo ďalšom a okno to pri štarte vypíše,
   - **Mac**: Nastavenia systému → Sieť → Firewall. Ak je zapnutý, v Možnostiach povoľ prichádzajúce
     spojenia pre `node` (alebo firewall vypni). Pri prvom spustení sa Mac pýta, klikni **Povoliť**,
   - **Windows**: pri prvom spustení klikni v okne firewallu **Povoliť prístup**. Ak si to zamietol:
