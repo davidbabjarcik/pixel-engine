@@ -1,5 +1,17 @@
 # Zmeny
 
+## 0.15.0
+- **Patch stránka**: hore prepínač **Prehľad / Patch**. Na Patchi je **Rýchly patch** (typ, počet kusov, prvý universe
+  a adresa, kusov na universe, rozloženie → nastaví všetky naraz), tabuľka **Fixtures** (predtým Lišty),
+  Zostava svetiel, uložené rozloženia a vlastné typy.
+- Rýchly patch preskočí universe, na ktorom prijímaš ovládanie z Titanu.
+- Oprava: svetlo patchnuté na universe vstupu z Titanu už nerozhodí ovládanie (aplikácia ignoruje vlastný sACN
+  výstup) a tabuľka Fixtures na takýto konflikt upozorní.
+
+## 0.14.1
+- Fixtúra pre **FreeStyler** (.fxt) a rozsahy pre **MagicQ** (MagicQ importuje GDTF).
+- Keď port 8787 drží iný program (aj staršia kópia Pixel Engine), aplikácia prejde na ďalší voľný port a neskončí.
+
 ## 0.14.0
 - **Vlastné typy svetiel** bez programovania: v Nastaveniach zadáš názov, počet pixelov, farby v poradí kanálov
   (RGB, GRB, RGBW…), kanál prvého pixelu, počet kanálov spolu a pevné kanály (napr. dimmer `1=255`).

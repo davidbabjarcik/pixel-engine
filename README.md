@@ -121,7 +121,9 @@ V priečinku [`fixtures/`](fixtures/) (a v aplikácii v Nastaveniach) sú hotov�
 | grandMA3 (a iné s GDTF) | `Pixel_Engine@Pixel_Engine@26ch.gdtf` | Patch, Import, súbor z USB (`gma3_library/fixturetypes`) |
 | grandMA2 | `pixel_engine@pixel_engine@26ch.xml` | skopíruj do `gma2/library` na USB, v Patch: Import Fixture Type |
 | QLC+ | `Pixel-Engine-Pixel-Engine.qxf` | Fixture Editor ho otvorí, alebo ho daj do priečinka používateľských fixtúr |
-| Sunlite, Freestyler a iné | `Pixel_Engine_kanaly.csv` | tabuľka kanálov a hodnôt na vytvorenie fixtúry v ich editore |
+| ChamSys MagicQ | `Pixel_Engine@Pixel_Engine@26ch.gdtf` + `Pixel_Engine_MagicQ_rozsahy.csv` | GDTF vyber v File Manageri (Setup), MagicQ z neho spraví head; rozsahy doplníš v Head Editore cez Import Ranges |
+| FreeStyler | `Pixel Engine.fxt` | skopíruj do priečinka `Fixtures` vo FreeStyleri, v Add Fixture ho nájdeš pod Pixel Engine |
+| Sunlite a iné | `Pixel_Engine_kanaly.csv` | tabuľka kanálov a hodnôt na vytvorenie fixtúry v ich editore |
 
 Súbory generuje `node tools/fixtures.js`. Na reálnom pulte ich over pred show.
 
@@ -201,7 +203,17 @@ Ak ju chceš používať len bez Titanu, prepni raz hore na **Manuál** a zostan
 - Povoľovanie sa dá vypnúť (zaškrtávatko v paneli), potom môže ovládať ktokoľvek v sieti. Neodporúča sa.
 - Povolené zariadenia sú v `devices.json`.
 
-## 7. Rozloženie líšt
+## 7. Patch (fixtures) a rozloženie
+
+Hore prepni na **Patch (fixtures)**. Tam nastavuješ, aké svetlá máš:
+
+- **Rýchly patch**: vyber typ, počet kusov, prvý universe a adresu (prípadne koľko kusov na universe a rozloženie)
+  a klikni **Nastaviť všetky**. Adresy idú za sebou, plný universe pokračuje na ďalšom a universe vstupu z Titanu
+  sa preskočí.
+- **Fixtures**: tabuľka, kde každé svetlo upravíš ručne (typ, IP, universe, adresa, skupina, otočenie).
+- Nižšie je **Zostava svetiel**, **Uložené rozloženia** a **Vlastné typy svetiel**.
+
+### Úprava rozloženia v náhľade
 
 Náhľad hore je zároveň editor. Klikni **Upraviť rozloženie**:
 
