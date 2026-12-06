@@ -1,0 +1,27 @@
+Channel;Name;Default;Ranges
+1;Dimmer;255;0-255 Dimmer
+2;Master Red;255;0-255 Master Red
+3;Master Green;255;0-255 Master Green
+4;Master Blue;255;0-255 Master Blue
+5;Master White;255;0-255 Master White
+6;Strobe;0;0-0 Off, 1-255 Strobe 1-19 Hz
+7;Effect;16;0-15 Chase, 16-31 Wave, 32-47 Rainbow, 48-63 Sparkle, 64-79 Fire, 80-95 Meteor, 96-111 Blocks, 112-127 Plasma, 128-143 Crossfade, 144-159 Shooting star, 160-175 Star rain, 176-191 Pulse, 192-207 Random colours, 208-255 Comet
+8;Tempo;122;0-255 10-240 BPM
+9;Size;80;0-255 Size
+10;Phase;40;0-255 0-360 deg
+11;Direction;0;0-63 Left to right, 64-127 Right to left, 128-191 Centre out, 192-255 Outside in
+12;Wings;0;0-31 1, 32-63 2, 64-95 3, 96-127 4, 128-159 5, 160-191 6, 192-223 7, 224-255 8
+13;Blocks;0;0-255 1-32 px
+14;Colour 1 Red;255;0-255 Colour 1 Red
+15;Colour 1 Green;31;0-255 Colour 1 Green
+16;Colour 1 Blue;75;0-255 Colour 1 Blue
+17;Colour 2 Red;10;0-255 Colour 2 Red
+18;Colour 2 Green;28;0-255 Colour 2 Green
+19;Colour 2 Blue;255;0-255 Colour 2 Blue
+20;Sparkle W;0;0-255 Sparkle W
+21;White from colour;0;0-255 White from colour
+22;Blinder;0;0-255 Blinder
+23;W strobe mode;0;0-50 Off, 51-101 Sync, 102-152 Random pixels, 153-203 Random segments, 204-255 Random bars
+24;W strobe speed;110;0-255 1-25 Hz
+25;W strobe intensity;255;0-255 W strobe intensity
+26;W random density;50;0-255 W random density

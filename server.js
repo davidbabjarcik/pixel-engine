@@ -157,6 +157,12 @@ const server = http.createServer(async (req, res) => {
       return json(res, { error: 'Zariadenie nie je povolené' }, 401);
     }
     if (req.method === 'GET' && PAGES[url]) return sendFile(res, PAGES[url], 'text/html; charset=utf-8');
+    if (req.method === 'GET' && url.startsWith('/fixtures/')) { // fixtúry pre pulty (Titan, grandMA, QLC+, …)
+      const f = path.basename(decodeURIComponent(url.slice(10))), p = path.join(__dirname, 'fixtures', f);
+      if (!fs.existsSync(p)) { res.writeHead(404); return res.end('Nenájdené'); }
+      res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Disposition': `attachment; filename="${f}"` });
+      return fs.createReadStream(p).pipe(res);
+    }
     if (req.method === 'GET' && url === '/api/info') {
       return json(res, { version: VERSION, cfg: cfg(), channels: E.CHANNELS, fx: E.FX, slot: E.SLOT, mappings: E.MAPPINGS, interfaces: N.ipv4List(), local, urls: urls() });
     }

@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Fixture Name="Pixel Engine" ShortName="PixelEng" Company="Pixel Engine" Version="1">
+  <History Date="06-12-26" Author="Pixel Engine 0.12.0" Comment="Riadiaca fixture Pixel Engine, 26 kanalov" Version="1" />
+  <Manual Filename="" Summary="" />
+  <Control>
+    <Attribute ID="Dimmer" Name="Dimmer" Description="" Group="I">
+      <Locate Locate="1:100" PowerOn="1:100" />
+      <Function ID="1" Name="Dimmer" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="Red" Name="Master Red" Description="" Group="C">
+      <Locate Locate="1:100" PowerOn="1:100" />
+      <Function ID="1" Name="Master Red" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="Green" Name="Master Green" Description="" Group="C">
+      <Locate Locate="1:100" PowerOn="1:100" />
+      <Function ID="1" Name="Master Green" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="Blue" Name="Master Blue" Description="" Group="C">
+      <Locate Locate="1:100" PowerOn="1:100" />
+      <Function ID="1" Name="Master Blue" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="White" Name="Master White" Description="" Group="C">
+      <Locate Locate="1:100" PowerOn="1:100" />
+      <Function ID="1" Name="Master White" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="Shutter" Name="Strobe" Description="" Group="I">
+      <Locate Locate="1" PowerOn="1" />
+      <Function ID="1" Name="Off" Display="'Off'" Dmx="0~0" />
+      <Function ID="2" Name="Strobe 1-19 Hz" Display="'Strobe 1-19 Hz'" Dmx="1~255" />
+    </Attribute>
+    <Attribute ID="Effect" Name="Effect" Description="" Group="E">
+      <Locate Locate="1" PowerOn="1" />
+      <Function ID="1" Name="Chase" Display="'Chase'" Dmx="0~15" />
+      <Function ID="2" Name="Wave" Display="'Wave'" Dmx="16~31" />
+      <Function ID="3" Name="Rainbow" Display="'Rainbow'" Dmx="32~47" />
+      <Function ID="4" Name="Sparkle" Display="'Sparkle'" Dmx="48~63" />
+      <Function ID="5" Name="Fire" Display="'Fire'" Dmx="64~79" />
+      <Function ID="6" Name="Meteor" Display="'Meteor'" Dmx="80~95" />
+      <Function ID="7" Name="Blocks" Display="'Blocks'" Dmx="96~111" />
+      <Function ID="8" Name="Plasma" Display="'Plasma'" Dmx="112~127" />
+      <Function ID="9" Name="Crossfade" Display="'Crossfade'" Dmx="128~143" />
+      <Function ID="10" Name="Shooting star" Display="'Shooting star'" Dmx="144~159" />
+      <Function ID="11" Name="Star rain" Display="'Star rain'" Dmx="160~175" />
+      <Function ID="12" Name="Pulse" Display="'Pulse'" Dmx="176~191" />
+      <Function ID="13" Name="Random colours" Display="'Random colours'" Dmx="192~207" />
+      <Function ID="14" Name="Comet" Display="'Comet'" Dmx="208~255" />
+    </Attribute>
+    <Attribute ID="Effect_Speed" Name="Tempo" Description="" Group="E">
+      <Locate Locate="1" PowerOn="1" />
+      <Function ID="1" Name="10-240 BPM" Display="'10-240 BPM'" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="Effect_Size" Name="Size" Description="" Group="E">
+      <Locate Locate="1:31" PowerOn="1:31" />
+      <Function ID="1" Name="Size" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="Effect_Phase" Name="Phase" Description="" Group="E">
+      <Locate Locate="1" PowerOn="1" />
+      <Function ID="1" Name="0-360 deg" Display="'0-360 deg'" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="Effect_Direction" Name="Direction" Description="" Group="E">
+      <Locate Locate="1" PowerOn="1" />
+      <Function ID="1" Name="Left to right" Display="'Left to right'" Dmx="0~63" />
+      <Function ID="2" Name="Right to left" Display="'Right to left'" Dmx="64~127" />
+      <Function ID="3" Name="Centre out" Display="'Centre out'" Dmx="128~191" />
+      <Function ID="4" Name="Outside in" Display="'Outside in'" Dmx="192~255" />
+    </Attribute>
+    <Attribute ID="Effect_Wings" Name="Wings" Description="" Group="E">
+      <Locate Locate="1" PowerOn="1" />
+      <Function ID="1" Name="1" Display="'1'" Dmx="0~31" />
+      <Function ID="2" Name="2" Display="'2'" Dmx="32~63" />
+      <Function ID="3" Name="3" Display="'3'" Dmx="64~95" />
+      <Function ID="4" Name="4" Display="'4'" Dmx="96~127" />
+      <Function ID="5" Name="5" Display="'5'" Dmx="128~159" />
+      <Function ID="6" Name="6" Display="'6'" Dmx="160~191" />
+      <Function ID="7" Name="7" Display="'7'" Dmx="192~223" />
+      <Function ID="8" Name="8" Display="'8'" Dmx="224~255" />
+    </Attribute>
+    <Attribute ID="Effect_Blocks" Name="Blocks" Description="" Group="E">
+      <Locate Locate="1" PowerOn="1" />
+      <Function ID="1" Name="1-32 px" Display="'1-32 px'" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="Red1" Name="Colour 1 Red" Description="" Group="C">
+      <Locate Locate="1:100" PowerOn="1:100" />
+      <Function ID="1" Name="Colour 1 Red" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="Green1" Name="Colour 1 Green" Description="" Group="C">
+      <Locate Locate="1:12" PowerOn="1:12" />
+      <Function ID="1" Name="Colour 1 Green" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="Blue1" Name="Colour 1 Blue" Description="" Group="C">
+      <Locate Locate="1:29" PowerOn="1:29" />
+      <Function ID="1" Name="Colour 1 Blue" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="Red2" Name="Colour 2 Red" Description="" Group="C">
+      <Locate Locate="1:4" PowerOn="1:4" />
+      <Function ID="1" Name="Colour 2 Red" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="Green2" Name="Colour 2 Green" Description="" Group="C">
+      <Locate Locate="1:11" PowerOn="1:11" />
+      <Function ID="1" Name="Colour 2 Green" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="Blue2" Name="Colour 2 Blue" Description="" Group="C">
+      <Locate Locate="1:100" PowerOn="1:100" />
+      <Function ID="1" Name="Colour 2 Blue" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="Sparkle" Name="Sparkle W" Description="" Group="E">
+      <Locate Locate="1:0" PowerOn="1:0" />
+      <Function ID="1" Name="Sparkle W" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="White_From_Colour" Name="White from colour" Description="" Group="C">
+      <Locate Locate="1:0" PowerOn="1:0" />
+      <Function ID="1" Name="White from colour" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="Blinder" Name="Blinder" Description="" Group="I">
+      <Locate Locate="1:0" PowerOn="1:0" />
+      <Function ID="1" Name="Blinder" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="W_Strobe_Mode" Name="W strobe mode" Description="" Group="E">
+      <Locate Locate="1" PowerOn="1" />
+      <Function ID="1" Name="Off" Display="'Off'" Dmx="0~50" />
+      <Function ID="2" Name="Sync" Display="'Sync'" Dmx="51~101" />
+      <Function ID="3" Name="Random pixels" Display="'Random pixels'" Dmx="102~152" />
+      <Function ID="4" Name="Random segments" Display="'Random segments'" Dmx="153~203" />
+      <Function ID="5" Name="Random bars" Display="'Random bars'" Dmx="204~255" />
+    </Attribute>
+    <Attribute ID="W_Strobe_Speed" Name="W strobe speed" Description="" Group="E">
+      <Locate Locate="1" PowerOn="1" />
+      <Function ID="1" Name="1-25 Hz" Display="'1-25 Hz'" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="W_Strobe_Intensity" Name="W strobe intensity" Description="" Group="E">
+      <Locate Locate="1:100" PowerOn="1:100" />
+      <Function ID="1" Name="W strobe intensity" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+    <Attribute ID="W_Random_Density" Name="W random density" Description="" Group="E">
+      <Locate Locate="1:20" PowerOn="1:20" />
+      <Function ID="1" Name="W random density" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
+  </Control>
+  <Mode Name="26ch" Channels="26" Id="a922b3ab-ed71-59d4-a7ca-eeb8e88cefa0">
+    <Import PearlRef="" DiamondRef="" WysiwygRef="" />
+    <Physical>
+      <Bulb Type="LED" Lumens="" ColourTemp="" />
+      <Lens Name="" Degrees="" />
+      <Weight Kg="" />
+      <Size Height="" Width="" Depth="" />
+      <Focus Type="Fixed" PanMax="0" TiltMax="0" PanMaxSpeed="0" TiltMaxSpeed="0" />
+    </Physical>
+    <Include>
+      <Attribute ID="Dimmer" ChannelOffset="1" Wheel="1" />
+      <Attribute ID="Red" ChannelOffset="2" Wheel="10" />
+      <Attribute ID="Green" ChannelOffset="3" Wheel="11" />
+      <Attribute ID="Blue" ChannelOffset="4" Wheel="12" />
+      <Attribute ID="White" ChannelOffset="5" Wheel="40" />
+      <Attribute ID="Shutter" ChannelOffset="6" Wheel="5" />
+      <Attribute ID="Effect" ChannelOffset="7" Wheel="22" />
+      <Attribute ID="Effect_Speed" ChannelOffset="8" Wheel="23" />
+      <Attribute ID="Effect_Size" ChannelOffset="9" Wheel="24" />
+      <Attribute ID="Effect_Phase" ChannelOffset="10" Wheel="25" />
+      <Attribute ID="Effect_Direction" ChannelOffset="11" Wheel="26" />
+      <Attribute ID="Effect_Wings" ChannelOffset="12" Wheel="27" />
+      <Attribute ID="Effect_Blocks" ChannelOffset="13" Wheel="28" />
+      <Attribute ID="Red1" ChannelOffset="14" Wheel="13" />
+      <Attribute ID="Green1" ChannelOffset="15" Wheel="14" />
+      <Attribute ID="Blue1" ChannelOffset="16" Wheel="15" />
+      <Attribute ID="Red2" ChannelOffset="17" Wheel="16" />
+      <Attribute ID="Green2" ChannelOffset="18" Wheel="17" />
+      <Attribute ID="Blue2" ChannelOffset="19" Wheel="18" />
+      <Attribute ID="Sparkle" ChannelOffset="20" Wheel="29" />
+      <Attribute ID="White_From_Colour" ChannelOffset="21" Wheel="41" />
+      <Attribute ID="Blinder" ChannelOffset="22" Wheel="2" />
+      <Attribute ID="W_Strobe_Mode" ChannelOffset="23" Wheel="30" />
+      <Attribute ID="W_Strobe_Speed" ChannelOffset="24" Wheel="31" />
+      <Attribute ID="W_Strobe_Intensity" ChannelOffset="25" Wheel="32" />
+      <Attribute ID="W_Random_Density" ChannelOffset="26" Wheel="33" />
+    </Include>
+  </Mode>
+</Fixture>

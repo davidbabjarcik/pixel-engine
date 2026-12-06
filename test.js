@@ -46,7 +46,7 @@ setTimeout(async () => {
   const aend = [...u11.subarray(90, 94)].reduce((a, b) => a + b, 0);
   console.log('Wash Aura (U11): dĺžka', u11.length, '| RGB súčet:', argb, '| kanály 91–94:', aend);
   console.log('universy:', us.join(','), '| dĺžka U1:', u1.length, '| W súčet:', w, '| RGB súčet:', rgb, '| info OK:', st.includes('"channels"'));
-  const ok = !fail && us.join(',') === '1,2,3,4,5,6,7,8,10,11' && u11.length === 94 && argb > 0 && aend === 0 && u10.length === 256 && pw > 0 && prgb === 0 && u1.length === 512 && w > 0 && rgb === 0 && st.includes('"channels"') && st.includes('"version":"0.12.0"');
+  const ok = !fail && us.join(',') === '1,2,3,4,5,6,7,8,10,11' && u11.length === 94 && argb > 0 && aend === 0 && u10.length === 256 && pw > 0 && prgb === 0 && u1.length === 512 && w > 0 && rgb === 0 && st.includes('"channels"') && st.includes('"version":"0.13.0"');
   console.log(ok ? 'TEST OK' : 'TEST ZLYHAL ' + fail);
   srv.kill('SIGINT'); rx.close(); tx.close(); fs.unlinkSync(cfgPath); try { fs.unlinkSync(process.env.PXENG_PRESETS); } catch (e) { /* nič */ }
   process.exitCode = ok ? 0 : 1;

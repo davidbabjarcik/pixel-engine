@@ -98,8 +98,10 @@ S nainštalovaným Node.js 18 alebo novším: `node server.js`. Balíky pre Wind
 
 ## 3. Titan
 
-1. V **Personality Builderi** (personalities.avolites.com) vytvor fixture s 26 kanálmi podľa tabuľky nižšie
-   (tabuľka je aj priamo v aplikácii).
+1. Nahraj hotovú fixtúru [`fixtures/Pixel_Engine_Pixel_Engine.d4`](fixtures/) (stiahneš ju aj v aplikácii
+   v Nastaveniach, časť Personality pre Titan): skopíruj ju do priečinka s personalitami Titanu
+   (zvyčajne `Documents\Titan\Personalities` alebo cez Fixture Exchange / User Personalities) a v Patch ju nájdeš
+   pod výrobcom **Pixel Engine**. Prípadne si ju vytvor v Personality Builderi podľa tabuľky nižšie.
 2. Patchni ju na **universe 9, adresa 1** (dá sa zmeniť v Nastaveniach aplikácie).
 3. V Titane nastav výstup universe 9 na **sACN** (alebo Art-Net a v aplikácii prepni protokol).
 4. **Dôležité:** Titan nesmie posielať universy 1–8 na tú istú nodu, inak sa budú biť.
@@ -108,6 +110,20 @@ S nainštalovaným Node.js 18 alebo novším: `node server.js`. Balíky pre Wind
 
 Kontrola: v hornej lište svieti **Titan: xx pkt/s** zelenou. Pod nastaveniami vidíš „Prijaté universy na sieti“,
 podľa toho zistíš, aké číslo universe Titan naozaj posiela (pri Art-Nete býva posun o 1).
+
+### Fixtúry pre iné pulty
+
+V priečinku [`fixtures/`](fixtures/) (a v aplikácii v Nastaveniach) sú hotové súbory pre 26-kanálovú fixtúru:
+
+| Pult | Súbor | Import |
+|---|---|---|
+| Avolites Titan | `Pixel_Engine_Pixel_Engine.d4` | priečinok s personalitami, potom Patch |
+| grandMA3 (a iné s GDTF) | `Pixel_Engine@Pixel_Engine@26ch.gdtf` | Patch, Import, súbor z USB (`gma3_library/fixturetypes`) |
+| grandMA2 | `pixel_engine@pixel_engine@26ch.xml` | skopíruj do `gma2/library` na USB, v Patch: Import Fixture Type |
+| QLC+ | `Pixel-Engine-Pixel-Engine.qxf` | Fixture Editor ho otvorí, alebo ho daj do priečinka používateľských fixtúr |
+| Sunlite, Freestyler a iné | `Pixel_Engine_kanaly.csv` | tabuľka kanálov a hodnôt na vytvorenie fixtúry v ich editore |
+
+Súbory generuje `node tools/fixtures.js`. Na reálnom pulte ich over pred show.
 
 ## 4. Kanály (personality)
 

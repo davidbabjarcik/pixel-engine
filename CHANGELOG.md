@@ -1,5 +1,10 @@
 # Zmeny
 
+## 0.13.0
+- **Hotové fixtúry pre pulty**: Avolites Titan (.d4), grandMA2 (.xml), grandMA3 a ďalšie (GDTF), QLC+ (.qxf)
+  a tabuľka kanálov (.csv) pre Sunlite, Freestyler a iné. Stiahneš ich v Nastaveniach pri Personality pre Titan
+  alebo v priečinku `fixtures/`.
+
 ## 0.12.0
 - **Zostava svetiel**: zadáš typ, **počet** a **tvar** (mriežka, vejár, hviezda, jedna čiara, had) a koľko svetiel je
   v jednom lúči alebo stĺpci. Napríklad 16× PXE 480 po 2 = vejár s 8 lúčmi. Aplikácia ich rozmiestni,
