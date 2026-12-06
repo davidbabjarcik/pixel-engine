@@ -110,7 +110,10 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
     } else {
       out = rnd(rB, withHolds(active(), wB), time);
     }
-    if (pass) pass(out);
+    if (pass && cfg.bars.some(b => b.src !== 'fx')) {
+      pass(out);
+      rB.readBack(new Set(cfg.bars.map((b, i) => (b.src !== 'fx' ? i : -1)).filter(i => i >= 0))); // náhľad = to, čo naozaj ide von
+    }
     if (blackout) { for (const p of out.packets) p.data.fill(0); out.preview.fill(0); }
     return out;
   }

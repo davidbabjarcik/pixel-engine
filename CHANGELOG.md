@@ -1,5 +1,12 @@
 # Zmeny
 
+## 1.1.0
+- **30 nových predvolieb** (spolu 57): techno chase, skener, majáky, vlny (západ slnka, oceán, limetka),
+  rýchla dúha, dúha v blokoch, zlaté a ružové iskry, uhlíky, meteory, šachovnica, plazma oceán a láva,
+  studené prelínanie, ambient teplá biela, W strobo všetko, ľadový dážď, pulzy a ďalšie.
+  Pôvodné predvoľby majú rovnaké poradie, takže obľúbené a zoznam Auto ostávajú.
+- **Náhľad pri zdroji Titan a Mix** ukazuje to, čo naozaj ide na nodu (pixely z Titanu, pri Mixe zmiešané).
+
 ## 1.0.0
 - **Tempo z mikrofónu alebo MIDI clock**: na ovládacom pulte vyber **tempo: mikrofón** (rozpozná údery basu
   a ich tempo) alebo **tempo: MIDI clock** (napr. z DJ softvéru alebo controllera). Tempo platí, aj keď

@@ -315,6 +315,17 @@ function makeRenderer(cfg) {
     }
     return { packets, preview };
   }
+  // náhľad späť z hotových DMX dát (svetlá so zdrojom Titan / Mix): bars = Set indexov líšt
+  render.readBack = bars => {
+    for (let i = 0; i < P; i++) {
+      if (!bars.has(BI[i])) continue;
+      const d = bufs[BUF[i]].data, p = i * 4;
+      if (CELL[i] >= 0) { const C = cells[CELL[i]]; for (let m = 0; m < 3; m++) preview[p + m] = C.bot + m < 512 ? d[C.bot + m] : 0; preview[p + 3] = WOFF[i] < 512 ? d[WOFF[i]] : 0; continue; }
+      const pc = PCH[i], o = OFF[i], od = orders[ORD[i]];
+      preview[p + 3] = 0;
+      if (o + pc <= 512) for (let j = 0; j < pc; j++) preview[p + od[j]] = d[o + j];
+    }
+  };
   return render;
 }
 

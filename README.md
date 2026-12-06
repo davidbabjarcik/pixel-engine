@@ -233,7 +233,7 @@ V tabuľke **Fixtures** sú dva stĺpce, ktoré platia pre celú spojenú skupin
 - **Zdroj**: `Efekt` = svetlo riadi Pixel Engine, `Titan` = pixely z Titanu idú cez Pixel Engine na nodu,
   `Mix` = svetlejšie z oboch (HTP). Pre Titan a Mix nastav v Titane výstup universa svetla na **IP počítača**
   s Pixel Engine (nie priamo na nodu). Ak Titan čísluje inak, nastav **Pixely z Titanu: posun universe**
-  v Nastaveniach. Náhľad pri zdroji Titan ukazuje efekt, nie pixely z Titanu.
+  v Nastaveniach. Náhľad pri zdroji Titan a Mix ukazuje presne to, čo ide na nodu.
 
 ### Úprava rozloženia v náhľade
 
