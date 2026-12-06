@@ -164,6 +164,7 @@ const server = http.createServer(async (req, res) => {
     const allowed = local || !cfg().requireApproval || !!devices.isApproved(tok);
     if (req.method === 'GET' && url === '/qrcode.js') return sendFile(res, 'qrcode.js', 'text/javascript; charset=utf-8');
     if (req.method === 'GET' && url === '/thumbs.js') return sendFile(res, 'thumbs.js', 'text/javascript; charset=utf-8');
+    if (req.method === 'GET' && url === '/tempo.js') return sendFile(res, 'tempo.js', 'text/javascript; charset=utf-8');
     if (req.method === 'GET' && url === '/engine.js') { res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(ENGINE_JS); }
     // párovanie: zariadenie požiada, PC povolí
     if (url === '/pair/status') return json(res, { status: allowed ? 'approved' : devices.status(tok) });

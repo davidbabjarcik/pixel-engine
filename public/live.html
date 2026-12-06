@@ -25,6 +25,7 @@ select{min-height:48px;font:600 16px inherit;font-family:inherit;background:var(
 .bpm{display:flex;align-items:center;gap:8px;padding:0 4px 0 12px;border:1px solid #33353d;border-radius:10px;background:var(--f);min-height:48px}
 .bpm b{font:700 24px/1 -apple-system,Arial,sans-serif;font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
 .bpm small{color:var(--mute)}
+.tinfo{color:var(--mute);font-size:13px;max-width:260px}
 .bpm .b{min-height:40px;border-radius:8px;background:#262833}
 .sp{flex:1}
 .bo[aria-pressed=true]{background:#000;border-color:var(--acc);color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
@@ -110,6 +111,8 @@ select{min-height:48px;font:600 16px inherit;font-family:inherit;background:var(
     <h1>Pixel Live</h1>
     <div class="cur-name" id="curName"><small>Teraz</small><span id="curTxt">–</span></div>
     <div class="bpm"><b id="bpm">–</b><small>BPM</small><button class="b" type="button" id="tap">Tap</button><button class="b" type="button" id="lock" aria-pressed="false" title="Predvoľby nemenia tempo">Zámok</button></div>
+    <select class="t-auto" id="tsrc" aria-label="Zdroj tempa"><option value="">tempo: ručne</option><option value="mic">tempo: mikrofón</option><option value="midi">tempo: MIDI clock</option></select>
+    <span class="t-auto tinfo" id="tsrcInfo"></span>
     <button class="b t-auto" type="button" id="auto" aria-pressed="false">Auto</button>
     <select class="t-auto" id="bars" aria-label="Auto: počet taktov"><option value="1">každý takt</option><option value="2">2 takty</option><option value="4">4 takty</option><option value="8">8 taktov</option><option value="16">16 taktov</option><option value="32">32 taktov</option></select>
     <button class="b t-auto" type="button" id="rnd" aria-pressed="false">Náhodne</button>
@@ -155,6 +158,7 @@ select{min-height:48px;font:600 16px inherit;font-family:inherit;background:var(
 </nav>
 <script src="/engine.js"></script>
 <script src="/thumbs.js"></script>
+<script src="/tempo.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -231,8 +235,13 @@ $('lock').onclick=()=>setLive({tempoLock:!live.tempoLock});
 $('bo').onclick=()=>setLive({blackout:!live.blackout});
 const take=()=>post('/api/source',{source:'manual',copy:true}).then(r=>{source=r.source;values=r.values;paintAll()});
 $('take').onclick=take;
+/* tempo z mikrofónu / MIDI clock */
+$('tsrc').onchange=async e=>{const m=e.target.value;$('tsrcInfo').textContent='';PXTempo.stop();
+  if(!m){post('/api/tempo',{bpm:0});return}
+  try{await PXTempo.start(m,bpm=>post('/api/tempo',{bpm,src:m}).then(r=>{live=r.live;paintAll()}),t=>$('tsrcInfo').textContent=t)}
+  catch(x){$('tsrcInfo').textContent=x.message||'Nepodarilo sa spustiť.';e.target.value=''}};
 let taps=[];
-const tap=()=>{const n=performance.now();taps=taps.filter(t=>n-t<2500);taps.push(n);
+const tap=()=>{if($('tsrc').value){$('tsrc').value='';$('tsrc').onchange({target:$('tsrc')})}const n=performance.now();taps=taps.filter(t=>n-t<2500);taps.push(n);
   if(taps.length>=2){const bpm=Math.round(60000*(taps.length-1)/(n-taps[0])*10)/10;post('/api/tap',{bpm}).then(r=>{values=r.values;live=r.live;source='manual';paintAll()})}};
 $('tap').addEventListener('pointerdown',e=>{e.preventDefault();tap()});
 

@@ -182,6 +182,11 @@ Ak ju chceš používať len bez Titanu, prepni raz hore na **Manuál** a zostan
 
 ## 6. Ovládanie z iPadu alebo mobilu
 
+**Tempo z hudby:** na pulte v počítači s aplikáciou (http://localhost:8787/live, Chrome alebo Edge) vyber
+**tempo: mikrofón** alebo **tempo: MIDI clock**. Mikrofón počúva basové údery, MIDI clock berie tempo z DJ
+softvéru alebo controllera. Tempo platí aj vtedy, keď ovláda Titan. Na mobile cez IP adresu to prehliadač
+nedovolí (mikrofón a MIDI fungujú len na localhost). **Tap** prepne späť na ručné tempo.
+
 **Obľúbené:** na pulte klikni **Upraviť ★** a ťukni na predvoľby, ktoré chceš mať po ruke. Obľúbené sú vždy prvé
 a tlačidlo **★ Obľúbené** ukáže len ich. Platia pre všetky zariadenia naraz.
 

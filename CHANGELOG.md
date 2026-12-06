@@ -1,5 +1,12 @@
 # Zmeny
 
+## 1.0.0
+- **Tempo z mikrofónu alebo MIDI clock**: na ovládacom pulte vyber **tempo: mikrofón** (rozpozná údery basu
+  a ich tempo) alebo **tempo: MIDI clock** (napr. z DJ softvéru alebo controllera). Tempo platí, aj keď
+  ovláda Titan. Funguje v Chrome alebo Edge na počítači s aplikáciou (http://localhost:8787/live).
+  Tap tempo prepne späť na ručné.
+- Zmena tempa už neposúva fázu efektu (plynulý prechod bez skoku).
+
 ## 0.19.0
 - **Efekt pre každú skupinu**: v tabuľke Fixtures stĺpec **Efekt** vyberie pre svetlo (a jeho spojenú skupinu)
   vlastnú predvoľbu. Dimmer, mastre farieb a tempo ostávajú spoločné z hlavného ovládania.

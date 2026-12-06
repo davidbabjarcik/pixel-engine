@@ -32,8 +32,13 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
   const inputActive = () => Date.now() - lastInput < 2500;
   const active = () => (cfg.source === 'manual' ? manual : dmxIn);
 
+  // tempo z mikrofónu / MIDI clock (posiela pult v prehliadači); platí 3 s od poslednej správy, aj keď ovláda Titan
+  let ext = null;
+  const extOn = () => ext && Date.now() - ext.t < 3000;
+  const bpmNow = src => (extOn() ? ext.bpm : E.decode(src).bpm);
   function withHolds(src, dst) {
     dst.set(src);
+    if (extOn()) dst[K.bpm] = bpmToDmx(ext.bpm);
     if (held('blind')) dst[K.blind] = 255;
     if (held('strobe')) dst[K.strobe] = Math.max(dst[K.strobe], 200);
     if (held('wsync')) { dst[K.wsm] = 51; dst[K.wsi] = 255; dst[K.wsr] = Math.max(dst[K.wsr], 150); }
@@ -75,15 +80,17 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
       const a = Uint8Array.from(src); PB.applyTo(p, a); a[K.bpm] = src[K.bpm]; return a;
     });
   }
-  const rnd = (r, src, time) => r(src, time, null, altFor(src));
+  let clock = 0; // doby od štartu; tempo mení rýchlosť, nie fázu
+  const rnd = (r, src, time) => r(src, time, null, altFor(src), clock);
 
   // time v sekundách (monotónny)
   function frame(time) {
     const dt = lastTime === null ? 0 : Math.max(0, Math.min(1, time - lastTime));
     lastTime = time; now = time;
     const man = cfg.source === 'manual';
+    clock += dt * bpmNow(man ? manual : dmxIn) / 60;
     if (man && cfg.playlist.on) {
-      beats += dt * E.decode(manual).bpm / 60;
+      beats += dt * bpmNow(manual) / 60;
       if (beats >= cfg.playlist.bars * 4) { beats = 0; next(); }
     }
     let out;
@@ -111,7 +118,7 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
   function live() {
     return {
       tempoLock: cfg.tempoLock, blackout, holds: { blind: !!held('blind'), strobe: !!held('strobe'), wsync: !!held('wsync') }, fadeTime: cfg.fadeTime, playlist: cfg.playlist, favs: cfg.favs, current,
-      ident: ident ? { bar: ident.bar, mode: ident.mode } : null, fading: !!fade, bpm: Math.round(E.decode(active()).bpm), beat: Math.floor(beats), bars: cfg.playlist.bars,
+      ident: ident ? { bar: ident.bar, mode: ident.mode } : null, fading: !!fade, bpm: Math.round(bpmNow(active())), ext: extOn() ? ext.src : '', beat: Math.floor(beats), bars: cfg.playlist.bars,
     };
   }
 
@@ -166,6 +173,12 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
     if (url === '/api/hold' && method === 'POST') {
       if (b.k in holds) holds[b.k] = b.on ? Date.now() : 0;
       return r(live());
+    }
+    if (url === '/api/tempo' && method === 'POST') {
+      const bpm = Number(b.bpm);
+      if (bpm >= 10 && bpm <= 240) ext = { bpm, t: Date.now(), src: b.src === 'midi' ? 'midi' : 'mic' };
+      else ext = null;
+      return r({ live: live() });
     }
     if (url === '/api/tap' && method === 'POST') {
       const bpm = Number(b.bpm);
