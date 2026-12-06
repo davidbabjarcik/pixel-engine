@@ -30,7 +30,9 @@ build() { # $1 = win|mac
     done
   fi
   echo "$NODEV" > "$D/runtime/NODE_VERSION"
-  rm -f "dist/pixel-engine-$VER-$1.zip"; (cd "$T" && zip -qry - pixel-engine) > "dist/pixel-engine-$VER-$1.zip"
+  rm -f "dist/pixel-engine-$VER-$1.zip"
+  if command -v zip >/dev/null; then (cd "$T" && zip -qry - pixel-engine) > "dist/pixel-engine-$VER-$1.zip"
+  else python tools/zipdir.py "$T" pixel-engine "dist/pixel-engine-$VER-$1.zip"; fi
   rm -rf "$T"; echo "dist/pixel-engine-$VER-$1.zip"
 }
 build win; build mac
