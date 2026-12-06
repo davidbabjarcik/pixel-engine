@@ -98,7 +98,7 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
 
   function live() {
     return {
-      tempoLock: cfg.tempoLock, blackout, holds: { blind: !!held('blind'), strobe: !!held('strobe'), wsync: !!held('wsync') }, fadeTime: cfg.fadeTime, playlist: cfg.playlist, current,
+      tempoLock: cfg.tempoLock, blackout, holds: { blind: !!held('blind'), strobe: !!held('strobe'), wsync: !!held('wsync') }, fadeTime: cfg.fadeTime, playlist: cfg.playlist, favs: cfg.favs, current,
       ident: ident ? { bar: ident.bar, mode: ident.mode } : null, fading: !!fade, bpm: Math.round(E.decode(active()).bpm), beat: Math.floor(beats), bars: cfg.playlist.bars,
     };
   }
@@ -136,6 +136,7 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
       if (b.fadeTime !== undefined) c.fadeTime = b.fadeTime;
       if (typeof b.tempoLock === 'boolean') c.tempoLock = b.tempoLock;
       if (b.playlist && typeof b.playlist === 'object') c.playlist = { ...cfg.playlist, ...b.playlist };
+      if (Array.isArray(b.favs)) c.favs = b.favs;
       if (Object.keys(c).length) {
         const wasOn = cfg.playlist.on;
         cfg = validate({ ...cfg, ...c }); onCfg(cfg);

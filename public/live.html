@@ -47,6 +47,11 @@ select{min-height:48px;font:600 16px inherit;font-family:inherit;background:var(
 .pad.user{border-color:#4a3f8a}
 .pad em{position:absolute;top:14px;right:8px;font-style:normal;font-size:12px;font-weight:700;background:var(--ok);color:#000;border-radius:4px;padding:0 5px;display:none}
 .pad.inauto em{display:block}
+.pad b.st{position:absolute;top:12px;left:8px;font-size:14px;color:#ffc531;display:none;text-shadow:0 0 3px #000}
+.pad.fav b.st{display:block}
+.pads.favedit .pad{opacity:.55}.pads.favedit .pad.fav{opacity:1}
+.pfilt{display:flex;gap:6px;margin:0 0 10px}
+.pfilt .b[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .pads.pick .pad{opacity:.55}.pads.pick .pad.inauto{opacity:1}
 .faders{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .fd{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600}
@@ -121,6 +126,7 @@ select{min-height:48px;font:600 16px inherit;font-family:inherit;background:var(
   <div class="main">
     <section class="pnl" id="preSec">
       <h2><span>Predvoľby</span><button class="b" type="button" id="pick" aria-pressed="false" style="min-height:38px;font-size:14px">Vybrať do Auto</button></h2>
+      <div class="pfilt"><button class="b" type="button" id="fOnly" aria-pressed="false">★ Obľúbené</button><button class="b" type="button" id="fAll" aria-pressed="true">Všetky</button><button class="b" type="button" id="favEd" aria-pressed="false" style="margin-left:auto">Upraviť ★</button></div>
       <div class="pads" id="pads"></div>
       <p class="hint" id="pickHint">Ťuknutie spustí predvoľbu s prelínaním. Auto ich strieda podľa tempa, zelené A = je v zozname Auto.</p>
     </section>
@@ -187,19 +193,31 @@ function paintCols(){for(const b of $('cols').querySelectorAll('.sw')){const k=b
 
 /* predvoľby */
 const sw=v=>{const c=k=>`rgb(${v[k+'r']||0},${v[k+'g']||0},${v[k+'b']||0})`;return v.fx>=32&&v.fx<48?'linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f)':`linear-gradient(90deg,${c('c1')},${c('c2')})`};
+let favOnly=false,favEdit=false;try{favOnly=localStorage.pxFavOnly==='1'}catch(e){}
+const favs=()=>new Set((live&&live.favs)||[]);
 function renderPads(){
-  const all=[...PRE.builtin,...PRE.user];
-  $('pads').innerHTML=all.map(p=>`<button class="pad${p.builtin?'':' user'}${window.PXThumbs?' th':''}" type="button" data-id="${esc(p.id)}">${window.PXThumbs?`<canvas class="thumb" data-id="${esc(p.id)}" aria-hidden="true"></canvas>`:`<i style="background:${sw(p.values)}"></i>`}<em>A</em>${esc(p.name)}</button>`).join('');
+  const F=favs(),every=[...PRE.builtin,...PRE.user],fv=every.filter(p=>F.has(p.id));
+  const all=favOnly&&!favEdit?fv:[...fv,...every.filter(p=>!F.has(p.id))];
+  $('fOnly').setAttribute('aria-pressed',favOnly&&!favEdit);$('fAll').setAttribute('aria-pressed',!favOnly||favEdit);
+  if(!all.length){$('pads').innerHTML='<p class="hint" style="grid-column:1/-1">Zatiaľ nemáš obľúbené. Klikni Upraviť ★ a ťuknutím ich vyber.</p>';return}
+  $('pads').innerHTML=all.map(p=>`<button class="pad${p.builtin?'':' user'}${window.PXThumbs?' th':''}" type="button" data-id="${esc(p.id)}">${window.PXThumbs?`<canvas class="thumb" data-id="${esc(p.id)}" aria-hidden="true"></canvas>`:`<i style="background:${sw(p.values)}"></i>`}<em>A</em><b class="st" aria-label="obľúbená">★</b>${esc(p.name)}</button>`).join('');
   if(window.PXThumbs)PXThumbs.set(all);
   paintPads();
 }
-function paintPads(){if(!live)return;const ids=new Set(live.playlist.ids);
-  for(const b of $('pads').children){b.classList.toggle('cur',b.dataset.id===live.current);b.classList.toggle('inauto',ids.has(b.dataset.id))}
-  $('pads').classList.toggle('pick',picking)}
+let padKey='';
+function paintPads(){if(!live)return;const ids=new Set(live.playlist.ids),F=favs();
+  const k=[...F].join()+'|'+favOnly+favEdit;if(k!==padKey&&PRE){padKey=k;return renderPads()}
+  for(const b of $('pads').querySelectorAll('.pad')){b.classList.toggle('cur',b.dataset.id===live.current);b.classList.toggle('inauto',ids.has(b.dataset.id));b.classList.toggle('fav',F.has(b.dataset.id))}
+  $('pads').classList.toggle('pick',picking);$('pads').classList.toggle('favedit',favEdit)}
+$('fOnly').onclick=()=>{favOnly=true;favEdit=false;$('favEd').setAttribute('aria-pressed',false);try{localStorage.pxFavOnly='1'}catch(e){}paintPads()};
+$('fAll').onclick=()=>{favOnly=false;try{localStorage.pxFavOnly='0'}catch(e){}paintPads()};
+$('favEd').onclick=()=>{favEdit=!favEdit;if(favEdit&&picking)$('pick').click();$('favEd').setAttribute('aria-pressed',favEdit);$('favEd').textContent=favEdit?'Hotovo':'Upraviť ★';
+  $('pickHint').textContent=favEdit?'Ťuknutím pridáš alebo odoberieš obľúbenú predvoľbu. Obľúbené sú vždy prvé a filter ★ ukáže len ich.':'Ťuknutie spustí predvoľbu s prelínaním. Auto ich strieda podľa tempa, zelené A = je v zozname Auto.';paintPads()};
 $('pads').onclick=e=>{const b=e.target.closest('.pad');if(!b)return;const id=b.dataset.id;
+  if(favEdit){const F=favs();F.has(id)?F.delete(id):F.add(id);setLive({favs:[...F]});return}
   if(picking){const ids=live.playlist.ids.includes(id)?live.playlist.ids.filter(x=>x!==id):[...live.playlist.ids,id];setLive({playlist:{ids}});return}
   post('/api/presets/apply',{id}).then(r=>{if(r.values){values=r.values;source=r.source;live=r.live;paintAll()}})};
-$('pick').onclick=()=>{picking=!picking;$('pick').setAttribute('aria-pressed',picking);$('pick').textContent=picking?'Hotovo':'Vybrať do Auto';
+$('pick').onclick=()=>{if(favEdit&&!picking)$('favEd').click();picking=!picking;$('pick').setAttribute('aria-pressed',picking);$('pick').textContent=picking?'Hotovo':'Vybrať do Auto';
   $('pickHint').textContent=picking?'Ťuknutím pridáš alebo odoberieš predvoľbu zo zoznamu Auto.':'Ťuknutie spustí predvoľbu s prelínaním. Auto ich strieda podľa tempa, zelené A = je v zozname Auto.';paintPads()};
 
 /* horná lišta */

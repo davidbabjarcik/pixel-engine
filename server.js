@@ -199,7 +199,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url === '/api/config') {
       const b = await body(req);
       if (!local) delete b.requireApproval;
-      delete b.source; delete b.playlist; delete b.fadeTime; delete b.tempoLock;
+      delete b.source; delete b.playlist; delete b.favs; delete b.fadeTime; delete b.tempoLock;
       const old = cfg();
       const c = core.setCfg(b);
       if (NET_KEYS.some(k => old[k] !== c[k])) startNet();

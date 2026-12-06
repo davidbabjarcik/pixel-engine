@@ -50,6 +50,7 @@ function validate(c) {
   };
   c.types = vTypes(c.types);
   E.setCustomTypes(c.types);
+  c.favs = Array.isArray(c.favs) ? [...new Set(c.favs.map(String).filter(s => s.length <= 40))].slice(0, 200) : []; // obľúbené predvoľby (pult)
   c.bars = vBars(Array.isArray(c.bars) ? c.bars : defaultBars({}), ch);
   if (!c.bars.length) c.bars = defaultBars({ lines: 1 });
   // uložené rozloženia: { name, mapping, bars }

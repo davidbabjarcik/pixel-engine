@@ -1,5 +1,9 @@
 # Zmeny
 
+## 0.18.0
+- **Obľúbené predvoľby** na ovládacom pulte (aj na mobile): **Upraviť ★** a ťuknutím ich vyberieš, sú vždy prvé
+  a filter **★ Obľúbené** ukáže len ich. Ukladajú sa v aplikácii, takže ich vidí každé zariadenie (aj v zálohe).
+
 ## 0.17.0
 - **Art-Net výstup**: v Nastaveniach zvolíš **Protokol výstupu** sACN alebo Art-Net a číslovanie
   (universe 1 = Art-Net 0 alebo 1). Bez IP nody ide broadcast.

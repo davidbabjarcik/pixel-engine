@@ -182,6 +182,9 @@ Ak ju chceš používať len bez Titanu, prepni raz hore na **Manuál** a zostan
 
 ## 6. Ovládanie z iPadu alebo mobilu
 
+**Obľúbené:** na pulte klikni **Upraviť ★** a ťukni na predvoľby, ktoré chceš mať po ruke. Obľúbené sú vždy prvé
+a tlačidlo **★ Obľúbené** ukáže len ich. Platia pre všetky zariadenia naraz.
+
 1. iPad pripoj na **tú istú sieť** ako počítač s aplikáciou (rovnaká Wi‑Fi alebo router).
 2. Na počítači v aplikácii nájdeš panel **Ovládanie z iPadu alebo mobilu** s adresou
    (napr. `http://192.168.1.20:8787`) a QR kódom. Naskenuj ho fotoaparátom iPadu alebo zadaj adresu v Safari.
