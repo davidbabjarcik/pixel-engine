@@ -212,6 +212,7 @@ function makeRenderer(cfg) {
   let maxR = 0; for (const p of pts) maxR = Math.max(maxR, Math.hypot(p[0] - cxm, p[1] - cym));
 
   const LI = new Int32Array(P), K = new Int32Array(P), N = new Int32Array(P), U = new Float32Array(P);
+  const BI = new Int32Array(P), SL = new Int32Array(P), BN = new Int32Array(P); // lišta, poradie v dátach, počet pixelov
   const BUF = new Int32Array(P), OFF = new Int32Array(P), WOFF = new Int32Array(P).fill(-1), CELL = new Int32Array(P).fill(-1);
   const PCH = new Uint8Array(P), ORD = new Uint8Array(P), orders = [order, [0, 1, 2]]; // kanály na pixel a poradie farieb
   const cells = []; // PXE: RGB bunka = priemer 2 susedných segmentov, zapisuje sa do horného aj spodného radu
@@ -237,6 +238,7 @@ function makeRenderer(cfg) {
           : mapping === 'radial' ? (maxR > 0 ? Math.hypot(p[0] - cxm, p[1] - cym) / maxR : 0) : 0;
       BUF[pi] = bi;
       const slot = b.reverse ? b.pixels - 1 - i : i;
+      BI[pi] = bars.indexOf(b); SL[pi] = slot; BN[pi] = b.pixels;
       if (T) { OFF[pi] = -1; WOFF[pi] = b.address - 1 + T.wBase + slot; CELL[pi] = c0 + (slot >> 1); }
       else if (rgbOnly) { OFF[pi] = b.address - 1 + slot * 3; PCH[pi] = 3; ORD[pi] = 1; }
       else { OFF[pi] = b.address - 1 + slot * ch; PCH[pi] = ch; }
@@ -249,7 +251,9 @@ function makeRenderer(cfg) {
   const spatial = mapping !== 'groups';
   const acc = new Float32Array(cells.length * 3);
 
-  function render(values, time) {
+  // ov = { bar, mode: 'find' | 'test' }: všetko zhasne okrem jednej lišty, ktorá bliká alebo ukáže testovací vzor
+  // (pixel 1 v dátach červený, posledný modrý, zelený bod beží v smere dát)
+  function render(values, time, ov) {
     const S = decode(values);
     const T = time * S.bpm / 60, t = T / 4;
     const gate = S.strobe > 0 ? (fract(time * (1 + S.strobe / 255 * 18)) < .35 ? 1 : 0) : 1;
@@ -266,6 +270,16 @@ function makeRenderer(cfg) {
       }
       const c = pixel(S, x, hid, LI[i], du * S.blocks, T, t, time);
       let r = c[0] * S.mR * dim, g = c[1] * S.mG * dim, b = c[2] * S.mB * dim, w = c[3] * S.mW * dim;
+      if (ov) {
+        r = g = b = w = 0;
+        if (BI[i] === ov.bar) {
+          if (ov.mode === 'find') { if (fract(time * 2) < .5) r = g = b = w = 1; }
+          else {
+            const sl = SL[i], n = BN[i], dot = Math.floor(fract(time / 3) * n);
+            if (sl === 0) r = 1; else if (sl === n - 1) b = 1; else if (Math.abs(sl - dot) < Math.max(1, n / 40)) g = 1; else w = .04;
+          }
+        }
+      }
       if (CELL[i] >= 0) {
         const k = CELL[i] * 3; acc[k] += r / 2; acc[k + 1] += g / 2; acc[k + 2] += b / 2;
         px[0] = q(r); px[1] = q(g); px[2] = q(b); px[3] = q(w);

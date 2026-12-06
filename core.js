@@ -24,6 +24,7 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
   const held = k => holds[k] && Date.now() - holds[k] < 1500;
   let fade = null, blackout = false, rA, rB, layoutRev = 0, now = 0, lastTime = null, beats = 0;
   let lastInput = 0, inputCount = 0;
+  let ident = null; // { bar, mode, until }: hľadanie / test jedného svetla, samo sa vypne po minúte
 
   const build = () => { rA = E.makeRenderer(cfg); rB = E.makeRenderer(cfg); layoutRev++; };
   build();
@@ -75,6 +76,8 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
       if (beats >= cfg.playlist.bars * 4) { beats = 0; next(); }
     }
     let out;
+    if (ident && Date.now() > ident.until) ident = null;
+    if (ident) return rB(manual, time, ident);
     if (fade && man) {
       const k = Math.min(1, (time - fade.start) / fade.dur), m = ease(k);
       const a = rA(withHolds(fadeFrom, wA), time);
@@ -96,7 +99,7 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
   function live() {
     return {
       tempoLock: cfg.tempoLock, blackout, holds: { blind: !!held('blind'), strobe: !!held('strobe'), wsync: !!held('wsync') }, fadeTime: cfg.fadeTime, playlist: cfg.playlist, current,
-      fading: !!fade, bpm: Math.round(E.decode(active()).bpm), beat: Math.floor(beats), bars: cfg.playlist.bars,
+      ident: ident ? { bar: ident.bar, mode: ident.mode } : null, fading: !!fade, bpm: Math.round(E.decode(active()).bpm), beat: Math.floor(beats), bars: cfg.playlist.bars,
     };
   }
 
@@ -141,6 +144,12 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
       return r(live());
     }
     if (url === '/api/live/next' && method === 'POST') { next(); return r(live()); }
+    if (url === '/api/ident' && method === 'POST') {
+      const bar = Number(b.bar);
+      ident = (b.mode === 'find' || b.mode === 'test') && Number.isInteger(bar) && bar >= 0 && bar < cfg.bars.length
+        ? { bar, mode: b.mode, until: Date.now() + 60000 } : null;
+      return r(live());
+    }
     if (url === '/api/hold' && method === 'POST') {
       if (b.k in holds) holds[b.k] = b.on ? Date.now() : 0;
       return r(live());
@@ -158,7 +167,7 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
 
   return {
     get cfg() { return cfg; },
-    setCfg(next) { cfg = validate({ ...cfg, ...next, cid: cfg.cid }); build(); onCfg(cfg); return cfg; },
+    setCfg(next) { cfg = validate({ ...cfg, ...next, cid: cfg.cid }); build(); onCfg(cfg); if (ident && ident.bar >= cfg.bars.length) ident = null; return cfg; },
     setDmx(data, address) { const a = address - 1; for (let i = 0; i < NCH; i++) dmxIn[i] = data[a + i] || 0; inputCount++; lastInput = Date.now(); },
     input: () => ({ count: inputCount, last: lastInput, ok: inputActive() }),
     values: () => Array.from(active()),

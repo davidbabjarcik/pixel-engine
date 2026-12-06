@@ -15,7 +15,7 @@ Stiahni balík pre svoj systém. Node.js je v ňom pribalený, nič netreba inš
 
 ### Windows (`pixel-engine-…-win.zip`)
 
-1. Rozbaľ zip napríklad do `E:\claude`, vznikne `E:\claude\pixel-engine`.
+1. Rozbaľ zip napríklad do Dokumentov, vznikne priečinok `pixel-engine`.
    (Pravé tlačidlo na zip → **Extrahovať všetko**. Nespúšťaj priamo zo zipu.)
 2. Spusti dvojklikom **`start.bat`**.
    - Ak Windows SmartScreen zahlási neznámu aplikáciu: **Ďalšie informácie** → **Spustiť aj tak**.
@@ -166,6 +166,12 @@ Náhľad hore je zároveň editor. Klikni **Upraviť rozloženie**:
 
 V tabuľke **Lišty** nastavíš pre každú lištu IP nody, universe, štartovaciu adresu, počet pixelov,
 skupinu a uhol. Viac krátkych líšt sa zmestí do jedného universe cez rôzne adresy. Zmeny sa ukladajú hneď.
+
+Tlačidlá pri každom svetle:
+- **Nájsť**: svetlo bliká na bielo, všetky ostatné zhasnú.
+- **Test**: pixel 1 v dátach je červený, posledný modrý a zelený bod beží v smere dát. Ak je červený
+  na nesprávnom konci, zaškrtni **Otočiť dáta**. Ak svieti iné svetlo, nesedí universe alebo adresa.
+- Ďalšie ťuknutie alebo po minúte sa vráti normálny výstup.
 
 ### Fixtures PXE 480 (Ding Yang)
 

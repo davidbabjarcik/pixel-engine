@@ -1,5 +1,10 @@
 # Zmeny
 
+## 0.11.0
+- **Nájsť** a **Test** pri každom svetle v tabuľke Lišty. Ostatné svetlá zhasnú.
+  Nájsť vybrané svetlo rozbliká. Test ukáže pixel 1 v dátach červený, posledný modrý a zelený bod idúci
+  v smere dát, takže hneď vidíš, či sedí adresa a **Otočiť dáta**. Po minúte sa vypne samo.
+
 ## 0.10.0
 - **Stála adresa**: predvolený port je **8787** (namiesto 8080, ktorý často používajú iné programy).
   Uložené nastavenie s 8080 sa pri prvom štarte prevedie samo. Ikonu na ploche mobilu treba raz pridať nanovo
