@@ -68,6 +68,15 @@ form .full{grid-column:1/-1}
 .sec{grid-column:1/-1;font-weight:600;color:var(--ink);font-size:14px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
 .sec:first-child{border-top:0;padding-top:0;margin-top:0}
 .scroll{overflow-x:auto}
+.rig{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px;align-items:end}
+.rig label{font-size:13px;color:var(--mute)}
+.rig input,.rig select,.lay input,.lay select{display:block;width:100%;min-height:38px;margin-top:4px;font:16px inherit;font-family:inherit;background:var(--f);color:var(--ink);border:1px solid #33353d;border-radius:6px;padding:0 10px}
+.cells{display:grid;gap:4px;margin:12px 0 6px;overflow-x:auto;padding-bottom:4px}
+.cell{min-width:46px;min-height:38px;border-radius:6px;border:1px solid #33353d;background:var(--f);color:var(--ink);font:600 13px inherit;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+.cell.fl{background:#3a2030;border-color:var(--acc)}
+.cell b{font-size:16px;line-height:1}
+.lay{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:6px}
+.lay>*{flex:1 1 160px}.lay .btn{flex:0 0 auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 th{color:var(--mute);font-weight:500;font-size:13px;white-space:nowrap}
@@ -192,6 +201,44 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     </div>
   </section>
 
+  <section class="pnl" style="margin-top:14px" id="rigPanel">
+    <h2>Zostava svetiel</h2>
+    <p class="hint" style="margin:0 0 10px">Zadaj, aké svetlá a ako sú poskladané. Aplikácia ich rozmiestni, otočí a pridelí universe a adresy. Ťuknutím na svetlo v mriežke ho otočíš o 180° (pixel 1 je na druhom konci).</p>
+    <div class="rig">
+      <label>Typ svetla <select id="rgType"></select></label>
+      <label>Pixely (lišta) <input id="rgPx" type="number" min="1" max="170" value="128"></label>
+      <label>Počet svetiel <input id="rgCount" type="number" min="1" max="128" value="16"></label>
+      <label>Tvar <select id="rgShape"><option value="grid">mriežka</option><option value="fan">vejár</option><option value="star">hviezda</option><option value="line">jedna čiara</option><option value="snake">had</option></select></label>
+      <label>Na jeden lúč / stĺpec <input id="rgRows" type="number" min="1" max="64" value="2"></label>
+      <label>Svetlá ležia <select id="rgOr"><option value="h">vodorovne</option><option value="v">zvislo (pixel 1 hore)</option></select></label>
+      <label>Číslovanie <select id="rgOrd"><option value="cols">po stĺpcoch (1 hore, 2 pod ním…)</option><option value="rows">po radoch (zľava doprava)</option></select></label>
+      <label>Skupiny <select id="rgGrp"><option value="each">každé svetlo samostatne</option><option value="col">stĺpec = skupina</option><option value="row">rad = skupina</option><option value="all">všetko jedna línia</option></select></label>
+      <label>IP nody <input id="rgIp" placeholder="predvolená" inputmode="decimal"></label>
+      <label>Prvý universe <input id="rgU" type="number" min="1" max="63999" value="1"></label>
+      <label>Svetiel na universe <input id="rgPerU" type="number" min="1" max="170"></label>
+    </div>
+    <div class="cells" id="rgCells" aria-label="Mriežka svetiel, ťuknutím otočíš"></div>
+    <div class="btns" style="margin:4px 0 0">
+      <span class="lbl">Otočiť</span>
+      <button class="btn" type="button" data-fl="none">žiadne</button>
+      <button class="btn" type="button" data-fl="row">každý druhý rad</button>
+      <button class="btn" type="button" data-fl="col">každý druhý stĺpec</button>
+      <button class="btn" type="button" data-fl="all">všetky</button>
+    </div>
+    <p class="hint" id="rgInfo"></p>
+    <div class="btns" style="margin:6px 0 0"><button class="btn pri" type="button" id="rgMake">Vytvoriť zostavu (nahradí lišty)</button></div>
+
+    <h2 style="margin-top:18px">Uložené rozloženia</h2>
+    <div class="lay">
+      <label class="hint" style="margin:0">Rozloženie <select id="lyList"></select></label>
+      <button class="btn" type="button" id="lyLoad">Načítať</button>
+      <button class="btn" type="button" id="lyDel">Zmazať</button>
+      <label class="hint" style="margin:0">Názov <input id="lyName" maxlength="40" placeholder="napr. Klub 16× PXE"></label>
+      <button class="btn pri" type="button" id="lySave">Uložiť aktuálne</button>
+    </div>
+    <p class="hint">Uloží polohy, otočenie, typy, adresy a skupiny všetkých svetiel. Načítanie nahradí aktuálne lišty.</p>
+  </section>
+
   <section class="pnl" style="margin-top:14px">
     <h2>Lišty</h2>
     <p class="hint" style="margin:0 0 10px">Lišty s rovnakým číslom skupiny sú spojené do jednej dlhej línie, v poradí tejto tabuľky. Prázdna IP = predvolená noda. Zmeny sa ukladajú hneď.</p>
@@ -300,6 +347,63 @@ $('addBar').onclick=()=>{const l=CFG.bars[CFG.bars.length-1]||{pixels:128,univer
   CFG.bars.push({name:'Lišta '+(CFG.bars.length+1),type:l.type||'strip',pixels:l.pixels,target:l.target,universe:l.universe+1,address:1,reverse:false,group:Math.max(...CFG.bars.map(b=>b.group),0)+1,x:l.x,y:l.y+12,angle:l.angle});
   renderBars();draw();saveLayout(1)};
 $('mapping').onchange=e=>{CFG.mapping=e.target.value;saveLayout(1)};
+
+/* ---------- zostava svetiel ---------- */
+// N svetiel po R v jednom stĺpci (v mriežke nad sebou, vo vejári/hviezde za sebou v jednom lúči) → C stĺpcov
+const RG={flip:new Set()};
+const rgT=()=>PXE.TYPES[$('rgType').value]||{};
+const rgN=()=>Math.max(1,Math.min(128,+$('rgCount').value||1)),rgR=()=>Math.max(1,Math.min(rgN(),+$('rgRows').value||1)),rgC=()=>Math.ceil(rgN()/rgR());
+const rgPx=()=>rgT().pixels||Math.max(1,Math.min(170,+$('rgPx').value||128));
+const rgCh=()=>PXE.barChannels({type:$('rgType').value,pixels:rgPx()},CFG.mode==='RGB'?3:4);
+// index svetla v číslovaní pre bunku (stĺpec c, rad r)
+const rgIdx=(c,r)=>$('rgOrd').value==='rows'?r*rgC()+c:c*rgR()+r;
+function rgInit(){
+  $('rgType').innerHTML=Object.entries(PXE.TYPES).map(([v,T])=>`<option value="${v}">${esc(T.label)}</option>`).join('');
+  $('rgType').value=CFG.bars.some(b=>b.type==='pxe480')?'pxe480':'strip';rgDraw();
+}
+function rgDraw(){
+  const N=rgN(),R=rgR(),C=rgC(),grid=$('rgShape').value==='grid',v=grid&&$('rgOr').value==='v';
+  $('rgPx').disabled=!!rgT().pixels;if(rgT().pixels)$('rgPx').value=rgT().pixels;
+  $('rgOr').disabled=!grid;$('rgOrd').disabled=!grid;
+  const per=Math.max(1,Math.floor(512/rgCh()));$('rgPerU').placeholder=String(per);
+  $('rgCells').style.gridTemplateColumns=`repeat(${C},minmax(46px,1fr))`;
+  let h='';for(let r=0;r<R;r++)for(let c=0;c<C;c++){const i=rgIdx(c,r);if(i>=N){h+='<span></span>';continue}const f=RG.flip.has(i);
+    h+=`<button class="cell${f?' fl':''}" type="button" data-i="${i}" aria-pressed="${f}" aria-label="Svetlo ${i+1}${f?', otočené':''}">${i+1}<b>${v?(f?'↑':'↓'):(f?'←':'→')}</b></button>`}
+  $('rgCells').innerHTML=h;
+  const pu=+$('rgPerU').value||per,us=Math.ceil(N/pu),u0=+$('rgU').value||1;
+  const what=grid?`${C} ${C===1?'stĺpec':C<5?'stĺpce':'stĺpcov'} po ${R}`:`${C} ${C===1?'lúč':C<5?'lúče':'lúčov'} po ${R} svetlách za sebou`;
+  $('rgInfo').textContent=`${N} svetiel: ${what}. ${rgCh()} kanálov každé, ${pu} na universe → universe ${u0}${us>1?'–'+(u0+us-1):''}. Šípka = smer dát od pixelu 1.`;
+}
+for(const id of ['rgType','rgPx','rgCount','rgShape','rgRows','rgOr','rgOrd','rgU','rgPerU'])$(id).addEventListener('input',rgDraw);
+$('rgCells').onclick=e=>{const b=e.target.closest('.cell');if(!b)return;const i=+b.dataset.i;RG.flip.has(i)?RG.flip.delete(i):RG.flip.add(i);rgDraw()};
+document.querySelector('[data-fl]').parentNode.onclick=e=>{const b=e.target.closest('[data-fl]');if(!b)return;const k=b.dataset.fl,C=rgC(),R=rgR();
+  RG.flip.clear();for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(k==='all'||(k==='row'&&r%2)||(k==='col'&&c%2))RG.flip.add(rgIdx(c,r));rgDraw()};
+$('rgMake').onclick=()=>{
+  const N=rgN(),R=rgR(),C=rgC(),kind=$('rgShape').value,grid=kind==='grid',type=$('rgType').value,T=rgT(),px=rgPx(),v=grid&&$('rgOr').value==='v';
+  if(!confirm(`Nahradiť ${CFG.bars.length} líšt novou zostavou ${N} svetiel?`))return;
+  const ch=rgCh(),per=Math.max(1,Math.min(Math.floor(512/ch),+$('rgPerU').value||512)),u0=+$('rgU').value||1,ip=$('rgIp').value.trim(),grp=$('rgGrp').value;
+  const thick=T.layout==='pxe'?10:6,gap=4,short=T.pixels?T.label.split(' (')[0]:'Lišta',bars=[],cell=[];
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){const i=rgIdx(c,r);if(i>=N)continue;cell[i]=[c,r];
+    bars[i]={name:`${short} ${i+1}`,type,pixels:px,target:ip,universe:u0+Math.floor(i/per),address:1+(i%per)*ch,reverse:RG.flip.has(i),
+      group:c+1,x:v?c*thick*1.6:c*(px+gap),y:v?r*(px+gap):r*thick,angle:v?90:0}}
+  CFG.bars=bars;
+  if(!grid){CFG.bars.sort((a,b)=>a.group-b.group);shape(kind)} // lúč = stĺpec, svetlá v lúči za sebou
+  for(const b of CFG.bars){const i=+b.name.split(' ').pop()-1,[c,r]=cell[i];b.group=grp==='each'?i+1:grp==='col'?c+1:grp==='row'?r+1:1}
+  CFG.bars.sort((a,b)=>+a.name.split(' ').pop()-+b.name.split(' ').pop());
+  sel=-1;selUI();renderBars();draw();saveLayout(1)};
+
+/* uložené rozloženia: vstavaná ukážka + vlastné z nastavení */
+const LY_BUILTIN=[{name:'Vejár: 8 líšt × 128 px',make(){CFG.bars=Array.from({length:8},(_,i)=>({name:'Lišta '+(i+1),type:'strip',pixels:128,target:'',universe:i+1,address:1,reverse:false,group:i+1,x:0,y:0,angle:0}));CFG.mapping='groups';shape('fan')}}];
+function lyRender(){const L=CFG.layouts||[];
+  $('lyList').innerHTML=LY_BUILTIN.map((l,i)=>`<option value="b${i}">${esc(l.name)} (ukážka)</option>`).join('')+L.map((l,i)=>`<option value="u${i}">${esc(l.name)} · ${l.bars.length} svetiel</option>`).join('')}
+$('lyLoad').onclick=()=>{const v=$('lyList').value;if(!v||!confirm('Načítať rozloženie? Nahradí aktuálne lišty.'))return;
+  if(v[0]==='b')LY_BUILTIN[+v.slice(1)].make();else{const l=CFG.layouts[+v.slice(1)];CFG.bars=JSON.parse(JSON.stringify(l.bars));CFG.mapping=l.mapping}
+  $('mapping').value=CFG.mapping;sel=-1;selUI();renderBars();draw();saveLayout(1)};
+$('lySave').onclick=()=>{const name=$('lyName').value.trim();if(!name)return $('lyName').focus();
+  const L=(CFG.layouts||[]).filter(l=>l.name!==name);L.push({name,mapping:CFG.mapping,bars:JSON.parse(JSON.stringify(CFG.bars))});
+  post('/api/config',{layouts:L}).then(r=>{CFG.layouts=r.cfg.layouts;lyRender();$('lyList').value='u'+(CFG.layouts.length-1);$('lyName').value=''})};
+$('lyDel').onclick=()=>{const v=$('lyList').value;if(!v||v[0]!=='u')return;const l=CFG.layouts[+v.slice(1)];if(!confirm(`Zmazať rozloženie „${l.name}“?`))return;
+  post('/api/config',{layouts:CFG.layouts.filter((_,i)=>i!==+v.slice(1))}).then(r=>{CFG.layouts=r.cfg.layouts;lyRender()})};
 
 function groupsOf(){const m=new Map();CFG.bars.forEach(b=>{if(!m.has(b.group))m.set(b.group,[]);m.get(b.group).push(b)});return[...m.entries()].sort((a,b)=>a[0]-b[0]).map(e=>e[1])}
 const GAP=2,ROW=12;
@@ -424,7 +528,7 @@ function connect(){
 }
 Promise.all([fetch('/api/info').then(r=>r.json()),fetch('/api/presets').then(r=>r.json())]).then(([info,pl])=>{
   INFO=info;CFG=info.cfg;source=CFG.source;$('ver').textContent='v'+info.version;document.title='Pixel Engine v'+info.version;
-  buildFaders();renderPresets(pl);fillCfg();renderBars();paint();resize();connect();if(info.local){loadDev();setInterval(loadDev,15000)}});
+  buildFaders();renderPresets(pl);fillCfg();renderBars();rgInit();lyRender();paint();resize();connect();if(info.local){loadDev();setInterval(loadDev,15000)}});
 }
 </script>
 </body>

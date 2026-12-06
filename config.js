@@ -45,8 +45,16 @@ function validate(c) {
     bars: [1, 2, 4, 8, 16, 32].includes(Number(pl.bars)) ? Number(pl.bars) : 8,
     ids: Array.isArray(pl.ids) ? [...new Set(pl.ids.map(String).filter(s => s.length <= 40))].slice(0, 200) : [],
   };
-  const bars = Array.isArray(c.bars) ? c.bars.slice(0, MAX_BARS) : defaultBars({});
-  c.bars = bars.map((b, i) => {
+  c.bars = vBars(Array.isArray(c.bars) ? c.bars : defaultBars({}), ch);
+  if (!c.bars.length) c.bars = defaultBars({ lines: 1 });
+  // uložené rozloženia: { name, mapping, bars }
+  c.layouts = (Array.isArray(c.layouts) ? c.layouts : []).filter(l => l && typeof l === 'object' && Array.isArray(l.bars) && l.bars.length).slice(0, 50)
+    .map(l => ({ name: String(l.name || 'Rozloženie').slice(0, 40), mapping: E.MAPPINGS[l.mapping] ? l.mapping : 'groups', bars: vBars(l.bars, ch) }));
+  return c;
+}
+
+function vBars(list, ch) {
+  return list.slice(0, MAX_BARS).map((b, i) => {
     b = b && typeof b === 'object' ? b : {};
     const type = E.TYPES[b.type] ? b.type : 'strip', T = E.TYPES[type];
     const address = int(b.address, 1, T.channels ? 513 - T.channels : 512, 1);
@@ -64,8 +72,6 @@ function validate(c) {
       angle: ((num(b.angle, -3600, 3600, 0) % 360) + 360) % 360,
     };
   });
-  if (!c.bars.length) c.bars = defaultBars({ lines: 1 });
-  return c;
 }
 
 module.exports = { DEF, MAX_BARS, defaultBars, validate, isIp };

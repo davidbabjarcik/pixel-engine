@@ -203,6 +203,20 @@ Náhľad hore je zároveň editor. Klikni **Upraviť rozloženie**:
 V tabuľke **Lišty** nastavíš pre každú lištu IP nody, universe, štartovaciu adresu, počet pixelov,
 skupinu a uhol. Viac krátkych líšt sa zmestí do jedného universe cez rôzne adresy. Zmeny sa ukladajú hneď.
 
+### Zostava svetiel
+
+Panel **Zostava svetiel** poskladá celé rozloženie naraz:
+
+1. Vyber **typ** (napr. PXE 480), **počet svetiel** a **tvar**: mriežka, vejár, hviezda, jedna čiara alebo had.
+2. **Na jeden lúč / stĺpec**: koľko svetiel ide za sebou v jednom lúči vejára, alebo nad sebou v stĺpci mriežky.
+   Napríklad 16 PXE po 2 = vejár s 8 lúčmi, v mriežke 8 dvojíc nad sebou.
+3. V mriežke svetiel ťuknutím **otočíš** svetlo o 180° (šípka ukazuje smer dát od pixelu 1).
+   Hromadne: každý druhý rad, každý druhý stĺpec, všetky.
+4. Zadaj IP nody a prvý universe. Počet svetiel na universe sa dopočíta (PXE: 2, adresy 1 a 257).
+5. **Vytvoriť zostavu** nahradí lišty v tabuľke. Potom ich skontroluj tlačidlami **Nájsť** a **Test**.
+
+**Uložené rozloženia**: hotové rozloženie ulož pod menom (napr. „Klub 16× PXE“) a neskôr ho jedným klikom načítaj.
+
 Tlačidlá pri každom svetle:
 - **Nájsť**: svetlo bliká na bielo, všetky ostatné zhasnú.
 - **Test**: pixel 1 v dátach je červený, posledný modrý a zelený bod beží v smere dát. Ak je červený

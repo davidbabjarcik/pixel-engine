@@ -1,5 +1,12 @@
 # Zmeny
 
+## 0.12.0
+- **Zostava svetiel**: zadáš typ, **počet** a **tvar** (mriežka, vejár, hviezda, jedna čiara, had) a koľko svetiel je
+  v jednom lúči alebo stĺpci. Napríklad 16× PXE 480 po 2 = vejár s 8 lúčmi. Aplikácia ich rozmiestni,
+  pridelí universe a adresy (2 PXE na universe) a skupiny. Ťuknutím na svetlo v mriežke ho otočíš o 180°,
+  hromadne aj každý druhý rad alebo stĺpec.
+- **Uložené rozloženia**: aktuálne rozloženie uložíš pod menom a kedykoľvek ho načítaš. Vejár 8 líšt je ako ukážka.
+
 ## 0.11.0
 - **Nájsť** a **Test** pri každom svetle v tabuľke Lišty. Ostatné svetlá zhasnú.
   Nájsť vybrané svetlo rozbliká. Test ukáže pixel 1 v dátach červený, posledný modrý a zelený bod idúci
