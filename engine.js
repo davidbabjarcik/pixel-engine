@@ -4,7 +4,7 @@
 const FX = ['Chase', 'Vlna', 'Dúha', 'Iskry', 'Oheň', 'Meteor', 'Bloky', 'Plazma', 'Prelínanie',
   'Padajúca hviezda', 'Hviezdny dážď', 'Pulz', 'Náhodné farby', 'Kométa', 'Sneženie', 'Girlanda',
   // sada 2 (kanál 28 Efekt sada 128–255): rovnaké hodnoty kanála Efekt, iné efekty
-  'Trblietanie', 'Prechod', 'Napĺňanie', 'Adventné sviece', 'Napĺňanie v pohybe'];
+  'Trblietanie', 'Prechod', 'Napĺňanie', 'Adventné sviece', 'Napĺňanie v pohybe', 'Po častiach'];
 const SLOT = 16; // 16 DMX hodnôt na efekt, 16 efektov v sade; sada 2 cez kanál Efekt sada
 const range = i => `${i * SLOT}–${i === 15 ? 255 : i * SLOT + SLOT - 1}`;
 const WSM = ['Vypnuté', 'Sync', 'Random pixely', 'Random segmenty', 'Random lišty'];
@@ -190,6 +190,10 @@ function pixel(S, x, hid, li, du, T, t, time) {
     case 20: { // Napĺňanie v pohybe: farba 1 sa plynulo naplní až po úroveň danú veľkosťou a zase stiahne (1 cyklus = 1 takt)
       const ph = fract(t), lvl = (sz || 1) * (.5 - .5 * Math.cos(2 * Math.PI * ph));
       v = Math.max(0, Math.min(1, (lvl * 1.0001 - xx) / Math.max(dux, .002) + .5)); c = mix(C2, C1, v); break;
+    }
+    case 21: { // Po častiach: dĺžka sa rozdelí na časti (veľkosť = koľko), časti preblikujú jedna po druhej (so smerom od stredu = od stredu po kraj)
+      const n = 2 + Math.round(sz * 10), ph = fract(t) * n, step = Math.floor(ph), part = Math.min(n - 1, Math.floor(xx * n * .9999));
+      v = part === step ? 1 - (ph - step) * .7 : 0; c = mix(C2, C1, v); break;
     }
     default: { // náhodné farby po segmentoch, zmena každú dobu
       const sg = Math.floor(xx / (sz * .5 + .02)), sl = Math.floor(t * 4);

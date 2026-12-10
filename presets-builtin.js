@@ -114,7 +114,7 @@ const BUILTIN = [
   P('Zlatá od stredu (napĺňanie)', { fx: FX(20), size: 255, dir: DIR.out, bpm: BPM(30) }, '#ffaa00', '#001a66'),
   P('Napĺňanie zlatá na modrej', { fx: FX(20), size: 255, bpm: BPM(30) }, '#ffaa00', '#001a66'),
   P('Napĺňanie stojace (veľkosť = koľko)', { fx: FX(18), size: 64 }, '#ffaa00', '#001a66'),
-  P('Zlatá od stredu stojaca', { fx: FX(18), size: 60, dir: DIR.out }, '#ffaa00', '#001a66'),
+  P('Zlatá od stredu po častiach', { fx: FX(21), size: 50, dir: DIR.out, bpm: BPM(60) }, '#ffaa00', '#001a66'),
 ].map((p, i) => ({ id: 'b' + i, builtin: true, ...p }));
 
 // kanály, ktoré predvoľba nemení

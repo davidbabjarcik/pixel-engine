@@ -1,5 +1,9 @@
 # Zmeny
 
+## 1.5.2
+- Nový efekt **Po častiach** (sada 2, 80–95): časti preblikujú jedna po druhej, so smerom od stredu od stredu po kraj.
+  Predvoľba „Zlatá od stredu stojaca“ je teraz **„Zlatá od stredu po častiach“**.
+
 ## 1.5.1
 - Nový efekt **Napĺňanie v pohybe** (sada 2, 64–79): plynulo sa naplní a stiahne v tempe. Predvoľby „Zlatá od stredu
   (napĺňanie)“ a „Napĺňanie zlatá na modrej“ sa teraz hýbu; stojace verzie sú ako „Napĺňanie stojace“ a „Zlatá od stredu stojaca“.

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Fixture Name="Pixel Engine" ShortName="PixelEng" Company="Pixel Engine" Version="1">
-  <History Date="10-12-26" Author="Pixel Engine 1.5.0" Comment="Riadiaca fixture Pixel Engine, 30 kanalov" Version="1" />
+  <History Date="10-12-26" Author="Pixel Engine 1.5.1" Comment="Riadiaca fixture Pixel Engine, 30 kanalov" Version="1" />
   <Manual Filename="" Summary="" />
   <Control>
     <Attribute ID="Dimmer" Name="Dimmer" Description="" Group="I">
@@ -35,7 +35,7 @@
       <Function ID="3" Name="Rainbow / Fill" Display="'Rainbow / Fill'" Dmx="32~47" />
       <Function ID="4" Name="Sparkle / Advent candles" Display="'Sparkle / Advent candles'" Dmx="48~63" />
       <Function ID="5" Name="Fire / Moving fill" Display="'Fire / Moving fill'" Dmx="64~79" />
-      <Function ID="6" Name="Meteor" Display="'Meteor'" Dmx="80~95" />
+      <Function ID="6" Name="Meteor / Steps" Display="'Meteor / Steps'" Dmx="80~95" />
       <Function ID="7" Name="Blocks" Display="'Blocks'" Dmx="96~111" />
       <Function ID="8" Name="Plasma" Display="'Plasma'" Dmx="112~127" />
       <Function ID="9" Name="Crossfade" Display="'Crossfade'" Dmx="128~143" />
