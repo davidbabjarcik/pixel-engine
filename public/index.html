@@ -177,6 +177,7 @@ body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,
         <label>Protokol výstupu <select id="output"><option value="sacn">sACN (E1.31)</option><option value="artnet">Art-Net</option></select></label>
         <label>Číslovanie Art-Net <select id="artBase"><option value="1">universe 1 = Art-Net 0 (bežné)</option><option value="0">universe 1 = Art-Net 1</option></select></label>
         <label class="full">Predvolená IP nody <input id="target" placeholder="prázdne = multicast (sACN) / broadcast (Art-Net); aj IP:port"></label>
+        <label class="full">Kópia výstupu (Capture, vizualizér na inom PC) <input id="mirror" placeholder="IP počítača s Capture, napr. 192.168.1.20; viac oddeľ čiarkou"></label>
         <label>Typ pixelu <select id="mode"><option>RGBW</option><option>RGB</option></select></label>
         <label>Poradie farieb <input id="order" maxlength="4"></label>
         <label>sACN priorita <input id="priority" type="number" min="0" max="200"></label>
@@ -394,7 +395,7 @@ addEventListener('keyup',e=>{if(e.key==='b'||e.key==='B')fl(false)});
 addEventListener('blur',()=>fl(false));
 
 /* ---------- nastavenia ---------- */
-const CK=['passOffset','output','artBase','target','mode','order','priority','fps','gamma','localIp','input','ctrlUniverse','ctrlAddress'];
+const CK=['passOffset','output','artBase','target','mirror','mode','order','priority','fps','gamma','localIp','input','ctrlUniverse','ctrlAddress'];
 function fillCfg(){
   $('localIp').innerHTML=`<option value="">Automaticky (všetky)</option>`+INFO.interfaces.map(a=>`<option value="${esc(a.address)}">${esc(a.name)} – ${esc(a.address)}</option>`).join('');
   for(const k of CK)$(k).value=CFG[k];

@@ -178,6 +178,15 @@ kanál 27 číta to, čo je v Titane patchnuté hneď za ňou (ak tam nič nie j
 Tip: v Titane si sprav palety na efekty a W strobo režimy, mastre R G B W a Blinder daj na fadery,
 Blinder aj na flash tlačidlo.
 
+### Capture a iné vizualizéry
+
+- **Capture na tom istom počítači**: nechaj IP nody prázdnu (multicast). V Capture zapni sACN, pridaj universy svetiel
+  a vyber **tú istú sieťovú kartu**, cez ktorú Pixel Engine posiela (Nastavenia → Sieťová karta; ak je
+  „Automaticky“, je to karta s predvolenou trasou, zvyčajne Wi-Fi alebo Ethernet, nie vEthernet/WSL).
+- **Capture na inom počítači** alebo sieť, ktorá multicast neprepúšťa (napr. hotspot z mobilu): do poľa
+  **Kópia výstupu** v Nastaveniach napíš IP počítača s Capture. Pixel Engine mu pošle kópiu všetkých universov unicastom
+  (aj keď ide výstup na nodu). Viac počítačov oddeľ čiarkou.
+
 ## 5. Bez Titanu: ovládací pult (Live)
 
 Tlačidlo **Ovládací pult** v hlavičke, alebo adresa `/live` (napr. `http://192.168.1.20:8787/live` z iPadu).

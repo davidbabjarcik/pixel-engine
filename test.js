@@ -72,7 +72,7 @@ setTimeout(async () => {
   const pok = tok && mr === 4 && mw > 0 && u15.length === 32 && fx15 > 0 && !u15.equals(u1.subarray(0, 32));
   console.log('Titan (U13):', tok, '| Mix (U14) R=200:', mr, 'W:', mw, '| vlastný efekt (U15):', fx15);
   console.log('universy:', us.join(','), '| dĺžka U1:', u1.length, '| W súčet:', w, '| RGB súčet:', rgb, '| info OK:', st.includes('"channels"'));
-  const ok = !fail && us.join(',') === '1,2,3,4,5,6,7,8,10,11,12,13,14,15' && cok && pok && u11.length === 352 && u11.subarray(338, 350).every(x => x > 0) && u11[351] === 0 && k10ok && argb > 0 && aend === 0 && u10.length === 256 && pw > 0 && prgb === 0 && u1.length === 512 && w > 0 && rgb === 0 && st.includes('"channels"') && st.includes('"version":"1.6.0"');
+  const ok = !fail && us.join(',') === '1,2,3,4,5,6,7,8,10,11,12,13,14,15' && cok && pok && u11.length === 352 && u11.subarray(338, 350).every(x => x > 0) && u11[351] === 0 && k10ok && argb > 0 && aend === 0 && u10.length === 256 && pw > 0 && prgb === 0 && u1.length === 512 && w > 0 && rgb === 0 && st.includes('"channels"') && st.includes('"version":"1.6.1"');
   srv.kill('SIGINT'); rx.close(); tx.close();
   artTest(aok => {
     console.log(ok && aok ? 'TEST OK' : 'TEST ZLYHAL ' + fail + (aok ? '' : ' Art-Net'));

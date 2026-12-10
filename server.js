@@ -71,6 +71,7 @@ const onExtra = (u, d) => {
   let e = passBuf.get(u); if (!e) passBuf.set(u, e = { data: new Uint8Array(512), t: 0 });
   e.data.fill(0); e.data.set(d.subarray(0, 512)); e.t = Date.now();
 };
+const mirrorsOf = c => (c.mirror ? c.mirror.split(', ') : []); // kópia výstupu pre Capture / vizualizér
 core.setPass((out, eff) => {
   const c = cfg(), now = Date.now(), ch = c.mode === 'RGB' ? 3 : 4;
   for (let bi = 0; bi < c.bars.length; bi++) {
@@ -107,6 +108,7 @@ function startLoop() {
   const tick = () => {
     const out = core.frame(Number(process.hrtime.bigint() - t0) / 1e9);
     if (sender) for (const p of out.packets) sender.send(p.universe, p.data, p.target);
+    if (sender) for (const m of mirrorsOf(cfg())) for (const p of out.packets) if (m !== p.target) sender.send(p.universe, p.data, m);
     lastPreview = out.preview; frames++;
     next += 1000 / cfg().fps; const now = Date.now();
     if (next < now - 200) next = now;
@@ -298,6 +300,7 @@ const bye = () => {
   setTimeout(quit, 500);
   const c = cfg();
   const us = [...new Map(c.bars.map(b => [(b.target || c.target) + '|' + b.universe, { u: b.universe, t: b.target || c.target }])).values()];
+  for (const m of mirrorsOf(c)) for (const u of new Set(c.bars.map(b => b.universe))) us.push({ u, t: m });
   if (sender) sender.terminate(us, quit); else quit();
 };
 process.on('SIGINT', bye); process.on('SIGTERM', bye);

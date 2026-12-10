@@ -1,5 +1,10 @@
 # Zmeny
 
+## 1.6.1
+- **Kópia výstupu** (Nastavenia): kópia všetkých universov na ďalšie IP, napr. počítač s Capture alebo iným
+  vizualizérom, aj keď výstup ide unicastom na nodu alebo sieť neprepúšťa multicast.
+- README: ako nastaviť Capture na tom istom aj inom počítači.
+
 ## 1.6.0
 - Nový typ svetla **960 LED Moving Head Strobe (52 DMX)**: 12 RGB polí ako mriežka 6 × 2 a biely pás v strede
   s 12 segmentmi na vlastných kanáloch. Tilt (kanály 1–3) posiela Titan, Pixel Engine robí polia a biely pás.
