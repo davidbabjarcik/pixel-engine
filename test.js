@@ -59,6 +59,7 @@ setTimeout(async () => {
   const aend = [...u11.subarray(90, 94)].reduce((a, b) => a + b, 0);
   console.log('Wash Aura (U11): dĺžka', u11.length, '| RGB súčet:', argb, '| kanály 91–94:', aend);
   const k10 = u11.subarray(199, 296), k10ok = k10[10] === 255 && k10[11] === 255 && k10[13] === 0 && k10.subarray(21).some(x => x > 0);
+  console.log('Strobe960 (U11 @300): RGB', [...u11.subarray(302, 338)].filter(x => x).length, 'W', [...u11.subarray(338, 350)].filter(x => x).length, 'reset', u11[351]);
   console.log('K10 (U11 @200): strobe', k10[10], 'dimmer', k10[11], 'pixely', k10.subarray(21).filter(x => x).length);
   const u12 = got.get(12) || Buffer.alloc(0);
   let cw = 0, crgb = 0; for (let i = 2; i < 18; i += 4) { crgb += u12[i] + u12[i + 1] + u12[i + 2]; cw += u12[i + 3]; }
@@ -71,7 +72,7 @@ setTimeout(async () => {
   const pok = tok && mr === 4 && mw > 0 && u15.length === 32 && fx15 > 0 && !u15.equals(u1.subarray(0, 32));
   console.log('Titan (U13):', tok, '| Mix (U14) R=200:', mr, 'W:', mw, '| vlastný efekt (U15):', fx15);
   console.log('universy:', us.join(','), '| dĺžka U1:', u1.length, '| W súčet:', w, '| RGB súčet:', rgb, '| info OK:', st.includes('"channels"'));
-  const ok = !fail && us.join(',') === '1,2,3,4,5,6,7,8,10,11,12,13,14,15' && cok && pok && u11.length === 352 && u11.subarray(302, 338).some(x => x > 0) && u11[351] === 0 && k10ok && argb > 0 && aend === 0 && u10.length === 256 && pw > 0 && prgb === 0 && u1.length === 512 && w > 0 && rgb === 0 && st.includes('"channels"') && st.includes('"version":"1.6.0"');
+  const ok = !fail && us.join(',') === '1,2,3,4,5,6,7,8,10,11,12,13,14,15' && cok && pok && u11.length === 352 && u11.subarray(338, 350).every(x => x > 0) && u11[351] === 0 && k10ok && argb > 0 && aend === 0 && u10.length === 256 && pw > 0 && prgb === 0 && u1.length === 512 && w > 0 && rgb === 0 && st.includes('"channels"') && st.includes('"version":"1.6.0"');
   srv.kill('SIGINT'); rx.close(); tx.close();
   artTest(aok => {
     console.log(ok && aok ? 'TEST OK' : 'TEST ZLYHAL ' + fail + (aok ? '' : ' Art-Net'));
