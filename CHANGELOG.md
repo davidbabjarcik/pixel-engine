@@ -7,6 +7,7 @@
   všetko Titan / všetko Mix.
 - **Vianočné efekty**: nové efekty **Sneženie** a **Girlanda** a 14 vianočných predvolieb (sneženie, girlandy,
   cukrová palička, červeno-zelená vlna, zlaté hviezdičky, mrazivé iskry, sviečky…). Spolu 71 predvolieb.
+- **Rozložiť časť fixtures** na stránke Patch: napr. 1–8 do čiary a 9–16 po 2 na stojanoch striedavo vyššie a nižšie.
 
 ## 1.1.0
 - **30 nových predvolieb** (spolu 57): techno chase, skener, majáky, vlny (západ slnka, oceán, limetka),
