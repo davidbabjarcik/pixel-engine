@@ -51,6 +51,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .btn:hover{border-color:#50525c}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.stripOnly[hidden]{display:none!important}
 .pre.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 .pre{display:inline-flex;flex-direction:column;align-items:stretch;gap:5px;width:132px;padding:5px 5px 7px;white-space:normal;text-align:left;line-height:1.2;font-size:13px}
 .thumb{display:block;width:100%;height:30px;border-radius:4px;background:#000;image-rendering:pixelated}
@@ -178,8 +179,8 @@ body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,
         <label>Číslovanie Art-Net <select id="artBase"><option value="1">universe 1 = Art-Net 0 (bežné)</option><option value="0">universe 1 = Art-Net 1</option></select></label>
         <label class="full">Predvolená IP nody <input id="target" placeholder="prázdne = multicast (sACN) / broadcast (Art-Net); aj IP:port"></label>
         <label class="full">Kópia výstupu (Capture, vizualizér na inom PC) <input id="mirror" placeholder="IP počítača s Capture, napr. 192.168.1.20; viac oddeľ čiarkou"></label>
-        <label>Typ pixelu <select id="mode"><option>RGBW</option><option>RGB</option></select></label>
-        <label>Poradie farieb <input id="order" maxlength="4"></label>
+        <label class="stripOnly" title="Platí len pre obyčajné lišty (typ Lišta)">Typ pixelu (lišty) <select id="mode"><option>RGBW</option><option>RGB</option></select></label>
+        <label class="stripOnly" title="Platí len pre obyčajné lišty (typ Lišta)">Poradie farieb (lišty) <input id="order" maxlength="4"></label>
         <label>sACN priorita <input id="priority" type="number" min="0" max="200"></label>
         <label>Snímky za sekundu <input id="fps" type="number" min="10" max="60"></label>
         <label>Gamma (1 = lineárne) <input id="gamma" type="number" min="1" max="3" step="0.1"></label>
@@ -410,6 +411,8 @@ let saveT=null;
 function saveLayout(now){clearTimeout(saveT);saveT=setTimeout(()=>post('/api/config',{bars:CFG.bars,mapping:CFG.mapping}).then(r=>{if(!drag){CFG.bars=r.cfg.bars;renderBars(true)}}),now?0:350)}
 const F=[['name','text','w2'],['type','select','w2'],['target','text','w1'],['universe','number','w3'],['address','number','w3'],['pixels','number','w3'],['group','number','w3'],['reverse','checkbox',''],['angle','number','w3']];
 function renderBars(keepFocus){
+  // Typ pixelu a Poradie farieb platia len pre obyčajné lišty: pri PXE, K10 a pod. ich netreba
+  const hasStrip=CFG.bars.some(b=>!PXE.TYPES[b.type]||b.type==='strip');for(const el of document.querySelectorAll('.stripOnly'))el.hidden=!hasStrip;
   const a=document.activeElement;if(keepFocus&&a&&a.closest&&a.closest('#bars'))return barInfo();
   $('bars').innerHTML=CFG.bars.map((b,i)=>`<tr data-i="${i}" class="${i===sel?'on':''}"><td class="n">${i+1}</td>${F.map(([k,t,c])=>t==='select'?`<td><select class="${c}" data-k="${k}" aria-label="typ ${i+1}">${Object.entries(PXE.TYPES).map(([v,T])=>`<option value="${v}"${(b.type||'strip')===v?' selected':''}>${esc(T.label)}</option>`).join('')}</select></td>`:`<td><input class="${c}" type="${t}" data-k="${k}" ${k==='pixels'&&fixed(b)?'disabled':''} ${t==='checkbox'?(b[k]?'checked':''):`value="${esc(k==='angle'?Math.round(b[k]*10)/10:b[k])}"`} ${k==='target'?`placeholder="${esc(CFG.target||'multicast')}" inputmode="decimal"`:''} aria-label="${k} ${i+1}"></td>`).join('')}<td><select class="w2" data-k="src" aria-label="zdroj ${i+1}" title="Efekt = Pixel Engine, Titan = pixely z Titanu, Mix = svetlejšie z oboch">${[['fx','Efekt'],['titan','Titan'],['mix','Mix']].map(([v,n])=>`<option value="${v}"${(b.src||'fx')===v?' selected':''}>${n}</option>`).join('')}</select></td><td><select class="w2" data-k="fx" aria-label="efekt ${i+1}"${b.src==='titan'?' disabled':''}><option value="">hlavný</option>${PL?[...PL.builtin,...PL.user].map(p=>`<option value="${esc(p.id)}"${b.fx===p.id?' selected':''}>${esc(p.name)}</option>`).join(''):''}</select></td><td style="white-space:nowrap"><button class="idb" type="button" data-id-bar="${i}" data-mode="find" aria-pressed="false" title="Rozbliká len toto svetlo, ostatné zhasnú">Nájsť</button><button class="idb" type="button" data-id-bar="${i}" data-mode="test" aria-pressed="false" title="Pixel 1 červený, posledný modrý, zelený bod beží v smere dát">Test</button></td><td><button class="del" type="button" data-del="${i}" aria-label="Zmazať lištu ${i+1}">×</button></td></tr>`).join('');
   barInfo();paintIdent();

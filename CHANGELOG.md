@@ -4,6 +4,7 @@
 - **Kópia výstupu** (Nastavenia): kópia všetkých universov na ďalšie IP, napr. počítač s Capture alebo iným
   vizualizérom, aj keď výstup ide unicastom na nodu alebo sieť neprepúšťa multicast.
 - README: ako nastaviť Capture na tom istom aj inom počítači.
+- „Typ pixelu“ a „Poradie farieb“ v Nastaveniach sa ukážu len vtedy, keď máš obyčajné lišty (pri PXE, K10 a pod. ich netreba).
 
 ## 1.6.0
 - Nový typ svetla **960 LED Moving Head Strobe (52 DMX)**: 12 RGB polí ako mriežka 6 × 2 a biely pás v strede
