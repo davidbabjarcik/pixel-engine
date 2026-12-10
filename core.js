@@ -113,9 +113,9 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
       out = rnd(rB, withHolds(active(), wB), time);
     }
     const eff = srcNow();
-    if (pass && eff.some(s => s !== 'fx')) {
-      pass(out, eff);
-      rB.readBack(new Set(eff.map((s, i) => (s !== 'fx' ? i : -1)).filter(i => i >= 0))); // náhľad = to, čo naozaj ide von
+    if (pass) {
+      pass(out, eff); // Titan pixely (zdroj Titan/Mix) a riadiace kanály hlavíc (pan, tilt…)
+      if (eff.some(s => s !== 'fx')) rB.readBack(new Set(eff.map((s, i) => (s !== 'fx' ? i : -1)).filter(i => i >= 0))); // náhľad = to, čo naozaj ide von
     }
     if (blackout) { for (const p of out.packets) p.data.fill(0); out.preview.fill(0); }
     return out;

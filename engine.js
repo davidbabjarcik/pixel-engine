@@ -195,6 +195,13 @@ const TYPES = {
   // Light4Me Wash Aura RGB v režime 94 DMX: Cell 1–30 = kanály 1–90 (R,G,B), jeden rad. 91–94 nie sú v Titan personality,
   // Titan tam posiela 0, takže aj tu ostávajú 0.
   aura94: { label: 'Wash Aura RGB (94 DMX)', layout: 'rgb', pixels: 30, channels: 94 },
+  // Clay Paky A.leda B-EYE K10 (podľa User Guide): 19 LED, LED 1 = stred, 2–7 vnútorný kruh, 8–19 vonkajší.
+  // head = riadiace kanály na začiatku (pan, tilt, zoom…): tie posiela Titan, Pixel Engine robí len pixely.
+  // Strobe (11) 255 = open a Dimmer (12) 255 = plný jas drží Pixel Engine, jas riadi jeho dimmer.
+  k10x: { label: 'Clay Paky B-EYE K10 Extended (78 DMX)', layout: 'custom', pixels: 19, channels: 78, colors: 'RGB', start: 22, head: 21, fixed: [{ ch: 11, val: 255 }, { ch: 12, val: 255 }] },
+  k10w: { label: 'Clay Paky B-EYE K10 Extended RGBW (97 DMX)', layout: 'custom', pixels: 19, channels: 97, colors: 'RGBW', start: 22, head: 21, fixed: [{ ch: 11, val: 255 }, { ch: 12, val: 255 }] },
+  k10ex: { label: 'Clay Paky B-EYE K10 Easy Extended (77 DMX)', layout: 'custom', pixels: 19, channels: 77, colors: 'RGB', start: 21, head: 20, fixed: [{ ch: 11, val: 255 }, { ch: 12, val: 255 }] },
+  k10ew: { label: 'Clay Paky B-EYE K10 Easy Extended RGBW (96 DMX)', layout: 'custom', pixels: 19, channels: 96, colors: 'RGBW', start: 21, head: 20, fixed: [{ ch: 11, val: 255 }, { ch: 12, val: 255 }] },
 };
 // Vlastné typy z nastavení: { id, name, pixels, colors:'RGB'|'GRBW'…, start, channels, fixed:[{ch,val}] }
 const BUILTIN = Object.keys(TYPES);

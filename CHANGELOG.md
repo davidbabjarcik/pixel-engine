@@ -1,5 +1,9 @@
 # Zmeny
 
+## 1.3.0
+- **Clay Paky B-EYE K10** a K10 Easy v pixel móde (Extended 78/77 DMX a Extended RGBW 97/96 DMX): 19 LED od stredu von.
+  Pan, tilt, zoom a ostatné riadiace kanály posiela Titan, Pixel Engine robí pixely (Strobe a Dimmer svetla drží otvorené).
+
 ## 1.2.1
 - **Viac nôd a vlastné porty**: IP nody môže byť aj `IP:port` (napr. `10.0.0.51:5569`), pri sACN aj Art-Net.
   V rýchlom patchi pribudlo **Pridať k existujúcim**, takže 8 kusov nastavíš na jednu nodu a ďalších 8 na druhú.

@@ -74,11 +74,17 @@ const onExtra = (u, d) => {
 core.setPass((out, eff) => {
   const c = cfg(), now = Date.now(), ch = c.mode === 'RGB' ? 3 : 4;
   for (let bi = 0; bi < c.bars.length; bi++) {
-    const b = c.bars[bi], src = eff[bi];
-    if (src === 'fx') continue;
+    const b = c.bars[bi], src = eff[bi], T = E.TYPES[b.type] || {};
+    if (src === 'fx' && !T.head) continue;
     const pk = out.packets.find(p => p.universe === b.universe && p.target === (b.target || c.target || ''));
     if (!pk) continue;
     const e = passBuf.get(b.universe + c.passOffset), d = e && now - e.t < 3000 ? e.data : null; // bez signálu 3 s = tma
+    if (src === 'fx') { // hlavica: pan, tilt, zoom… z Titanu, pevné kanály (strobe, dimmer) ostávajú; bez signálu drží poslednú polohu
+      if (!d) continue;
+      const fx = new Set(T.fixed.map(f => f.ch - 1));
+      for (let i = 0; i < T.head && b.address - 1 + i < 512; i++) if (!fx.has(i)) pk.data[b.address - 1 + i] = d[b.address - 1 + i];
+      continue;
+    }
     const a0 = b.address - 1, n = Math.min(pk.data.length - a0, E.barChannels(b, ch));
     for (let i = 0; i < n; i++) { const v = d ? d[a0 + i] : 0; pk.data[a0 + i] = src === 'titan' ? v : Math.max(pk.data[a0 + i], v); }
   }

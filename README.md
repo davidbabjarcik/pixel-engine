@@ -37,7 +37,7 @@
 - **Ovládanie z Titanu** cez jednu 27-kanálovú fixture, alebo **úplne bez pultu** z počítača, iPadu či mobilu
   (s povoľovaním zariadení a QR kódom).
 - **Rozloženie líšt** ťahaním myšou: vejár, hviezda, had, stĺpce. Efekt ide po skupinách alebo cez celý priestor.
-- **Svetlá**: obyčajné RGB/RGBW lišty, Ding Yang **PXE 480** (256 DMX), Light4Me **Wash Aura RGB** (94 DMX).
+- **Svetlá**: obyčajné RGB/RGBW lišty, Ding Yang **PXE 480** (256 DMX), Light4Me **Wash Aura RGB** (94 DMX), Clay Paky **B-EYE K10** a K10 Easy (Extended a Extended RGBW).
   **Nájsť** a **Test** ukážu, ktoré svetlo je ktoré a kde má pixel 1.
 - **Show**: prelínanie, Auto striedanie podľa tempa, Tap tempo, Blinder, Strobo a W strobo kým držíš, Blackout.
 
@@ -295,6 +295,25 @@ V stĺpci **Typ** vyber **Wash Aura RGB (94 DMX)** a svetlo prepni do režimu **
 1–90 (R, G, B) v jednom rade, kanály 91–94 posiela aplikácia ako 0, rovnako ako Titan s personality, ktorá ich nemá.
 Ďalšie svetlo v tom istom universe daj na adresu o 94 vyššie (1, 95, 189, …, najviac 5 v jednom universe).
 Ak efekt ide opačným smerom, zaškrtni **Otočiť dáta**.
+
+### Clay Paky B-EYE K10 (pixel mód)
+
+Svetlo prepni v menu (CHANNEL MODE) na **Extended** alebo **Extended RGBW** a v stĺpci **Typ** vyber rovnaký režim:
+
+| Typ | Kanálov | Riadiace kanály | Pixely |
+|---|---:|---|---|
+| B-EYE K10 Extended | 78 | 1–21 | 22–78, 19 LED × RGB |
+| B-EYE K10 Extended RGBW | 97 | 1–21 | 22–97, 19 LED × RGBW |
+| B-EYE K10 Easy Extended | 77 | 1–20 | 21–77, 19 LED × RGB |
+| B-EYE K10 Easy Extended RGBW | 96 | 1–20 | 21–96, 19 LED × RGBW |
+
+- LED 1 je v strede, 2–7 vnútorný kruh, 8–19 vonkajší. Efekty idú po LED v tomto poradí, takže chase alebo vlna
+  idú zo stredu von (s **Otočiť dáta** zvonku dnu).
+- **Pan, tilt, zoom a ostatné riadiace kanály ovláda Titan**: v Titane patchni K10 v rovnakom režime na rovnaký
+  universe a adresu a posielaj ho na počítač s Pixel Engine. Pixel Engine z neho berie riadiace kanály a doplní pixely.
+  Bez signálu z Titanu hlavica drží poslednú polohu.
+- Strobe (kanál 11) drží Pixel Engine na 255 (open) a Dimmer (12) na 255, jas ide z Dimmera Pixel Engine.
+- Over pred show: tabuľky sú z Clay Paky User Guide, na reálnom svetle zatiaľ neodskúšané.
 
 ### Vlastné typy svetiel
 
