@@ -1,5 +1,10 @@
 # Zmeny
 
+## 1.5.0
+- **Adventné sviece popri efekte**: kanál 29 (počet sviec 0–4) a kanál 30 (jas sviec). Sviece jemne svietia cez
+  akýkoľvek efekt a ostávajú aj pri zmene predvoľby. Na mobilnom pulte v záložke Auto a tempo.
+- Personality má 30 kanálov, fixtúry pre pulty sú pregenerované.
+
 ## 1.4.0
 - **Efekty pre vianočný koncert** (nová sada 2 cez kanál 28 Efekt sada, personality má 28 kanálov):
   **Trblietanie** (pokojné sneženie a hviezdna obloha), **Prechod** (stojaci prechod dvoch farieb),

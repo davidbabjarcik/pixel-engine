@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Fixture Name="Pixel Engine" ShortName="PixelEng" Company="Pixel Engine" Version="1">
-  <History Date="10-12-26" Author="Pixel Engine 1.3.0" Comment="Riadiaca fixture Pixel Engine, 28 kanalov" Version="1" />
+  <History Date="10-12-26" Author="Pixel Engine 1.4.0" Comment="Riadiaca fixture Pixel Engine, 30 kanalov" Version="1" />
   <Manual Filename="" Summary="" />
   <Control>
     <Attribute ID="Dimmer" Name="Dimmer" Description="" Group="I">
@@ -149,8 +149,20 @@
       <Function ID="1" Name="Set 1" Display="'Set 1'" Dmx="0~127" />
       <Function ID="2" Name="Set 2" Display="'Set 2'" Dmx="128~255" />
     </Attribute>
+    <Attribute ID="Candles" Name="Candles over effect" Description="" Group="E">
+      <Locate Locate="1" PowerOn="1" />
+      <Function ID="1" Name="Off" Display="'Off'" Dmx="0~0" />
+      <Function ID="2" Name="1 candle" Display="'1 candle'" Dmx="1~63" />
+      <Function ID="3" Name="2 candles" Display="'2 candles'" Dmx="64~127" />
+      <Function ID="4" Name="3 candles" Display="'3 candles'" Dmx="128~191" />
+      <Function ID="5" Name="4 candles" Display="'4 candles'" Dmx="192~255" />
+    </Attribute>
+    <Attribute ID="Candles_Level" Name="Candles level" Description="" Group="E">
+      <Locate Locate="1:16" PowerOn="1:16" />
+      <Function ID="1" Name="Candles level" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
+    </Attribute>
   </Control>
-  <Mode Name="28ch" Channels="28" Id="a922b3ab-ed71-59d4-a7ca-eeb8e88cefa0">
+  <Mode Name="30ch" Channels="30" Id="a922b3ab-ed71-59d4-a7ca-eeb8e88cefa0">
     <Import PearlRef="" DiamondRef="" WysiwygRef="" />
     <Physical>
       <Bulb Type="LED" Lumens="" ColourTemp="" />
@@ -188,6 +200,8 @@
       <Attribute ID="W_Random_Density" ChannelOffset="26" Wheel="33" />
       <Attribute ID="Source" ChannelOffset="27" Wheel="34" />
       <Attribute ID="Effect_Set" ChannelOffset="28" Wheel="35" />
+      <Attribute ID="Candles" ChannelOffset="29" Wheel="36" />
+      <Attribute ID="Candles_Level" ChannelOffset="30" Wheel="37" />
     </Include>
   </Mode>
 </Fixture>

@@ -34,7 +34,7 @@
 
 - **Efekty**: kométa, padajúca hviezda, hviezdny dážď, dúha, oheň, plazma, bloky, pulz, W strobo a ďalšie,
   každý so živým náhľadom. Vlastné predvoľby uložíš jedným ťuknutím.
-- **Ovládanie z Titanu** cez jednu 28-kanálovú fixture, alebo **úplne bez pultu** z počítača, iPadu či mobilu
+- **Ovládanie z Titanu** cez jednu 30-kanálovú fixture, alebo **úplne bez pultu** z počítača, iPadu či mobilu
   (s povoľovaním zariadení a QR kódom).
 - **Rozloženie líšt** ťahaním myšou: vejár, hviezda, had, stĺpce. Efekt ide po skupinách alebo cez celý priestor.
 - **Svetlá**: obyčajné RGB/RGBW lišty, Ding Yang **PXE 480** (256 DMX), Light4Me **Wash Aura RGB** (94 DMX), Clay Paky **B-EYE K10** a K10 Easy (Extended a Extended RGBW).
@@ -116,15 +116,15 @@ podľa toho zistíš, aké číslo universe Titan naozaj posiela (pri Art-Nete b
 
 ### Fixtúry pre iné pulty
 
-V priečinku [`fixtures/`](fixtures/) (a v aplikácii v Nastaveniach) sú hotové súbory pre 28-kanálovú fixtúru:
+V priečinku [`fixtures/`](fixtures/) (a v aplikácii v Nastaveniach) sú hotové súbory pre 30-kanálovú fixtúru:
 
 | Pult | Súbor | Import |
 |---|---|---|
 | Avolites Titan | `Pixel_Engine_Pixel_Engine.d4` | priečinok s personalitami, potom Patch |
-| grandMA3 (a iné s GDTF) | `Pixel_Engine@Pixel_Engine@28ch.gdtf` | Patch, Import, súbor z USB (`gma3_library/fixturetypes`) |
-| grandMA2 | `pixel_engine@pixel_engine@28ch.xml` | skopíruj do `gma2/library` na USB, v Patch: Import Fixture Type |
+| grandMA3 (a iné s GDTF) | `Pixel_Engine@Pixel_Engine@30ch.gdtf` | Patch, Import, súbor z USB (`gma3_library/fixturetypes`) |
+| grandMA2 | `pixel_engine@pixel_engine@30ch.xml` | skopíruj do `gma2/library` na USB, v Patch: Import Fixture Type |
 | QLC+ | `Pixel-Engine-Pixel-Engine.qxf` | Fixture Editor ho otvorí, alebo ho daj do priečinka používateľských fixtúr |
-| ChamSys MagicQ | `Pixel_Engine@Pixel_Engine@28ch.gdtf` + `Pixel_Engine_MagicQ_rozsahy.csv` | GDTF vyber v File Manageri (Setup), MagicQ z neho spraví head; rozsahy doplníš v Head Editore cez Import Ranges |
+| ChamSys MagicQ | `Pixel_Engine@Pixel_Engine@30ch.gdtf` + `Pixel_Engine_MagicQ_rozsahy.csv` | GDTF vyber v File Manageri (Setup), MagicQ z neho spraví head; rozsahy doplníš v Head Editore cez Import Ranges |
 | FreeStyler | `Pixel Engine.fxt` | skopíruj do priečinka `Fixtures` vo FreeStyleri, v Add Fixture ho nájdeš pod Pixel Engine |
 | Sunlite a iné | `Pixel_Engine_kanaly.csv` | tabuľka kanálov a hodnôt na vytvorenie fixtúry v ich editore |
 
@@ -158,11 +158,17 @@ Súbory generuje `node tools/fixtures.js`. Na reálnom pulte ich over pred show.
 | 26 | W random hustota | 0–255 |
 | 27 | Zdroj | 0–63 podľa stĺpca Zdroj v Patchi, 64–127 všetko Efekt, 128–191 všetko Titan, 192–255 všetko Mix |
 | 28 | Efekt sada | 0–127 sada 1, 128–255 sada 2 (iné efekty na tých istých hodnotách kanála 7) |
+| 29 | Sviece popri efekte | 0 vyp., 1–63 1 svieca, 64–127 2, 128–191 3, 192–255 4 |
+| 30 | Sviece jas | 0–255 (10–20 % je asi 25–50) |
 
 **Efekty sady 2:** **Trblietanie** (body farby 1 sa pomaly rozsvietia a zhasnú na farbe 2, veľkosť = hustota),
 **Prechod** (stojaci prechod farby 1 do farby 2, veľkosť = šírka prechodu), **Napĺňanie** (farba 1 svieti po úroveň
 danú veľkosťou, so smerom „od stredu“ sa rozbieha do strán) a **Adventné sviece** (4 časti: fialová, tyrkysová,
 oranžová, červená; veľkosť = počet horiacich 1–4, fáza = chvenie plameňa).
+
+**Sviece popri efekte (kanály 29 a 30):** adventné sviece jemne svietia cez akýkoľvek efekt (svieti svetlejšie z oboch).
+Pixeline sa rozdelí na 4 časti ako pri efekte Adventné sviece. Na mobilnom pulte sú v záložke **Auto a tempo**
+(počet sviec a jas sviec). Predvoľby ich nemenia, takže sviece ostanú svietiť aj pri zmene predvoľby.
 
 **Kanál 27 (od verzie 1.2):** ak máš v Titane ešte starú 26-kanálovú fixtúru, nahraj novú. Kým to neurobíš,
 kanál 27 číta to, čo je v Titane patchnuté hneď za ňou (ak tam nič nie je, je 0 = podľa Patchu).

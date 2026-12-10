@@ -3,7 +3,7 @@
 <FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
  <Creator>
   <Name>Pixel Engine</Name>
-  <Version>1.3.0</Version>
+  <Version>1.4.0</Version>
   <Author>Pixel Engine</Author>
  </Creator>
  <Manufacturer>Pixel Engine</Manufacturer>
@@ -119,7 +119,19 @@
   <Capability Min="0" Max="127">Set 1</Capability>
   <Capability Min="128" Max="255">Set 2</Capability>
  </Channel>
- <Mode Name="28ch">
+ <Channel Name="Candles over effect" Default="0">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="0">Off</Capability>
+  <Capability Min="1" Max="63">1 candle</Capability>
+  <Capability Min="64" Max="127">2 candles</Capability>
+  <Capability Min="128" Max="191">3 candles</Capability>
+  <Capability Min="192" Max="255">4 candles</Capability>
+ </Channel>
+ <Channel Name="Candles level" Default="40">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="255">Candles level</Capability>
+ </Channel>
+ <Mode Name="30ch">
   <Channel Number="0">Dimmer</Channel>
   <Channel Number="1">Master Red</Channel>
   <Channel Number="2">Master Green</Channel>
@@ -148,6 +160,8 @@
   <Channel Number="25">W random density</Channel>
   <Channel Number="26">Source</Channel>
   <Channel Number="27">Effect set</Channel>
+  <Channel Number="28">Candles over effect</Channel>
+  <Channel Number="29">Candles level</Channel>
  </Mode>
  <Physical>
   <Bulb Type="LED" Lumens="0" ColourTemperature="0"/>

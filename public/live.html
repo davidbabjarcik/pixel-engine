@@ -120,6 +120,8 @@ select{min-height:48px;font:600 16px inherit;font-family:inherit;background:var(
     <select class="t-auto" id="fade" aria-label="Prelínanie"><option value="0">prelínanie 0 s</option><option value="0.5">0,5 s</option><option value="1">1 s</option><option value="2">2 s</option><option value="4">4 s</option><option value="8">8 s</option></select>
     <span class="sp"></span>
     <select class="t-auto" id="srcAll" aria-label="Zdroj pre všetky svetlá" title="Kto riadi svetlá: Pixel Engine, Titan, alebo svetlejšie z oboch"><option value="0">zdroj: podľa Patchu</option><option value="96">zdroj: všetko Efekt</option><option value="160">zdroj: všetko Titan</option><option value="224">zdroj: všetko Mix</option></select>
+    <select class="t-auto" id="cnSel" aria-label="Adventné sviece popri efekte" title="Adventné sviece jemne svietia popri efekte"><option value="0">sviece: vyp.</option><option value="32">1 svieca</option><option value="96">2 sviece</option><option value="160">3 sviece</option><option value="224">4 sviece</option></select>
+    <label class="t-auto" style="gap:6px;font-size:13px">jas sviec <input type="range" id="cjR" min="0" max="255" value="40" aria-label="Jas sviec" style="width:110px"></label>
     <button class="b bo" type="button" id="bo" aria-pressed="false">Blackout</button>
     <a class="b t-auto link" href="/">Nastavenia</a>
   </div>
@@ -234,6 +236,8 @@ $('nxt').onclick=()=>post('/api/live/next').then(l=>{live=l;paintAll()});
 $('fade').onchange=e=>setLive({fadeTime:+e.target.value});
 $('lock').onclick=()=>setLive({tempoLock:!live.tempoLock});
 $('bo').onclick=()=>setLive({blackout:!live.blackout});
+const setCh=(k,v)=>{const go=()=>{values[K[k]]=v;send(K[k],v)};if(source!=='manual')take().then(go);else go()};
+$('cnSel').onchange=e=>setCh('cn',+e.target.value);$('cjR').oninput=e=>setCh('cj',+e.target.value);
 $('srcAll').onchange=e=>{const v=+e.target.value,go=()=>{values[K.src]=v;send(K.src,v)};if(source!=='manual')take().then(go);else go()};
 const take=()=>post('/api/source',{source:'manual',copy:true}).then(r=>{source=r.source;values=r.values;paintAll()});
 $('take').onclick=take;
@@ -269,6 +273,8 @@ const placeHolds=()=>{const h=$('holds');if(phone.matches){if(h.parentNode!==$('
 phone.addEventListener('change',placeHolds);placeHolds();
 
 function paintAll(){
+  if(values.length&&document.activeElement!==$('cnSel'))$('cnSel').value=[0,32,96,160,224][values[K.cn]?1+(values[K.cn]>>6):0];
+  if(values.length&&document.activeElement!==$('cjR'))$('cjR').value=values[K.cj]||0;
   if(live&&document.activeElement!==$('srcAll'))$('srcAll').value={patch:0,fx:96,titan:160,mix:224}[live.srcAll]||0;
   if(!live)return;
   const cp=PRE&&[...PRE.builtin,...PRE.user].find(p=>p.id===live.current);const tp=PRE&&live.titanPreset&&[...PRE.builtin,...PRE.user].find(p=>p.id===live.titanPreset);$('curTxt').textContent=source!=='manual'?(tp?'Titan: '+tp.name:'Titan'):cp?cp.name:'vlastné';

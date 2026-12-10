@@ -122,7 +122,7 @@ const BUILTIN = [
 ].map((p, i) => ({ id: 'b' + i, builtin: true, ...p }));
 
 // kanály, ktoré predvoľba nemení
-const KEEP = new Set(['dim', 'mR', 'mG', 'mB', 'mW', 'blind', 'src']);
+const KEEP = new Set(['dim', 'mR', 'mG', 'mB', 'mW', 'blind', 'src', 'cn', 'cj']);
 
 function clean(v) { const o = {}; for (const [k, x] of Object.entries(v)) if (k in KEY && !KEEP.has(k)) o[k] = Math.max(0, Math.min(255, x | 0)); return o; }
 function applyTo(p, arr) { if (!('bank' in p.values)) arr[KEY.bank] = 0; /* staršie predvoľby = sada 1 */ for (const [k, v] of Object.entries(p.values)) if (k in KEY && !KEEP.has(k)) arr[KEY[k]] = Math.max(0, Math.min(255, v | 0)); }

@@ -40,6 +40,8 @@ const CHANNELS = [
   { k: 'wsd', n: 'W random hustota', r: '0–255', d: 50 },
   { k: 'src', n: 'Zdroj', r: '0–63 podľa Patchu, 64–127 všetko Efekt, 128–191 všetko Titan, 192–255 všetko Mix', d: 0 },
   { k: 'bank', n: 'Efekt sada', r: '0–127 sada 1, 128–255 sada 2 (' + FX.slice(16).map((f, i) => `${range(i)} ${f}`).join(', ') + ')', d: 0 },
+  { k: 'cn', n: 'Sviece popri efekte', r: '0 vyp., 1–63 1 svieca, 64–127 2, 128–191 3, 192–255 4 (adventné sviece cez akýkoľvek efekt)', d: 0 },
+  { k: 'cj', n: 'Sviece jas', r: '0–255 (10–20 % je asi 25–50)', d: 40 },
 ];
 const SRC = ['', 'fx', 'titan', 'mix']; // kanál Zdroj (po 64): '' = podľa stĺpca Zdroj v Patchi
 const KEY = Object.fromEntries(CHANNELS.map((c, i) => [c.k, i]));
@@ -68,6 +70,7 @@ function decode(v) {
     wsm: Math.min(4, Math.floor(g(22) / 51)),
     wsr: g(23) / 255, wsi: g(24) / 255, wsd: g(25) / 255,
     src: SRC[g(26) >> 6],
+    cn: g(28) ? 1 + (g(28) >> 6) : 0, cj: g(29) / 255,
   };
 }
 
@@ -187,6 +190,13 @@ function pixel(S, x, hid, li, du, T, t, time) {
     default: { // náhodné farby po segmentoch, zmena každú dobu
       const sg = Math.floor(xx / (sz * .5 + .02)), sl = Math.floor(t * 4);
       c = hsv(hash(sg + li * 17.3, sl * 1.71), .9 + .1 * hash(sg, sl), 1);
+    }
+  }
+  if (S.cn && S.fx !== 19) { // adventné sviece popri efekte: svetlejšie z efektu a sviečky (HTP)
+    const p = Math.min(3, Math.floor(x * 4)), q = x * 4 - p;
+    if (p < S.cn && q >= .06 && q <= .94) {
+      const k = S.cj * (1 - .2 * noise(time * 6 + p * 13, p * 3.3)), cl = ADVENT[p];
+      c = [Math.max(c[0], cl[0] * k), Math.max(c[1], cl[1] * k), Math.max(c[2], cl[2] * k)];
     }
   }
   let r = c[0], g = c[1], b = c[2];

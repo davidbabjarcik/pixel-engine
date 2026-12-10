@@ -1,5 +1,5 @@
 'use strict';
-// Vygeneruje riadiacu fixture Pixel Engine (28 kanálov) pre pulty: Avolites .d4, grandMA2 .xml, GDTF (grandMA3 a iné), QLC+ .qxf.
+// Vygeneruje riadiacu fixture Pixel Engine (30 kanálov) pre pulty: Avolites .d4, grandMA2 .xml, GDTF (grandMA3 a iné), QLC+ .qxf.
 // Zdroj kanálov je engine.js, takže po zmene personality stačí spustiť znova: node tools/fixtures.js  → priečinok fixtures/
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const E = require('../engine');
@@ -46,6 +46,8 @@ const SPEC = {
   wsi: { en: 'W strobe intensity', grp: 'E', d4: 'W_Strobe_Intensity', wheel: 32, ma: ['WSTROBEINT', 'CONTROL', 'CONTROL'], gdtf: 'Effects3Adjust1', geo: 'Base', qlc: ['Effect'] },
   src: { en: 'Source', grp: 'E', d4: 'Source', wheel: 34, ma: ['SOURCE', 'CONTROL', 'CONTROL'], gdtf: 'Effects4', geo: 'Base', qlc: ['Effect'], sets: [[0, 63, 'Per patch'], [64, 127, 'All effect'], [128, 191, 'All Titan'], [192, 255, 'All mix']] },
   bank: { en: 'Effect set', grp: 'E', d4: 'Effect_Set', wheel: 35, ma: ['EFFECTSET', 'CONTROL', 'CONTROL'], gdtf: 'Effects5', geo: 'Base', qlc: ['Effect'], sets: [[0, 127, 'Set 1'], [128, 255, 'Set 2']] },
+  cn: { en: 'Candles over effect', grp: 'E', d4: 'Candles', wheel: 36, ma: ['CANDLES', 'CONTROL', 'CONTROL'], gdtf: 'Effects6', geo: 'Base', qlc: ['Effect'], sets: [[0, 0, 'Off'], [1, 63, '1 candle'], [64, 127, '2 candles'], [128, 191, '3 candles'], [192, 255, '4 candles']] },
+  cj: { en: 'Candles level', grp: 'E', d4: 'Candles_Level', wheel: 37, ma: ['CANDLESLEVEL', 'CONTROL', 'CONTROL'], gdtf: 'Effects6Adjust1', geo: 'Base', qlc: ['Effect'] },
   wsd: { en: 'W random density', grp: 'E', d4: 'W_Random_Density', wheel: 33, ma: ['WRANDOMDENS', 'CONTROL', 'CONTROL'], gdtf: 'Effects3Adjust2', geo: 'Base', qlc: ['Effect'] },
 };
 const CH = E.CHANNELS.map((c, i) => {

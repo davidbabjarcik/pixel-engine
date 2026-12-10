@@ -27,3 +27,5 @@ Channel;Name;Default;Ranges
 26;W random density;50;0-255 W random density
 27;Source;0;0-63 Per patch, 64-127 All effect, 128-191 All Titan, 192-255 All mix
 28;Effect set;0;0-127 Set 1, 128-255 Set 2
+29;Candles over effect;0;0-0 Off, 1-63 1 candle, 64-127 2 candles, 128-191 3 candles, 192-255 4 candles
+30;Candles level;40;0-255 Candles level

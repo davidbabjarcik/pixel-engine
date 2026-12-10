@@ -1,8 +1,8 @@
 Pixel Engine
 Comments:
-"Pixel Engine 28ch v1.3.0 effect control"
+"Pixel Engine 30ch v1.4.0 effect control"
 Pixel Engine
-28
+30
 
 
 megapanel.gif
@@ -42,6 +42,8 @@ W strobe intensity
 W random density
 Source
 Effect set
+Candles over effect
+Candles level
 
 
 
@@ -80,6 +82,8 @@ Macros
 
 
 
+0
+0
 0
 0
 0

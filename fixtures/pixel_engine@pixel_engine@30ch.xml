@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <MA xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.malighting.de/grandma2/xml/MA" xsi:schemaLocation="http://schemas.malighting.de/grandma2/xml/MA http://schemas.malighting.de/grandma2/xml/3.4.0/MA.xsd" major_vers="3" minor_vers="4" stream_vers="0">
-	<Info datetime="2026-12-10T12:58:55" showfile="None" />
-	<FixtureType name="Pixel Engine" mode="28ch">
+	<Info datetime="2026-12-10T13:14:21" showfile="None" />
+	<FixtureType name="Pixel Engine" mode="30ch">
 		<short_name>PixelEng</short_name>
 		<manufacturer>Pixel Engine</manufacturer>
 		<short_manufacturer>PixelEng</short_manufacturer>
@@ -146,6 +146,18 @@
 						<ChannelSet index="0" name="Set 1" from_dmx="0" to_dmx="127" />
 						<ChannelSet index="1" name="Set 2" from_dmx="128" to_dmx="255" />
 					</ChannelFunction>
+				</ChannelType>
+				<ChannelType index="28" attribute="CANDLES" feature="CONTROL" preset="CONTROL" coarse="29" default="0">
+					<ChannelFunction index="0" name="Candles over effect" from="0" to="100" min_dmx_24="0" max_dmx_24="16777215" subattribute="CANDLES" subattribute_user_name="Candles over effect" attribute="CANDLES" attribute_user_name="Candles over effect" feature="CONTROL" preset="CONTROL">
+						<ChannelSet index="0" name="Off" from_dmx="0" to_dmx="0" />
+						<ChannelSet index="1" name="1 candle" from_dmx="1" to_dmx="63" />
+						<ChannelSet index="2" name="2 candles" from_dmx="64" to_dmx="127" />
+						<ChannelSet index="3" name="3 candles" from_dmx="128" to_dmx="191" />
+						<ChannelSet index="4" name="4 candles" from_dmx="192" to_dmx="255" />
+					</ChannelFunction>
+				</ChannelType>
+				<ChannelType index="29" attribute="CANDLESLEVEL" feature="CONTROL" preset="CONTROL" coarse="30" default="40">
+					<ChannelFunction index="0" name="Candles level" from="0" to="100" min_dmx_24="0" max_dmx_24="16777215" subattribute="CANDLESLEVEL" subattribute_user_name="Candles level" attribute="CANDLESLEVEL" attribute_user_name="Candles level" feature="CONTROL" preset="CONTROL"></ChannelFunction>
 				</ChannelType>
 			</Module>
 		</Modules>
