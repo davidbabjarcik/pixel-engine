@@ -3,7 +3,7 @@
 <FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
  <Creator>
   <Name>Pixel Engine</Name>
-  <Version>1.2.0</Version>
+  <Version>1.3.0</Version>
   <Author>Pixel Engine</Author>
  </Creator>
  <Manufacturer>Pixel Engine</Manufacturer>
@@ -21,10 +21,10 @@
  </Channel>
  <Channel Name="Effect" Default="16">
   <Group Byte="0">Effect</Group>
-  <Capability Min="0" Max="15">Chase</Capability>
-  <Capability Min="16" Max="31">Wave</Capability>
-  <Capability Min="32" Max="47">Rainbow</Capability>
-  <Capability Min="48" Max="63">Sparkle</Capability>
+  <Capability Min="0" Max="15">Chase / Twinkle</Capability>
+  <Capability Min="16" Max="31">Wave / Gradient</Capability>
+  <Capability Min="32" Max="47">Rainbow / Fill</Capability>
+  <Capability Min="48" Max="63">Sparkle / Advent candles</Capability>
   <Capability Min="64" Max="79">Fire</Capability>
   <Capability Min="80" Max="95">Meteor</Capability>
   <Capability Min="96" Max="111">Blocks</Capability>
@@ -114,7 +114,12 @@
   <Capability Min="128" Max="191">All Titan</Capability>
   <Capability Min="192" Max="255">All mix</Capability>
  </Channel>
- <Mode Name="27ch">
+ <Channel Name="Effect set" Default="0">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Set 1</Capability>
+  <Capability Min="128" Max="255">Set 2</Capability>
+ </Channel>
+ <Mode Name="28ch">
   <Channel Number="0">Dimmer</Channel>
   <Channel Number="1">Master Red</Channel>
   <Channel Number="2">Master Green</Channel>
@@ -142,6 +147,7 @@
   <Channel Number="24">W strobe intensity</Channel>
   <Channel Number="25">W random density</Channel>
   <Channel Number="26">Source</Channel>
+  <Channel Number="27">Effect set</Channel>
  </Mode>
  <Physical>
   <Bulb Type="LED" Lumens="0" ColourTemperature="0"/>

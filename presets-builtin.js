@@ -2,14 +2,18 @@
 // Vstavané predvoľby (bez závislostí, používa ich aj webový náhľad)
 const { SLOT, KEY } = require('./engine');
 
-const FX = i => i * SLOT;
+const FX = i => i * SLOT + (i >= 16 ? 256 - 16 * SLOT : 0); // sada 2: hodnota nad 255 = kanál Efekt sada
 const BPM = b => Math.round((b - 10) * 255 / 230);
 const WING = n => (n - 1) * 32;
 const DIR = { lr: 0, rl: 64, out: 128, in: 192 };
 const WS = { off: 0, sync: 51, px: 102, seg: 153, bar: 204 };
 const col = (k, hex) => ({ [k + 'r']: parseInt(hex.slice(1, 3), 16), [k + 'g']: parseInt(hex.slice(3, 5), 16), [k + 'b']: parseInt(hex.slice(5, 7), 16) });
-const base = { strobe: 0, size: 80, phase: 0, dir: 0, wings: 0, blocks: 0, spark: 0, wx: 0, wsm: 0, wsr: 110, wsi: 255, wsd: 50, bpm: BPM(120) };
-const P = (name, o, c1, c2) => ({ name, values: { ...base, ...o, ...col('c1', c1), ...col('c2', c2) } });
+const base = { bank: 0, strobe: 0, size: 80, phase: 0, dir: 0, wings: 0, blocks: 0, spark: 0, wx: 0, wsm: 0, wsr: 110, wsi: 255, wsd: 50, bpm: BPM(120) };
+const P = (name, o, c1, c2) => {
+  const v = { ...base, ...o, ...col('c1', c1), ...col('c2', c2) };
+  if (v.fx >= 256) { v.fx -= 256; v.bank = 255; }
+  return { name, values: v };
+};
 
 const BUILTIN = [
   P('Padajúca hviezda', { fx: FX(9), size: 110, phase: 40, bpm: BPM(60) }, '#2a6bff', '#c000ff'),
@@ -85,13 +89,43 @@ const BUILTIN = [
   P('Zlaté padajúce hviezdy', { fx: FX(9), size: 100, phase: 40, bpm: BPM(60) }, '#ffb000', '#ff3000'),
   P('Vianočná kométa', { fx: FX(13), size: 100, phase: 30, bpm: BPM(70) }, '#ff0000', '#00ff40'),
   P('Sviečky', { fx: FX(4), size: 40, phase: 90, wx: 80, bpm: BPM(40) }, '#ff8a00', '#200800'),
+  // 1.4: vianočný koncert (sada 2: Trblietanie, Prechod, Napĺňanie, Adventné sviece)
+  P('Riedke sneženie', { fx: FX(16), size: 18, bpm: BPM(20) }, '#ffffff', '#001244'),
+  P('Husté sneženie', { fx: FX(16), size: 150, bpm: BPM(30) }, '#ffffff', '#06306a'),
+  P('Sneženie na tyrkysovej', { fx: FX(16), size: 90, bpm: BPM(26) }, '#ffffff', '#00483f'),
+  P('Sneženie na tmavomodrej', { fx: FX(16), size: 80, bpm: BPM(24) }, '#ffffff', '#000a2a'),
+  P('Hviezdna obloha', { fx: FX(16), size: 8, bpm: BPM(12) }, '#ffffff', '#000a2a'),
+  P('Prechod tmavomodrá – levanduľa', { fx: FX(17), size: 220 }, '#000a3a', '#9a7cff'),
+  P('Prechod zlatá – červená', { fx: FX(17), size: 220 }, '#ffaa00', '#ff0000'),
+  P('Prechod tyrkysová – biela', { fx: FX(17), size: 220 }, '#00d0c0', '#ffffff'),
+  P('Prechod zlatá – tyrkysová', { fx: FX(17), size: 220 }, '#ffaa00', '#00d0c0'),
+  P('Levanduľová stojaca', { fx: FX(17), size: 0 }, '#9a7cff', '#9a7cff'),
+  P('Tmavomodrá stojaca', { fx: FX(17), size: 0 }, '#000a3a', '#000a3a'),
+  P('Vlna zlatá a biela', { fx: FX(1), size: 120, phase: 40, bpm: BPM(30) }, '#ffaa00', '#ffffff'),
+  P('Vlna modrá a biela', { fx: FX(1), size: 120, phase: 40, bpm: BPM(30) }, '#0030ff', '#ffffff'),
+  P('Vlna zlatá a zelená', { fx: FX(1), size: 120, phase: 40, bpm: BPM(30) }, '#ffaa00', '#00b020'),
+  P('Vlna zlatá a fialová', { fx: FX(1), size: 120, phase: 40, bpm: BPM(30) }, '#ffaa00', '#8a00ff'),
+  P('Vlna zlatá a modrá', { fx: FX(1), size: 120, phase: 40, bpm: BPM(30) }, '#ffaa00', '#0030ff'),
+  P('Vlna zlatá a ružová', { fx: FX(1), size: 120, phase: 40, bpm: BPM(30) }, '#ffaa00', '#ff3aa0'),
+  P('Beh od stredu + iskry', { fx: FX(0), size: 60, dir: DIR.out, spark: 60, bpm: BPM(110) }, '#ff0000', '#000000'),
+  P('Beh od stredu svižne', { fx: FX(0), size: 50, dir: DIR.out, bpm: BPM(140) }, '#ff8a00', '#2a0800'),
+  P('Beh od stredu ružový', { fx: FX(0), size: 60, dir: DIR.out, bpm: BPM(100) }, '#ff3aa0', '#200010'),
+  P('Rýchly beh červená a zelená', { fx: FX(6), size: 30, dir: DIR.out, phase: 128, bpm: BPM(150) }, '#ff0000', '#00b020'),
+  P('Zlatá od stredu (napĺňanie)', { fx: FX(18), size: 60, dir: DIR.out }, '#ffaa00', '#001a66'),
+  P('Napĺňanie zlatá na modrej', { fx: FX(18), size: 64 }, '#ffaa00', '#001a66'),
+  P('Advent: 1 svieca', { fx: FX(19), size: 0, phase: 120 }, '#000000', '#000000'),
+  P('Advent: 2 sviece', { fx: FX(19), size: 70, phase: 120 }, '#000000', '#000000'),
+  P('Advent: 3 sviece', { fx: FX(19), size: 140, phase: 120 }, '#000000', '#000000'),
+  P('Advent: 4 sviece', { fx: FX(19), size: 220, phase: 120 }, '#000000', '#000000'),
+  P('Advent: 1 svieca, plameň', { fx: FX(19), size: 0, phase: 200 }, '#000000', '#000000'),
+  P('Advent: 3 sviece, živý plameň', { fx: FX(19), size: 140, phase: 255 }, '#000000', '#000000'),
 ].map((p, i) => ({ id: 'b' + i, builtin: true, ...p }));
 
 // kanály, ktoré predvoľba nemení
 const KEEP = new Set(['dim', 'mR', 'mG', 'mB', 'mW', 'blind', 'src']);
 
 function clean(v) { const o = {}; for (const [k, x] of Object.entries(v)) if (k in KEY && !KEEP.has(k)) o[k] = Math.max(0, Math.min(255, x | 0)); return o; }
-function applyTo(p, arr) { for (const [k, v] of Object.entries(p.values)) if (k in KEY && !KEEP.has(k)) arr[KEY[k]] = Math.max(0, Math.min(255, v | 0)); }
+function applyTo(p, arr) { if (!('bank' in p.values)) arr[KEY.bank] = 0; /* staršie predvoľby = sada 1 */ for (const [k, v] of Object.entries(p.values)) if (k in KEY && !KEEP.has(k)) arr[KEY[k]] = Math.max(0, Math.min(255, v | 0)); }
 function snapshot(arr, CHANNELS) { const values = {}; CHANNELS.forEach((c, i) => { if (!KEEP.has(c.k)) values[c.k] = arr[i] | 0; }); return values; }
 
 module.exports = { BUILTIN, KEEP, clean, applyTo, snapshot };

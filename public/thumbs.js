@@ -16,6 +16,18 @@ window.drawPxe = function (ctx, px, pi, n, s, th, pw) {
   return pi + n;
 };
 
+// Kruhové svetlo (Clay Paky K10): LED ako krúžky na skutočných miestach (stred, vnútorný a vonkajší kruh)
+window.drawRing = function (ctx, px, pi, n, s) {
+  const rad = Math.max(1.2, s * .5);
+  for (let i = 0; i < n; i++) {
+    const p = (pi + i) * 4, w = px[p + 3], r = Math.min(255, px[p] + w) | 0, g = Math.min(255, px[p + 1] + w * .96) | 0, b = Math.min(255, px[p + 2] + w * .88) | 0;
+    const [u, v] = window.PXE.ringPt(i);
+    ctx.beginPath(); ctx.arc(u * s, v * s, rad, 0, Math.PI * 2);
+    ctx.fillStyle = r + g + b < 3 ? '#1a1b22' : `rgb(${r},${g},${b})`; ctx.fill();
+  }
+  return pi + n;
+};
+
 (function () {
   const E = window.PXE;
   if (!E) return;

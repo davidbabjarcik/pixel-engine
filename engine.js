@@ -2,8 +2,11 @@
 // Efektový engine: z 27 DMX kanálov (riadiaca fixture v Titane) počíta RGBW pre všetky lišty podľa rozloženia.
 
 const FX = ['Chase', 'Vlna', 'Dúha', 'Iskry', 'Oheň', 'Meteor', 'Bloky', 'Plazma', 'Prelínanie',
-  'Padajúca hviezda', 'Hviezdny dážď', 'Pulz', 'Náhodné farby', 'Kométa', 'Sneženie', 'Girlanda'];
-const SLOT = 16; // 16 DMX hodnôt na efekt, miesto na 16 efektov bez zmeny personality
+  'Padajúca hviezda', 'Hviezdny dážď', 'Pulz', 'Náhodné farby', 'Kométa', 'Sneženie', 'Girlanda',
+  // sada 2 (kanál 28 Efekt sada 128–255): rovnaké hodnoty kanála Efekt, iné efekty
+  'Trblietanie', 'Prechod', 'Napĺňanie', 'Adventné sviece'];
+const SLOT = 16; // 16 DMX hodnôt na efekt, 16 efektov v sade; sada 2 cez kanál Efekt sada
+const range = i => `${i * SLOT}–${i === 15 ? 255 : i * SLOT + SLOT - 1}`;
 const WSM = ['Vypnuté', 'Sync', 'Random pixely', 'Random segmenty', 'Random lišty'];
 const DIRS = ['Zľava doprava', 'Sprava doľava', 'Od stredu von', 'Zvonku do stredu'];
 const MAPPINGS = { groups: 'Po skupinách líšt', x: 'Priestor vodorovne', y: 'Priestor zvislo', radial: 'Priestor od stredu' };
@@ -15,7 +18,7 @@ const CHANNELS = [
   { k: 'mB', n: 'Master B', r: '0–255', d: 255 },
   { k: 'mW', n: 'Master W', r: '0–255', d: 255 },
   { k: 'strobe', n: 'Strobo celé', r: '0 vyp., 1–255 = 1–19 Hz', d: 0 },
-  { k: 'fx', n: 'Efekt', r: FX.map((f, i) => `${i * SLOT}–${i === FX.length - 1 ? 255 : i * SLOT + SLOT - 1} ${f}`).join(', '), d: SLOT },
+  { k: 'fx', n: 'Efekt', r: FX.slice(0, 16).map((f, i) => `${range(i)} ${f}${FX[i + 16] ? ' / ' + FX[i + 16] : ''}`).join(', ') + ' (sada 1 / sada 2)', d: SLOT },
   { k: 'bpm', n: 'Tempo', r: '0–255 = 10–240 BPM (1 cyklus = 1 takt)', d: 122 },
   { k: 'size', n: 'Veľkosť', r: '0–255', d: 80 },
   { k: 'phase', n: 'Fáza medzi skupinami', r: '0–255 = 0–360°', d: 40 },
@@ -36,6 +39,7 @@ const CHANNELS = [
   { k: 'wsi', n: 'W strobo intenzita', r: '0–255', d: 255 },
   { k: 'wsd', n: 'W random hustota', r: '0–255', d: 50 },
   { k: 'src', n: 'Zdroj', r: '0–63 podľa Patchu, 64–127 všetko Efekt, 128–191 všetko Titan, 192–255 všetko Mix', d: 0 },
+  { k: 'bank', n: 'Efekt sada', r: '0–127 sada 1, 128–255 sada 2 (' + FX.slice(16).map((f, i) => `${range(i)} ${f}`).join(', ') + ')', d: 0 },
 ];
 const SRC = ['', 'fx', 'titan', 'mix']; // kanál Zdroj (po 64): '' = podľa stĺpca Zdroj v Patchi
 const KEY = Object.fromEntries(CHANNELS.map((c, i) => [c.k, i]));
@@ -51,7 +55,7 @@ function decode(v) {
   return {
     dim: g(0) / 255, mR: g(1) / 255, mG: g(2) / 255, mB: g(3) / 255, mW: g(4) / 255,
     strobe: g(5),
-    fx: Math.min(FX.length - 1, Math.floor(g(6) / SLOT)),
+    fx: Math.min(FX.length - 1, Math.floor(g(6) / SLOT) + (g(27) >= 128 ? 16 : 0)),
     bpm: 10 + g(7) * 230 / 255,
     size: Math.max(1, g(8)) / 255,
     phase: g(9) / 255,
@@ -69,6 +73,7 @@ function decode(v) {
 
 // Padajúca hviezda: biela hlava (W), za ňou chvost farebných trblietavých častíc (farba 1 a 2)
 const WHITE = [1, 1, 1];
+const ADVENT = [[.55, 0, 1], [0, .9, .75], [1, .42, 0], [1, 0, 0]]; // nádej, pokoj, radosť, láska
 function star(xx, hid, li, cyc, len, du, time, C1, C2, out) {
   const n = Math.floor(cyc);
   const pos = fract(cyc) * (1 + len + du * 4) - du * 2;
@@ -162,6 +167,23 @@ function pixel(S, x, hid, li, du, T, t, time) {
       const pal = [C1, [1, .55, .05], C2, [.1, .3, 1]], k = .35 + .65 * (.5 + .5 * Math.sin(2 * Math.PI * (T * .25 + hash(bulb, li))));
       const b = pal[(bulb + li) % 4]; c = [b[0] * k, b[1] * k, b[2] * k]; break;
     }
+    case 16: { // Trblietanie: body (farba 1) sa pomaly rozsvietia a zhasnú na podklade farby 2; veľkosť = hustota
+      const cyc = t + hash(hid, li + 2), n = Math.floor(cyc), f = cyc - n;
+      v = hash(hid * 1.37 + n * 7.1, li + 9) < .04 + sz * .55 ? Math.pow(Math.sin(Math.PI * f), 2) : 0;
+      c = mix(C2, C1, v); break;
+    }
+    case 17: { // Prechod: stojaci prechod farby 1 do farby 2 po dĺžke; veľkosť = šírka prechodu
+      v = Math.max(0, Math.min(1, (xx - .5) / (sz + .02) + .5)); c = mix(C1, C2, v); break;
+    }
+    case 18: { // Napĺňanie: farba 1 svieti od začiatku po úroveň danú veľkosťou, zvyšok farba 2
+      v = Math.max(0, Math.min(1, (sz * 1.0001 - xx) / Math.max(dux, .002) + .5)); c = mix(C2, C1, v); break;
+    }
+    case 19: { // Adventné sviece: 4 časti fialová, tyrkysová, oranžová, červená; veľkosť = počet horiacich, fáza = chvenie plameňa
+      const p = Math.min(3, Math.floor(x * 4)), q = x * 4 - p, lit = Math.min(4, 1 + Math.floor(sz * 3.999));
+      if (q < .06 || q > .94 || p >= lit) { c = C2; break; }
+      const k = 1 - S.phase * .4 * noise(time * 7 + p * 13, p * 3.3) - S.phase * .15 * noise(time * 17, p + 7);
+      const cl = ADVENT[p]; c = [cl[0] * k, cl[1] * k, cl[2] * k]; break;
+    }
     default: { // náhodné farby po segmentoch, zmena každú dobu
       const sg = Math.floor(xx / (sz * .5 + .02)), sl = Math.floor(t * 4);
       c = hsv(hash(sg + li * 17.3, sl * 1.71), .9 + .1 * hash(sg, sl), 1);
@@ -198,10 +220,10 @@ const TYPES = {
   // Clay Paky A.leda B-EYE K10 (podľa User Guide): 19 LED, LED 1 = stred, 2–7 vnútorný kruh, 8–19 vonkajší.
   // head = riadiace kanály na začiatku (pan, tilt, zoom…): tie posiela Titan, Pixel Engine robí len pixely.
   // Strobe (11) 255 = open a Dimmer (12) 255 = plný jas drží Pixel Engine, jas riadi jeho dimmer.
-  k10x: { label: 'Clay Paky B-EYE K10 Extended (78 DMX)', layout: 'custom', pixels: 19, channels: 78, colors: 'RGB', start: 22, head: 21, fixed: [{ ch: 11, val: 255 }, { ch: 12, val: 255 }] },
-  k10w: { label: 'Clay Paky B-EYE K10 Extended RGBW (97 DMX)', layout: 'custom', pixels: 19, channels: 97, colors: 'RGBW', start: 22, head: 21, fixed: [{ ch: 11, val: 255 }, { ch: 12, val: 255 }] },
-  k10ex: { label: 'Clay Paky B-EYE K10 Easy Extended (77 DMX)', layout: 'custom', pixels: 19, channels: 77, colors: 'RGB', start: 21, head: 20, fixed: [{ ch: 11, val: 255 }, { ch: 12, val: 255 }] },
-  k10ew: { label: 'Clay Paky B-EYE K10 Easy Extended RGBW (96 DMX)', layout: 'custom', pixels: 19, channels: 96, colors: 'RGBW', start: 21, head: 20, fixed: [{ ch: 11, val: 255 }, { ch: 12, val: 255 }] },
+  k10x: { label: 'Clay Paky B-EYE K10 Extended (78 DMX)', layout: 'custom', pixels: 19, channels: 78, colors: 'RGB', start: 22, head: 21, ring: 1, fixed: [{ ch: 11, val: 255 }, { ch: 12, val: 255 }] },
+  k10w: { label: 'Clay Paky B-EYE K10 Extended RGBW (97 DMX)', layout: 'custom', pixels: 19, channels: 97, colors: 'RGBW', start: 22, head: 21, ring: 1, fixed: [{ ch: 11, val: 255 }, { ch: 12, val: 255 }] },
+  k10ex: { label: 'Clay Paky B-EYE K10 Easy Extended (77 DMX)', layout: 'custom', pixels: 19, channels: 77, colors: 'RGB', start: 21, head: 20, ring: 1, fixed: [{ ch: 11, val: 255 }, { ch: 12, val: 255 }] },
+  k10ew: { label: 'Clay Paky B-EYE K10 Easy Extended RGBW (96 DMX)', layout: 'custom', pixels: 19, channels: 96, colors: 'RGBW', start: 21, head: 20, ring: 1, fixed: [{ ch: 11, val: 255 }, { ch: 12, val: 255 }] },
 };
 // Vlastné typy z nastavení: { id, name, pixels, colors:'RGB'|'GRBW'…, start, channels, fixed:[{ch,val}] }
 const BUILTIN = Object.keys(TYPES);
@@ -212,8 +234,18 @@ function setCustomTypes(list) {
 const barChannels = (b, ch) => (TYPES[b.type] && TYPES[b.type].channels) || b.pixels * ch;
 
 // Geometria: kde leží každý pixel každej lišty (jednotka = rozstup pixelov)
+// Kruhové svetlo (K10): LED 1 v strede, 2–7 vnútorný kruh, 8–19 vonkajší; stred na (RING_R, 0), priemer 2×RING_R
+const RING_R = 2.4;
+function ringPt(i) {
+  if (i === 0) return [RING_R, 0];
+  const inner = i <= 6, k = inner ? i - 1 : i - 7, r = inner ? RING_R / 2 : RING_R, a = (k * (inner ? 60 : 30) - 90) * Math.PI / 180;
+  return [RING_R + Math.cos(a) * r, Math.sin(a) * r];
+}
+const isRing = b => !!(TYPES[b.type] && TYPES[b.type].ring);
+const barLen = b => (isRing(b) ? RING_R * 2 + 1 : b.pixels); // dĺžka v rozložení
 function barPoints(b) {
   const a = b.angle * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a);
+  if (isRing(b)) return i => { const [u, v] = ringPt(i); return [b.x + cx * u - cy * v, b.y + cy * u + cx * v]; };
   return i => [b.x + cx * i, b.y + cy * i];
 }
 
@@ -351,4 +383,4 @@ function makeRenderer(cfg) {
   return render;
 }
 
-module.exports = { SRC, TYPES, setCustomTypes, barChannels, FX, SLOT, WSM, DIRS, MAPPINGS, CHANNELS, KEY, decode, makeRenderer };
+module.exports = { ringPt, isRing, barLen, SRC, TYPES, setCustomTypes, barChannels, FX, SLOT, WSM, DIRS, MAPPINGS, CHANNELS, KEY, decode, makeRenderer };

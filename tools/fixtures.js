@@ -1,5 +1,5 @@
 'use strict';
-// Vygeneruje riadiacu fixture Pixel Engine (27 kanálov) pre pulty: Avolites .d4, grandMA2 .xml, GDTF (grandMA3 a iné), QLC+ .qxf.
+// Vygeneruje riadiacu fixture Pixel Engine (28 kanálov) pre pulty: Avolites .d4, grandMA2 .xml, GDTF (grandMA3 a iné), QLC+ .qxf.
 // Zdroj kanálov je engine.js, takže po zmene personality stačí spustiť znova: node tools/fixtures.js  → priečinok fixtures/
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const E = require('../engine');
@@ -8,7 +8,9 @@ const OUT = path.join(__dirname, '..', 'fixtures');
 
 const MAKER = 'Pixel Engine', NAME = 'Pixel Engine', SHORT = 'PixelEng', MODE = `${E.CHANNELS.length}ch`;
 const FX_EN = ['Chase', 'Wave', 'Rainbow', 'Sparkle', 'Fire', 'Meteor', 'Blocks', 'Plasma', 'Crossfade',
-  'Shooting star', 'Star rain', 'Pulse', 'Random colours', 'Comet', 'Snowfall', 'Garland'];
+  'Shooting star', 'Star rain', 'Pulse', 'Random colours', 'Comet', 'Snowfall', 'Garland',
+  'Twinkle', 'Gradient', 'Fill', 'Advent candles'];
+const FX_SET = FX_EN.slice(0, 16).map((f, i) => FX_EN[i + 16] ? f + ' / ' + FX_EN[i + 16] : f); // sada 1 / sada 2
 const DIR_EN = ['Left to right', 'Right to left', 'Centre out', 'Outside in'];
 const WSM_EN = ['Off', 'Sync', 'Random pixels', 'Random segments', 'Random bars'];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -23,7 +25,7 @@ const SPEC = {
   mB: { en: 'Master Blue', grp: 'C', d4: 'Blue', wheel: 12, ma: ['COLORRGB3', 'COLORRGB', 'COLOR'], gdtf: 'ColorAdd_B', geo: 'Base', qlc: ['Intensity', 'IntensityBlue'] },
   mW: { en: 'Master White', grp: 'C', d4: 'White', wheel: 40, ma: ['COLORRGB5', 'COLORRGB', 'COLOR'], gdtf: 'ColorAdd_W', geo: 'Base', qlc: ['Intensity', 'IntensityWhite'] },
   strobe: { en: 'Strobe', grp: 'I', d4: 'Shutter', wheel: 5, ma: ['SHUTTER', 'SHUTTER', 'BEAM'], gdtf: 'Shutter1Strobe', geo: 'Base', qlc: ['Shutter'], sets: [[0, 0, 'Off'], [1, 255, 'Strobe 1-19 Hz']] },
-  fx: { en: 'Effect', grp: 'E', d4: 'Effect', wheel: 22, ma: ['EFFECT', 'CONTROL', 'CONTROL'], gdtf: 'Effects1', geo: 'Base', qlc: ['Effect'], sets: ranges(FX_EN, E.SLOT) },
+  fx: { en: 'Effect', grp: 'E', d4: 'Effect', wheel: 22, ma: ['EFFECT', 'CONTROL', 'CONTROL'], gdtf: 'Effects1', geo: 'Base', qlc: ['Effect'], sets: ranges(FX_SET, E.SLOT) },
   bpm: { en: 'Tempo', grp: 'E', d4: 'Effect_Speed', wheel: 23, ma: ['EFFECTRATE', 'CONTROL', 'CONTROL'], gdtf: 'Effects1Rate', geo: 'Base', qlc: ['Speed'], sets: [[0, 255, '10-240 BPM']] },
   size: { en: 'Size', grp: 'E', d4: 'Effect_Size', wheel: 24, ma: ['EFFECTSIZE', 'CONTROL', 'CONTROL'], gdtf: 'Effects1Adjust1', geo: 'Base', qlc: ['Effect'] },
   phase: { en: 'Phase', grp: 'E', d4: 'Effect_Phase', wheel: 25, ma: ['EFFECTPHASE', 'CONTROL', 'CONTROL'], gdtf: 'Effects1Adjust2', geo: 'Base', qlc: ['Effect'], sets: [[0, 255, '0-360 deg']] },
@@ -43,6 +45,7 @@ const SPEC = {
   wsr: { en: 'W strobe speed', grp: 'E', d4: 'W_Strobe_Speed', wheel: 31, ma: ['WSTROBESPEED', 'CONTROL', 'CONTROL'], gdtf: 'Effects3Rate', geo: 'Base', qlc: ['Speed'], sets: [[0, 255, '1-25 Hz']] },
   wsi: { en: 'W strobe intensity', grp: 'E', d4: 'W_Strobe_Intensity', wheel: 32, ma: ['WSTROBEINT', 'CONTROL', 'CONTROL'], gdtf: 'Effects3Adjust1', geo: 'Base', qlc: ['Effect'] },
   src: { en: 'Source', grp: 'E', d4: 'Source', wheel: 34, ma: ['SOURCE', 'CONTROL', 'CONTROL'], gdtf: 'Effects4', geo: 'Base', qlc: ['Effect'], sets: [[0, 63, 'Per patch'], [64, 127, 'All effect'], [128, 191, 'All Titan'], [192, 255, 'All mix']] },
+  bank: { en: 'Effect set', grp: 'E', d4: 'Effect_Set', wheel: 35, ma: ['EFFECTSET', 'CONTROL', 'CONTROL'], gdtf: 'Effects5', geo: 'Base', qlc: ['Effect'], sets: [[0, 127, 'Set 1'], [128, 255, 'Set 2']] },
   wsd: { en: 'W random density', grp: 'E', d4: 'W_Random_Density', wheel: 33, ma: ['WRANDOMDENS', 'CONTROL', 'CONTROL'], gdtf: 'Effects3Adjust2', geo: 'Base', qlc: ['Effect'] },
 };
 const CH = E.CHANNELS.map((c, i) => {

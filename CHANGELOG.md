@@ -1,5 +1,14 @@
 # Zmeny
 
+## 1.4.0
+- **Efekty pre vianočný koncert** (nová sada 2 cez kanál 28 Efekt sada, personality má 28 kanálov):
+  **Trblietanie** (pokojné sneženie a hviezdna obloha), **Prechod** (stojaci prechod dvoch farieb),
+  **Napĺňanie** (časť po časti, aj od stredu do strán) a **Adventné sviece** (1–4 sviece s chvejúcim sa plameňom).
+- 29 nových predvolieb podľa plánu koncertu: riedke a husté sneženie, hviezdna obloha, stojace prechody, vlny farebných
+  dvojíc, beh od stredu (aj s iskrami), napĺňanie a adventné sviece. Spolu 100 predvolieb.
+- **Clay Paky K10 ako kruh**: v náhľade a pri priestorovom mapovaní sú LED na skutočných miestach (stred, 6, 12).
+- Staré palety v Titane ostávajú platné (sada 1 = kanál 28 na 0); fixtúry pre pulty sú pregenerované na 28 kanálov.
+
 ## 1.3.0
 - **Clay Paky B-EYE K10** a K10 Easy v pixel móde (Extended 78/77 DMX a Extended RGBW 97/96 DMX): 19 LED od stredu von.
   Pan, tilt, zoom a ostatné riadiace kanály posiela Titan, Pixel Engine robí pixely (Strobe a Dimmer svetla drží otvorené).

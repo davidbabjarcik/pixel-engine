@@ -125,7 +125,7 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
   let mKey = '', mId = '';
   function matchPreset(v) {
     const key = v.join(); if (key === mKey) return mId;
-    const same = (k, a, b) => k === 'fx' ? Math.floor(a / E.SLOT) === Math.floor(b / E.SLOT) : k === 'wsm' ? Math.floor(a / 51) === Math.floor(b / 51) : Math.abs(a - b) <= 2;
+    const same = (k, a, b) => k === 'bank' ? (a >= 128) === (b >= 128) : k === 'fx' ? Math.floor(a / E.SLOT) === Math.floor(b / E.SLOT) : k === 'wsm' ? Math.floor(a / 51) === Math.floor(b / 51) : Math.abs(a - b) <= 2;
     const l = presets.list(), all = [...l.user, ...l.builtin];
     const hit = all.find(p => Object.entries(p.values).every(([k, x]) => k === 'bpm' || !(k in K) || PB.KEEP.has(k) || same(k, v[K[k]] | 0, x | 0)));
     mKey = key; mId = hit ? hit.id : ''; return mId;
