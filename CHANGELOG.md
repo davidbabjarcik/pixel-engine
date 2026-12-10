@@ -1,5 +1,10 @@
 # Zmeny
 
+## 1.5.3
+- **K10 v efektoch po kruhoch**: K10 má pre efekty 3 bunky (stred, vnútorný a vonkajší kruh), takže chase, bloky,
+  skener a vlny vyzerajú na hlave ako kruhy a cez viac hláv pokračujú. Iskry a trblietanie ostávajú po LED.
+  „Otočiť dáta“ pri K10 otočí poradie kruhov (zvonku dnu).
+
 ## 1.5.2
 - Nový efekt **Po častiach** (sada 2, 80–95): časti preblikujú jedna po druhej, so smerom od stredu od stredu po kraj.
   Predvoľba „Zlatá od stredu stojaca“ je teraz **„Zlatá od stredu po častiach“**.

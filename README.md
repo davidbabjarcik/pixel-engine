@@ -322,8 +322,9 @@ Svetlo prepni v menu (CHANNEL MODE) na **Extended** alebo **Extended RGBW** a v 
 | B-EYE K10 Easy Extended RGBW | 96 | 1–20 | 21–96, 19 LED × RGBW |
 
 - LED 1 je v strede, 2–7 vnútorný kruh, 8–19 vonkajší. V náhľade sa K10 kreslí ako kruh s LED na skutočných miestach.
-  Efekty idú po LED v tomto poradí, takže chase alebo vlna idú zo stredu von (s **Otočiť dáta** zvonku dnu). Pri mapovaní
-  podľa X, Y alebo radiálne sa počíta so skutočnou polohou LED v kruhoch.
+  Pre efekty má K10 **3 bunky: stred, vnútorný a vonkajší kruh**, takže chase, vlna, bloky a skener idú po kruhoch
+  (zo stredu von, s **Otočiť dáta** zvonku dnu) a cez viac K10 v skupine plynulo pokračujú. Iskry, trblietanie a
+  sneženie sú po jednotlivých LED. Pri mapovaní podľa X, Y alebo radiálne sa počíta so skutočnou polohou LED.
 - Poradie LED v kruhoch je podľa obrázka v manuáli približné (začína hore, ide v smere hodín); over na svetle.
 - **Pan, tilt, zoom a ostatné riadiace kanály ovláda Titan**: v Titane patchni K10 v rovnakom režime na rovnaký
   universe a adresu a posielaj ho na počítač s Pixel Engine. Pixel Engine z neho berie riadiace kanály a doplní pixely.

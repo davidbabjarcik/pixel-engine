@@ -260,6 +260,9 @@ function ringPt(i) {
   return [RING_R + Math.cos(a) * r, Math.sin(a) * r];
 }
 const isRing = b => !!(TYPES[b.type] && TYPES[b.type].ring);
+// Pre efekty je kruhové svetlo 3 bunky: stred, vnútorný kruh, vonkajší kruh (chase a bloky idú po kruhoch)
+const ringCell = i => (i === 0 ? 0 : i <= 6 ? 1 : 2);
+const fxLen = b => (isRing(b) ? 3 : b.pixels);
 const barLen = b => (isRing(b) ? RING_R * 2 + 1 : b.pixels); // dĺžka v rozložení
 function barPoints(b) {
   const a = b.angle * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a);
@@ -281,7 +284,7 @@ function makeRenderer(cfg) {
   // skupiny (spojené lišty) v poradí čísla skupiny, lišty v skupine v poradí zoznamu
   const gnums = [...new Set(bars.map(b => b.group))].sort((a, b) => a - b);
   const gIndex = new Map(gnums.map((g, i) => [g, i]));
-  const gLen = new Map(gnums.map(g => [g, bars.filter(b => b.group === g).reduce((s, b) => s + b.pixels, 0)]));
+  const gLen = new Map(gnums.map(g => [g, bars.filter(b => b.group === g).reduce((s, b) => s + fxLen(b), 0)]));
 
   // priestorové súradnice
   const pts = []; let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -289,6 +292,7 @@ function makeRenderer(cfg) {
   const cxm = (minX + maxX) / 2, cym = (minY + maxY) / 2;
   let maxR = 0; for (const p of pts) maxR = Math.max(maxR, Math.hypot(p[0] - cxm, p[1] - cym));
 
+  const RID = new Int32Array(P); // kruhové svetlo: číslo LED + 1 (pre náhodné efekty po LED), inak 0
   const LI = new Int32Array(P), K = new Int32Array(P), N = new Int32Array(P), U = new Float32Array(P);
   const BI = new Int32Array(P), SL = new Int32Array(P), BN = new Int32Array(P); // lišta, poradie v dátach, počet pixelov
   const BUF = new Int32Array(P), OFF = new Int32Array(P), WOFF = new Int32Array(P).fill(-1), CELL = new Int32Array(P).fill(-1);
@@ -309,15 +313,16 @@ function makeRenderer(cfg) {
     const cu = TT.layout === 'custom' ? TT : null, cuOrd = cu ? orders.push([...cu.colors].map(c => 'RGBW'.indexOf(c))) - 1 : 0;
     if (cu) for (const f of cu.fixed) { const o = b.address - 2 + f.ch; if (o < 512) bo.data[o] = f.val; }
     if (T) for (let j = 0; j < 32; j++) cells.push({ buf: bi, bot: b.address - 1 + T.rgbBase + j * 3, top: b.address - 1 + T.rgbBase + (63 - j) * 3 });
-    const k0 = run.get(b.group); run.set(b.group, k0 + b.pixels);
+    const k0 = run.get(b.group), rg = isRing(b); run.set(b.group, k0 + fxLen(b));
     for (let i = 0; i < b.pixels; i++, pi++) {
-      LI[pi] = gIndex.get(b.group); K[pi] = k0 + i; N[pi] = gLen.get(b.group);
+      LI[pi] = gIndex.get(b.group); N[pi] = gLen.get(b.group);
+      K[pi] = rg ? k0 + (b.reverse ? 2 - ringCell(i) : ringCell(i)) : k0 + i; RID[pi] = rg ? i + 1 : 0;
       const p = pts[pi];
       U[pi] = mapping === 'x' ? (maxX > minX ? (p[0] - minX) / (maxX - minX) : 0)
         : mapping === 'y' ? (maxY > minY ? (p[1] - minY) / (maxY - minY) : 0)
           : mapping === 'radial' ? (maxR > 0 ? Math.hypot(p[0] - cxm, p[1] - cym) / maxR : 0) : 0;
       BUF[pi] = bi;
-      const slot = b.reverse ? b.pixels - 1 - i : i;
+      const slot = b.reverse && !rg ? b.pixels - 1 - i : i; // kruh: Otočiť dáta otočí poradie kruhov, nie LED
       BI[pi] = bars.indexOf(b); SL[pi] = slot; BN[pi] = b.pixels;
       if (T) { OFF[pi] = -1; WOFF[pi] = b.address - 1 + T.wBase + slot; CELL[pi] = c0 + (slot >> 1); }
       else if (cu) { OFF[pi] = b.address - 2 + cu.start + slot * cu.colors.length; PCH[pi] = cu.colors.length; ORD[pi] = cuOrd; }
@@ -352,7 +357,7 @@ function makeRenderer(cfg) {
         x = R > 1 ? qq / (R - 1) : 0; hid = S.blocks > 1 ? qq : i; du = R > 1 ? 1 / (R - 1) : 1;
       } else {
         const n = N[i], qq = Math.floor(K[i] / S.blocks) * S.blocks;
-        x = n > 1 ? qq / (n - 1) : 0; hid = qq; du = n > 1 ? 1 / (n - 1) : 1;
+        x = n > 1 ? qq / (n - 1) : 0; hid = RID[i] ? qq * 41 + RID[i] : qq; du = n > 1 ? 1 / (n - 1) : 1;
       }
       const c = pixel(S, x, hid, LI[i], du * S.blocks, T, t, time);
       let r = c[0] * S.mR * dim, g = c[1] * S.mG * dim, b = c[2] * S.mB * dim, w = c[3] * S.mW * dim;
