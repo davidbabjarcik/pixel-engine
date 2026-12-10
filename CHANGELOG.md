@@ -4,7 +4,8 @@
 - **Viac nôd a vlastné porty**: IP nody môže byť aj `IP:port` (napr. `10.0.0.51:5569`), pri sACN aj Art-Net.
   V rýchlom patchi pribudlo **Pridať k existujúcim**, takže 8 kusov nastavíš na jednu nodu a ďalších 8 na druhú.
 - **Rozložiť časť fixtures** po rozložení samo ponúkne ďalší rozsah (po `1-8` navrhne `9-16`).
-- V predvoľbách na počítači je **zvýraznená práve zvolená predvoľba**.
+- V predvoľbách na počítači je **zvýraznená práve zvolená predvoľba**, aj keď ju zmeníš z mobilu alebo z Titanu.
+  Pri Titane Pixel Engine porovná prijaté hodnoty s predvoľbami (bez tempa, dimmera a mastrov); na pulte ukáže „Titan: názov“.
 
 ## 1.2.0
 - **Kanál 27 Zdroj** v riadiacej fixtúre: prepne všetky svetlá naraz na Efekt, Titan alebo Mix priamo z Titanu

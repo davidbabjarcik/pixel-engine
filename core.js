@@ -121,9 +121,18 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
     return out;
   }
 
+  // Titan: ktorá predvoľba zodpovedá prijatým hodnotám (tempo, dimmer a mastre sa neporovnávajú)
+  let mKey = '', mId = '';
+  function matchPreset(v) {
+    const key = v.join(); if (key === mKey) return mId;
+    const same = (k, a, b) => k === 'fx' ? Math.floor(a / E.SLOT) === Math.floor(b / E.SLOT) : k === 'wsm' ? Math.floor(a / 51) === Math.floor(b / 51) : Math.abs(a - b) <= 2;
+    const l = presets.list(), all = [...l.user, ...l.builtin];
+    const hit = all.find(p => Object.entries(p.values).every(([k, x]) => k === 'bpm' || !(k in K) || PB.KEEP.has(k) || same(k, v[K[k]] | 0, x | 0)));
+    mKey = key; mId = hit ? hit.id : ''; return mId;
+  }
   function live() {
     return {
-      tempoLock: cfg.tempoLock, blackout, holds: { blind: !!held('blind'), strobe: !!held('strobe'), wsync: !!held('wsync') }, fadeTime: cfg.fadeTime, playlist: cfg.playlist, favs: cfg.favs, current, srcAll: E.SRC[(active()[K.src] || 0) >> 6] || 'patch',
+      tempoLock: cfg.tempoLock, blackout, holds: { blind: !!held('blind'), strobe: !!held('strobe'), wsync: !!held('wsync') }, fadeTime: cfg.fadeTime, playlist: cfg.playlist, favs: cfg.favs, current, titanPreset: cfg.source === 'dmx' ? matchPreset(Array.from(active())) : '', srcAll: E.SRC[(active()[K.src] || 0) >> 6] || 'patch',
       ident: ident ? { bar: ident.bar, mode: ident.mode } : null, fading: !!fade, bpm: Math.round(bpmNow(active())), ext: extOn() ? ext.src : '', beat: Math.floor(beats), bars: cfg.playlist.bars,
     };
   }

@@ -212,7 +212,7 @@ function renderPads(){
 let padKey='';
 function paintPads(){if(!live)return;const ids=new Set(live.playlist.ids),F=favs();
   const k=[...F].join()+'|'+favOnly+favEdit;if(k!==padKey&&PRE){padKey=k;return renderPads()}
-  for(const b of $('pads').querySelectorAll('.pad')){b.classList.toggle('cur',b.dataset.id===live.current);b.classList.toggle('inauto',ids.has(b.dataset.id));b.classList.toggle('fav',F.has(b.dataset.id))}
+  for(const b of $('pads').querySelectorAll('.pad')){b.classList.toggle('cur',b.dataset.id===(source==='manual'?live.current:live.titanPreset));b.classList.toggle('inauto',ids.has(b.dataset.id));b.classList.toggle('fav',F.has(b.dataset.id))}
   $('pads').classList.toggle('pick',picking);$('pads').classList.toggle('favedit',favEdit)}
 $('fOnly').onclick=()=>{favOnly=true;favEdit=false;$('favEd').setAttribute('aria-pressed',false);try{localStorage.pxFavOnly='1'}catch(e){}paintPads()};
 $('fAll').onclick=()=>{favOnly=false;try{localStorage.pxFavOnly='0'}catch(e){}paintPads()};
@@ -271,7 +271,7 @@ phone.addEventListener('change',placeHolds);placeHolds();
 function paintAll(){
   if(live&&document.activeElement!==$('srcAll'))$('srcAll').value={patch:0,fx:96,titan:160,mix:224}[live.srcAll]||0;
   if(!live)return;
-  const cp=PRE&&[...PRE.builtin,...PRE.user].find(p=>p.id===live.current);$('curTxt').textContent=source!=='manual'?'Titan':cp?cp.name:'vlastné';
+  const cp=PRE&&[...PRE.builtin,...PRE.user].find(p=>p.id===live.current);const tp=PRE&&live.titanPreset&&[...PRE.builtin,...PRE.user].find(p=>p.id===live.titanPreset);$('curTxt').textContent=source!=='manual'?(tp?'Titan: '+tp.name:'Titan'):cp?cp.name:'vlastné';
   $('bpm').textContent=live.bpm;
   $('auto').setAttribute('aria-pressed',live.playlist.on);$('auto').textContent=live.playlist.on?'Auto zap.':'Auto';
   $('rnd').setAttribute('aria-pressed',live.playlist.random);$('bars').value=live.playlist.bars;

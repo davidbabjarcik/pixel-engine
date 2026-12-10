@@ -678,7 +678,7 @@ function connect(){
   es.addEventListener('status',e=>{const s=JSON.parse(e.data);source=s.source;
     const ni=s.live&&s.live.ident;if(JSON.stringify(ni)!==JSON.stringify(ident)){ident=ni;paintIdent()}
     if(source==='dmx'||!values.length)values=s.values;
-    markCur(source==='manual'&&s.live?s.live.current:'');
+    markCur(s.live?(source==='manual'?s.live.current:s.live.titanPreset):'');
     $('inDot').className='dot '+(s.inputOk?'ok':'bad');
     $('inTxt').textContent=s.inputOk?`Titan: ${s.pps} pkt/s`:(s.lastAgo===null?'Titan: žiadny signál':`Titan: ticho ${Math.round(s.lastAgo/1000)} s`);
     $('outDot').className='dot '+(s.outFps>0&&!s.sendErrors?'ok':'bad');
