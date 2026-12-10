@@ -16,6 +16,8 @@ function defaultBars(c) {
   return Array.from({ length: n }, (_, i) => ({ name: 'Lišta ' + (i + 1), pixels: px, target: '', universe: u0 + i, address: 1, reverse: false, group: i + 1, x: 0, y: i * 12, angle: 0 }));
 }
 const isIp = s => /^\d{1,3}(\.\d{1,3}){3}$/.test(s) && s.split('.').every(x => +x <= 255);
+// cieľ nody: IP alebo IP:port (vlastný port nody)
+const isTarget = s => { const m = /^([\d.]+)(?::(\d{1,5}))?$/.exec(s); return !!m && isIp(m[1]) && (!m[2] || (+m[2] >= 1 && +m[2] <= 65535)); };
 const int = (v, lo, hi, d) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
 const num = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
 function validate(c) {
@@ -37,7 +39,7 @@ function validate(c) {
   c.ctrlAddress = int(c.ctrlAddress, 1, 512 - E.CHANNELS.length + 1, 1);
   c.source = c.source === 'manual' ? 'manual' : 'dmx';
   c.httpPort = int(c.httpPort, 1, 65535, 8787);
-  c.target = String(c.target || '').trim(); if (c.target && !isIp(c.target)) c.target = '';
+  c.target = String(c.target || '').trim(); if (c.target && !isTarget(c.target)) c.target = '';
   c.localIp = String(c.localIp || '').trim(); if (c.localIp && !isIp(c.localIp)) c.localIp = '';
   c.mapping = E.MAPPINGS[c.mapping] ? c.mapping : 'groups';
   c.requireApproval = c.requireApproval !== false;
@@ -88,7 +90,7 @@ function vBars(list, ch) {
       type,
       name: String(b.name || 'Lišta ' + (i + 1)).slice(0, 24),
       pixels: T.pixels || int(b.pixels, 1, Math.floor((513 - address) / ch), 128),
-      target: isIp(target) ? target : '',
+      target: isTarget(target) ? target : '',
       universe: int(b.universe, 1, 63999, i + 1),
       address,
       reverse: !!b.reverse,

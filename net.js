@@ -29,6 +29,9 @@ function sacnPacket(cid, name, universe, priority, seq, data, options = 0) {
   return p;
 }
 
+// 'IP:port' -> [IP, port]; bez portu platí predvolený
+const hostPort = (t, def) => { const m = /^(.*):(\d+)$/.exec(t || ''); return m ? [m[1], +m[2]] : [t || '', def]; };
+
 class SacnSender {
   constructor({ cid, name = 'Pixel Engine', priority = 100, localIp = '', port = SACN_PORT }) {
     this.cid = Buffer.from(cid, 'hex'); this.name = name; this.priority = priority;
@@ -40,13 +43,13 @@ class SacnSender {
       this.ready = true;
     });
   }
-  // target = IP nody, prázdne = multicast. Sekvencia sa počíta zvlášť pre každú nodu a universe.
+  // target = IP nody (aj IP:port), prázdne = multicast. Sekvencia sa počíta zvlášť pre každú nodu a universe.
   send(universe, data, target = '') {
     if (!this.ready) return;
     const key = target + '|' + universe;
     const s = ((this.seq.get(key) || 0) + 1) & 255; this.seq.set(key, s);
     const pkt = sacnPacket(this.cid, this.name, universe, this.priority, s, data);
-    this.sock.send(pkt, this.port, target || mcast(universe), e => { if (e) this.errors++; });
+    const [h, pt] = hostPort(target, this.port); this.sock.send(pkt, pt, h || mcast(universe), e => { if (e) this.errors++; });
   }
   // E1.31: pri vypnutí 3x "stream terminated", aby noda hneď uvoľnila universe
   // list: [{ u: universe, t: IP nody alebo '' }]
@@ -58,7 +61,7 @@ class SacnSender {
       const key = (t || '') + '|' + u;
       const s = ((this.seq.get(key) || 0) + 1) & 255; this.seq.set(key, s);
       const pkt = sacnPacket(this.cid, this.name, u, this.priority, s, Buffer.alloc(0), 0x40);
-      this.sock.send(pkt, this.port, t || mcast(u), () => { if (--left === 0 && done) done(); });
+      const [h, pt] = hostPort(t, this.port); this.sock.send(pkt, pt, h || mcast(u), () => { if (--left === 0 && done) done(); });
     }
   }
   close() { try { this.sock.close(); } catch (e) { /* ignor */ } }
@@ -93,7 +96,7 @@ class ArtnetSender {
     const key = target + '|' + universe;
     const s = (this.seq.get(key) || 0) % 255 + 1; this.seq.set(key, s);
     const pkt = artDmx(pa, s, data);
-    for (const t of target ? [target] : this.bcast) this.sock.send(pkt, this.port, t, e => { if (e) this.errors++; });
+    for (const t of target ? [target] : this.bcast) { const [h, pt] = hostPort(t, this.port); this.sock.send(pkt, pt, h, e => { if (e) this.errors++; }); }
   }
   terminate(list, done) { if (done) done(); }
   close() { try { this.sock.close(); } catch (e) { /* ignor */ } }

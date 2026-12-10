@@ -51,6 +51,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .btn:hover{border-color:#50525c}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.pre.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 .pre{display:inline-flex;flex-direction:column;align-items:stretch;gap:5px;width:132px;padding:5px 5px 7px;white-space:normal;text-align:left;line-height:1.2;font-size:13px}
 .thumb{display:block;width:100%;height:30px;border-radius:4px;background:#000;image-rendering:pixelated}
 .upre{display:inline-flex}
@@ -175,7 +176,7 @@ body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,
         <div class="sec">Výstup na LED nody</div>
         <label>Protokol výstupu <select id="output"><option value="sacn">sACN (E1.31)</option><option value="artnet">Art-Net</option></select></label>
         <label>Číslovanie Art-Net <select id="artBase"><option value="1">universe 1 = Art-Net 0 (bežné)</option><option value="0">universe 1 = Art-Net 1</option></select></label>
-        <label class="full">Predvolená IP nody <input id="target" placeholder="prázdne = multicast (sACN) / broadcast (Art-Net)" inputmode="decimal"></label>
+        <label class="full">Predvolená IP nody <input id="target" placeholder="prázdne = multicast (sACN) / broadcast (Art-Net); aj IP:port"></label>
         <label>Typ pixelu <select id="mode"><option>RGBW</option><option>RGB</option></select></label>
         <label>Poradie farieb <input id="order" maxlength="4"></label>
         <label>sACN priorita <input id="priority" type="number" min="0" max="200"></label>
@@ -222,19 +223,19 @@ body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,
 
   <section class="pnl pg pg-patch" style="margin-top:14px" id="qpPanel">
     <h2>Rýchly patch</h2>
-    <p class="hint" style="margin:0 0 10px">Zadaj, koľko kusov a akých svetiel máš. Všetky sa nastavia naraz: adresy idú za sebou a keď sa universe naplní, pokračuje sa na ďalšom. Universe vstupu z Titanu sa preskočí. Potom môžeš čokoľvek upraviť v tabuľke nižšie.</p>
+    <p class="hint" style="margin:0 0 10px">Zadaj, koľko kusov a akých svetiel máš. Všetky sa nastavia naraz: adresy idú za sebou a keď sa universe naplní, pokračuje sa na ďalšom. Universe vstupu z Titanu sa preskočí. Máš svetlá na 2 nodách? Nastav prvú nodu, potom zmeň IP (aj IP:port), universe a počet a daj <b>Pridať k existujúcim</b>. Potom môžeš čokoľvek upraviť v tabuľke nižšie.</p>
     <div class="rig">
       <label>Typ svetla <select id="qpType"></select></label>
       <label>Počet kusov <input id="qpN" type="number" min="1" max="128" value="16"></label>
       <label>Pixely (lišta) <input id="qpPx" type="number" min="1" max="170" value="128"></label>
-      <label>IP nody <input id="qpIp" placeholder="predvolená" inputmode="decimal"></label>
+      <label>IP nody (aj IP:port) <input id="qpIp" placeholder="predvolená"></label>
       <label>Prvý universe <input id="qpU" type="number" min="1" max="63999" value="1"></label>
       <label>Prvá adresa <input id="qpA" type="number" min="1" max="512" value="1"></label>
       <label>Kusov na universe <input id="qpPer" type="number" min="1" max="170" placeholder="koľko sa zmestí"></label>
       <label>Rozloženie <select id="qpShape"><option value="rows">pod sebou</option><option value="cols">zvislo vedľa seba</option><option value="line">jedna čiara</option><option value="grid2">dva stĺpce</option><option value="fan">vejár</option><option value="star">hviezda</option></select></label>
     </div>
     <p class="hint" id="qpInfo"></p>
-    <div class="btns" style="margin:6px 0 0"><button class="btn pri" type="button" id="qpGo">Nastaviť všetky (nahradí fixtures)</button></div>
+    <div class="btns" style="margin:6px 0 0"><button class="btn pri" type="button" id="qpGo">Nastaviť všetky (nahradí fixtures)</button> <button class="btn" type="button" id="qpAdd">Pridať k existujúcim</button></div>
   </section>
 
   <section class="pnl pg pg-patch" style="margin-top:14px">
@@ -251,7 +252,7 @@ body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,
   <section class="pnl pg pg-patch" style="margin-top:14px" id="partPanel">
     <h2>Rozložiť časť fixtures</h2>
     <p class="hint" style="margin:0 0 10px">Vyber čísla fixtures (napr. <b>1-8</b> alebo <b>9-16</b>, aj <b>1,3,5</b>) a tvar. Ostatné fixtures sa nepohnú.
-      Takto spravíš napr. 8 v jednej čiare a ďalších 8 striedavo vyššie a nižšie alebo po 2 na stojanoch.</p>
+      Postup: zadaj <b>1-8</b>, tvar čiara a klikni. Pole sa samo prepne na <b>9-16</b>, vyber napr. po 2 na stojanoch a klikni znova.</p>
     <div class="rig">
       <label>Fixtures <input id="ptSel" placeholder="napr. 9-16"></label>
       <label>Tvar <select id="ptShape">
@@ -357,8 +358,11 @@ function renderPresets(l){PL=l;
   $('presets').innerHTML=l.builtin.map(p=>`<button class="btn pre" type="button" data-id="${esc(p.id)}"><canvas class="thumb" data-id="${esc(p.id)}" aria-hidden="true"></canvas>${esc(p.name)}</button>`).join('');
   $('upresets').innerHTML=l.user.length?l.user.map(p=>`<span class="upre"><button class="btn pre" type="button" data-id="${esc(p.id)}"><canvas class="thumb" data-id="${esc(p.id)}" aria-hidden="true"></canvas>${esc(p.name)}</button><button class="btn" type="button" data-del="${esc(p.id)}" aria-label="Zmazať ${esc(p.name)}">×</button></span>`).join(''):'<span class="hint" style="margin:0">Vlastné predvoľby: zatiaľ žiadne. Nastav fadery alebo efekt z Titanu a ulož.</span>';
   if(window.PXThumbs)PXThumbs.set([...l.builtin,...l.user]);
+  markCur(curId);
 }
-const applyPreset=id=>post('/api/presets/apply',{id}).then(r=>{if(r.values){source=r.source;values=r.values;paint()}});
+let curId='';
+function markCur(id){curId=id||'';for(const b of document.querySelectorAll('#presets .pre,#upresets .pre'))b.classList.toggle('cur',b.dataset.id===curId)}
+const applyPreset=id=>post('/api/presets/apply',{id}).then(r=>{if(r.values){source=r.source;values=r.values;markCur(id);paint()}});
 $('presets').onclick=e=>{const b=e.target.closest('[data-id]');if(b)applyPreset(b.dataset.id)};
 $('upresets').onclick=e=>{const d=e.target.closest('[data-del]');if(d){if(d.dataset.sure){fetch('/api/presets/'+encodeURIComponent(d.dataset.del),{method:'DELETE'}).then(r=>r.json()).then(renderPresets)}else{d.dataset.sure=1;d.textContent='Zmazať?';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='×'}},3000)}return}
   const b=e.target.closest('[data-id]');if(b)applyPreset(b.dataset.id)};
@@ -518,12 +522,16 @@ function ptLayout(B,kind,gap,h){const L=Math.max(...B.map(b=>b.pixels));const H=
     else if(kind==='fan'){const n=B.length,ang=n>1?200+i*140/(n-1):270,r=8,A=ang*Math.PI/180;b.angle=ang;b.x=Math.cos(A)*r;b.y=Math.sin(A)*r}})}
 function ptPlan(){const I=ptIdx();$('ptInfo').textContent=I.length?`Vybrané: ${I.length} fixtures (${I.map(i=>i+1).join(', ')}).`:'Zadaj čísla fixtures.';return I}
 $('partPanel').addEventListener('input',ptPlan);
-$('ptGo').onclick=()=>{const I=ptPlan();if(!I.length)return $('ptSel').focus();const S=new Set(I),B=I.map(i=>CFG.bars[i]),O=CFG.bars.filter((_,i)=>!S.has(i));
-  const old=bbox(B);ptLayout(B,$('ptShape').value,Math.max(0,+$('ptGap').value||0),+$('ptH').value||0);const nb=bbox(B);
-  let ax=old[0],ay=old[1];const pos=$('ptPos').value;
+function ptPlace(B,kind,gap,h,pos){const S=new Set(B),O=CFG.bars.filter(b=>!S.has(b));
+  const old=bbox(B);ptLayout(B,kind,gap,h);const nb=bbox(B);let ax=old[0],ay=old[1];
   if(O.length&&pos!=='keep'){const ob=bbox(O);if(pos==='below'){ax=ob[0];ay=ob[3]+16}else{ax=ob[2]+16;ay=ob[1]}}
-  for(const b of B){b.x+=ax-nb[0];b.y+=ay-nb[1]}
-  renderBars();draw();saveLayout(1)};
+  for(const b of B){b.x+=ax-nb[0];b.y+=ay-nb[1]}}
+$('ptGo').onclick=()=>{const I=ptPlan();if(!I.length)return $('ptSel').focus();
+  ptPlace(I.map(i=>CFG.bars[i]),$('ptShape').value,Math.max(0,+$('ptGap').value||0),+$('ptH').value||0,$('ptPos').value);
+  renderBars();draw();saveLayout(1);
+  // návrh ďalšej časti: po 1-8 ponúkne 9-16
+  const last=I[I.length-1]+1,n=I.length;if(last<CFG.bars.length){$('ptSel').value=(last+1)+'-'+Math.min(CFG.bars.length,last+n);$('ptPos').value='below';ptPlan();
+    $('ptInfo').textContent+=' Predchádzajúce sú hotové, teraz vyber tvar pre tieto a klikni znova.'}else $('ptInfo').textContent='Hotovo.'};
 
 /* záloha a obnova */
 $('restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -554,6 +562,11 @@ function qpInit(){const v=$('qpType').value;$('qpType').innerHTML=Object.entries
 $('qpPanel').addEventListener('input',qpDraw);$('qpPanel').addEventListener('change',qpDraw);
 $('qpGo').onclick=()=>{const{out}=qpPlan();if(!confirm(`Nastaviť ${out.length} fixtures? Nahradí aktuálne.`))return;
   CFG.bars=out;shape($('qpShape').value);sel=-1;selUI();renderBars();draw();saveLayout(1)};
+$('qpAdd').onclick=()=>{const{out}=qpPlan(),n0=CFG.bars.length,g0=Math.max(0,...CFG.bars.map(b=>b.group));
+  out.forEach((b,i)=>{b.name='Fixture '+(n0+i+1);b.group=g0+i+1});
+  const k={rows:'col',cols:'up',line:'line',grid2:'st2',fan:'fan'}[$('qpShape').value]||'col';
+  if(!n0){CFG.bars=out;shape($('qpShape').value)}else{CFG.bars=CFG.bars.concat(out);ptPlace(out,k,8,0,'below')}
+  sel=-1;selUI();renderBars();draw();saveLayout(1)};
 
 function groupsOf(){const m=new Map();CFG.bars.forEach(b=>{if(!m.has(b.group))m.set(b.group,[]);m.get(b.group).push(b)});return[...m.entries()].sort((a,b)=>a[0]-b[0]).map(e=>e[1])}
 const GAP=2,ROW=12;
@@ -665,6 +678,7 @@ function connect(){
   es.addEventListener('status',e=>{const s=JSON.parse(e.data);source=s.source;
     const ni=s.live&&s.live.ident;if(JSON.stringify(ni)!==JSON.stringify(ident)){ident=ni;paintIdent()}
     if(source==='dmx'||!values.length)values=s.values;
+    markCur(source==='manual'&&s.live?s.live.current:'');
     $('inDot').className='dot '+(s.inputOk?'ok':'bad');
     $('inTxt').textContent=s.inputOk?`Titan: ${s.pps} pkt/s`:(s.lastAgo===null?'Titan: žiadny signál':`Titan: ticho ${Math.round(s.lastAgo/1000)} s`);
     $('outDot').className='dot '+(s.outFps>0&&!s.sendErrors?'ok':'bad');

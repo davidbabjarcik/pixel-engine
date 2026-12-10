@@ -225,6 +225,8 @@ Hore prepni na **Patch (fixtures)**. Tam nastavuješ, aké svetlá máš:
 - **Rýchly patch**: vyber typ, počet kusov, prvý universe a adresu (prípadne koľko kusov na universe a rozloženie)
   a klikni **Nastaviť všetky**. Adresy idú za sebou, plný universe pokračuje na ďalšom a universe vstupu z Titanu
   sa preskočí.
+- **Viac nôd**: v rýchlom patchi nastav prvú nodu, potom zmeň IP nody, universe a počet a daj **Pridať k existujúcim**.
+  IP nody môže byť aj s vlastným portom, napr. `10.0.0.51:5569` (sACN aj Art-Net).
 - **Rozložiť časť fixtures**: vyber čísla (napr. `1-8`, `9-16`) a tvar: čiara, čiara striedavo vyššie/nižšie, stĺpec,
   zvislo vedľa seba, po 2 na stojanoch (aj striedavo vyššie/nižšie) alebo vejár. Ostatné fixtures sa nepohnú.
 - **Fixtures**: tabuľka, kde každé svetlo upravíš ručne (typ, IP, universe, adresa, skupina, otočenie).
