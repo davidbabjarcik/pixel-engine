@@ -1,5 +1,10 @@
 # Zmeny
 
+## 1.6.0
+- Nový typ svetla **960 LED Moving Head Strobe (52 DMX)**: 12 RGB polí ako mriežka 6 × 2 a biely pás v strede
+  s 12 segmentmi na vlastných kanáloch. Tilt (kanály 1–3) posiela Titan, Pixel Engine robí polia a biely pás.
+- Efekty idú na tomto svetle po stĺpcoch, náhľad ho kreslí ako polia s bielym pásom.
+
 ## 1.5.3
 - **K10 v efektoch po kruhoch**: K10 má pre efekty 3 bunky (stred, vnútorný a vonkajší kruh), takže chase, bloky,
   skener a vlny vyzerajú na hlave ako kruhy a cez viac hláv pokračujú. Iskry a trblietanie ostávajú po LED.

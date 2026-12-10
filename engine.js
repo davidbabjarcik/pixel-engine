@@ -241,6 +241,9 @@ const TYPES = {
   k10x: { label: 'Clay Paky B-EYE K10 Extended (78 DMX)', layout: 'custom', pixels: 19, channels: 78, colors: 'RGB', start: 22, head: 21, ring: 1, fixed: [{ ch: 11, val: 255 }, { ch: 12, val: 255 }] },
   k10w: { label: 'Clay Paky B-EYE K10 Extended RGBW (97 DMX)', layout: 'custom', pixels: 19, channels: 97, colors: 'RGBW', start: 22, head: 21, ring: 1, fixed: [{ ch: 11, val: 255 }, { ch: 12, val: 255 }] },
   k10ex: { label: 'Clay Paky B-EYE K10 Easy Extended (77 DMX)', layout: 'custom', pixels: 19, channels: 77, colors: 'RGB', start: 21, head: 20, ring: 1, fixed: [{ ch: 11, val: 255 }, { ch: 12, val: 255 }] },
+  // 960 LED Moving Head Strobe v režime 52 DMX: 1–3 tilt (z Titanu), 4–39 RGB 12 polí, 40–51 biely pás 12 segmentov, 52 reset.
+  // Polia: mriežka 6 × 2 (1–6 horný rad, 7–12 dolný, zľava), biely pás v strede. Pole i a segment W i sú jeden pixel.
+  strobe960: { label: '960 LED Moving Head Strobe (52 DMX)', layout: 'custom', pixels: 12, channels: 52, colors: 'RGB', start: 4, wStart: 40, head: 3, grid: [6, 2], fixed: [] },
   k10ew: { label: 'Clay Paky B-EYE K10 Easy Extended RGBW (96 DMX)', layout: 'custom', pixels: 19, channels: 96, colors: 'RGBW', start: 21, head: 20, ring: 1, fixed: [{ ch: 11, val: 255 }, { ch: 12, val: 255 }] },
 };
 // Vlastné typy z nastavení: { id, name, pixels, colors:'RGB'|'GRBW'…, start, channels, fixed:[{ch,val}] }
@@ -259,14 +262,24 @@ function ringPt(i) {
   const inner = i <= 6, k = inner ? i - 1 : i - 7, r = inner ? RING_R / 2 : RING_R, a = (k * (inner ? 60 : 30) - 90) * Math.PI / 180;
   return [RING_R + Math.cos(a) * r, Math.sin(a) * r];
 }
-const isRing = b => !!(TYPES[b.type] && TYPES[b.type].ring);
-// Pre efekty je kruhové svetlo 3 bunky: stred, vnútorný kruh, vonkajší kruh (chase a bloky idú po kruhoch)
+// Mriežka (960 LED strobe): polia GS od seba, riadky nad a pod bielym pásom
+const GS = 1.6;
+const TT_ = b => TYPES[b.type] || {};
+const isRing = b => !!(TT_(b).ring || TT_(b).grid); // svetlo s vlastným tvarom (kruh alebo mriežka)
+function shapePt(b, i) {
+  const g = TT_(b).grid; if (!g) return ringPt(i);
+  const col = i % g[0], row = Math.floor(i / g[0]);
+  return [col * GS, (row - (g[1] - 1) / 2) * GS * 1.3];
+}
+const shapeH = b => { const g = TT_(b).grid; return g ? (g[1] - 1) * GS * 1.3 + GS : RING_R * 2; }; // výška v rozložení
+// Pre efekty: kruh = 3 bunky (stred, vnútorný, vonkajší kruh), mriežka = stĺpce (oba rady rovnako)
 const ringCell = i => (i === 0 ? 0 : i <= 6 ? 1 : 2);
-const fxLen = b => (isRing(b) ? 3 : b.pixels);
-const barLen = b => (isRing(b) ? RING_R * 2 + 1 : b.pixels); // dĺžka v rozložení
+const fxLen = b => (TT_(b).grid ? TT_(b).grid[0] : TT_(b).ring ? 3 : b.pixels);
+const fxCell = (b, i) => { const g = TT_(b).grid, n = fxLen(b), c = g ? i % g[0] : ringCell(i); return b.reverse ? n - 1 - c : c; };
+const barLen = b => (TT_(b).grid ? (TT_(b).grid[0] - 1) * GS + 1 : TT_(b).ring ? RING_R * 2 + 1 : b.pixels); // dĺžka v rozložení
 function barPoints(b) {
   const a = b.angle * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a);
-  if (isRing(b)) return i => { const [u, v] = ringPt(i); return [b.x + cx * u - cy * v, b.y + cy * u + cx * v]; };
+  if (isRing(b)) return i => { const [u, v] = shapePt(b, i); return [b.x + cx * u - cy * v, b.y + cy * u + cx * v]; };
   return i => [b.x + cx * i, b.y + cy * i];
 }
 
@@ -316,7 +329,7 @@ function makeRenderer(cfg) {
     const k0 = run.get(b.group), rg = isRing(b); run.set(b.group, k0 + fxLen(b));
     for (let i = 0; i < b.pixels; i++, pi++) {
       LI[pi] = gIndex.get(b.group); N[pi] = gLen.get(b.group);
-      K[pi] = rg ? k0 + (b.reverse ? 2 - ringCell(i) : ringCell(i)) : k0 + i; RID[pi] = rg ? i + 1 : 0;
+      K[pi] = rg ? k0 + fxCell(b, i) : k0 + i; RID[pi] = rg ? i + 1 : 0;
       const p = pts[pi];
       U[pi] = mapping === 'x' ? (maxX > minX ? (p[0] - minX) / (maxX - minX) : 0)
         : mapping === 'y' ? (maxY > minY ? (p[1] - minY) / (maxY - minY) : 0)
@@ -325,7 +338,7 @@ function makeRenderer(cfg) {
       const slot = b.reverse && !rg ? b.pixels - 1 - i : i; // kruh: Otočiť dáta otočí poradie kruhov, nie LED
       BI[pi] = bars.indexOf(b); SL[pi] = slot; BN[pi] = b.pixels;
       if (T) { OFF[pi] = -1; WOFF[pi] = b.address - 1 + T.wBase + slot; CELL[pi] = c0 + (slot >> 1); }
-      else if (cu) { OFF[pi] = b.address - 2 + cu.start + slot * cu.colors.length; PCH[pi] = cu.colors.length; ORD[pi] = cuOrd; }
+      else if (cu) { OFF[pi] = b.address - 2 + cu.start + slot * cu.colors.length; PCH[pi] = cu.colors.length; ORD[pi] = cuOrd; if (cu.wStart) WOFF[pi] = b.address - 2 + cu.wStart + slot; }
       else if (rgbOnly) { OFF[pi] = b.address - 1 + slot * 3; PCH[pi] = 3; ORD[pi] = 1; }
       else { OFF[pi] = b.address - 1 + slot * ch; PCH[pi] = ch; }
     }
@@ -378,10 +391,11 @@ function makeRenderer(cfg) {
         const p = i * 4; preview[p] = px[0]; preview[p + 1] = px[1]; preview[p + 2] = px[2]; preview[p + 3] = px[3];
         continue;
       }
-      const pc = PCH[i];
-      if (pc === 3) { r = Math.min(1, r + w); g = Math.min(1, g + w); b = Math.min(1, b + w); w = 0; }
+      const pc = PCH[i], wo = WOFF[i];
+      if (pc === 3 && wo < 0) { r = Math.min(1, r + w); g = Math.min(1, g + w); b = Math.min(1, b + w); w = 0; }
       px[0] = q(r); px[1] = q(g); px[2] = q(b); px[3] = q(w);
       const buf = bufs[BUF[i]].data, o = OFF[i];
+      if (wo >= 0 && wo < 512) buf[wo] = px[3]; // biela na samostatnom kanáli (960 LED strobe)
       const od = orders[ORD[i]];
       if (o + pc <= 512) for (let j = 0; j < pc; j++) buf[o + j] = px[od[j]];
       const p = i * 4; preview[p] = px[0]; preview[p + 1] = px[1]; preview[p + 2] = px[2]; preview[p + 3] = px[3];
@@ -399,11 +413,11 @@ function makeRenderer(cfg) {
       const d = bufs[BUF[i]].data, p = i * 4;
       if (CELL[i] >= 0) { const C = cells[CELL[i]]; for (let m = 0; m < 3; m++) preview[p + m] = C.bot + m < 512 ? d[C.bot + m] : 0; preview[p + 3] = WOFF[i] < 512 ? d[WOFF[i]] : 0; continue; }
       const pc = PCH[i], o = OFF[i], od = orders[ORD[i]];
-      preview[p + 3] = 0;
+      preview[p + 3] = WOFF[i] >= 0 && WOFF[i] < 512 ? d[WOFF[i]] : 0;
       if (o + pc <= 512) for (let j = 0; j < pc; j++) preview[p + od[j]] = d[o + j];
     }
   };
   return render;
 }
 
-module.exports = { ringPt, isRing, barLen, SRC, TYPES, setCustomTypes, barChannels, FX, SLOT, WSM, DIRS, MAPPINGS, CHANNELS, KEY, decode, makeRenderer };
+module.exports = { ringPt, shapePt, shapeH, isRing, barLen, SRC, TYPES, setCustomTypes, barChannels, FX, SLOT, WSM, DIRS, MAPPINGS, CHANNELS, KEY, decode, makeRenderer };

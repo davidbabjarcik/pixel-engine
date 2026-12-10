@@ -615,11 +615,11 @@ function draw(){
   let pi=0;
   CFG.bars.forEach((b,bi)=>{
     ctx.save();ctx.translate(ox+b.x*s,oy+b.y*s);ctx.rotate(b.angle*Math.PI/180);
-    ctx.globalCompositeOperation='source-over';const rg=PXE.isRing(b),bh=isPxe(b)?th*3:rg?(BL(b)-1)*s:th;ctx.fillStyle=editing?'#1d1e25':'#0f1014';ctx.fillRect(-s/2-3,-bh/2-3,BL(b)*s+6,bh+6);
+    ctx.globalCompositeOperation='source-over';const rg=PXE.isRing(b),bh=isPxe(b)?th*3:rg?PXE.shapeH(b)*s:th;ctx.fillStyle=editing?'#1d1e25':'#0f1014';ctx.fillRect(-s/2-3,-bh/2-3,BL(b)*s+6,bh+6);
     if(editing&&bi===sel){ctx.strokeStyle='#ff3352';ctx.lineWidth=2;ctx.strokeRect(-s/2-5,-bh/2-5,BL(b)*s+10,bh+10)}
     ctx.globalCompositeOperation='lighter';
     if(isPxe(b)){if(px)pi=drawPxe(ctx,px,pi,b.pixels,s,th,pw);else pi+=b.pixels}
-    else if(rg){if(px)pi=drawRing(ctx,px,pi,b.pixels,s);else pi+=b.pixels}
+    else if(rg){if(px)pi=drawRing(ctx,px,pi,b.pixels,s,b);else pi+=b.pixels}
     else for(let i=0;i<b.pixels;i++,pi++){if(!px)continue;const p=pi*4,w=px[p+3];
       const r=Math.min(255,px[p]+w)|0,g=Math.min(255,px[p+1]+w*.96)|0,bl=Math.min(255,px[p+2]+w*.88)|0;if(r+g+bl<3)continue;
       ctx.fillStyle=`rgba(${r},${g},${bl},.16)`;ctx.fillRect(i*s-s*1.1,-th*1.4,s*2.2,th*2.8);
@@ -637,7 +637,7 @@ function draw(){
 function hit(mx,my){const{s,ox,oy}=view,th=Math.max(4,Math.min(16,s*2.6));
   for(let i=CFG.bars.length-1;i>=0;i--){const b=CFG.bars[i],a=b.angle*Math.PI/180,wx=(mx-ox)/s-b.x,wy=(my-oy)/s-b.y;
     const u=wx*Math.cos(a)+wy*Math.sin(a),v=-wx*Math.sin(a)+wy*Math.cos(a);
-    if(u>=-1.5&&u<=BL(b)+.5&&Math.abs(v)*s<=Math.max(PXE.isRing(b)?(BL(b)-1)*s:th,18)/2+4)return i}return-1}
+    if(u>=-1.5&&u<=BL(b)+.5&&Math.abs(v)*s<=Math.max(PXE.isRing(b)?PXE.shapeH(b)*s:th,18)/2+4)return i}return-1}
 const stage=$('stage');
 stage.addEventListener('pointerdown',e=>{if(!editing)return;const r=stage.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
   sel=hit(mx,my);selUI();renderBars();

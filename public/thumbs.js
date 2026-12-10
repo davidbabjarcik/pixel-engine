@@ -16,14 +16,20 @@ window.drawPxe = function (ctx, px, pi, n, s, th, pw) {
   return pi + n;
 };
 
-// Kruhové svetlo (Clay Paky K10): LED ako krúžky na skutočných miestach (stred, vnútorný a vonkajší kruh)
-window.drawRing = function (ctx, px, pi, n, s) {
-  const rad = Math.max(1.2, s * .5);
+// Svetlá s vlastným tvarom: K10 (LED ako krúžky v kruhoch) a 960 LED strobe (polia 6 × 2 a biely pás v strede)
+window.drawRing = function (ctx, px, pi, n, s, bar) {
+  const E = window.PXE, grid = bar && (E.TYPES[bar.type] || {}).grid, rad = Math.max(1.2, s * .5);
+  const col = (r, g, b) => (r + g + b < 3 ? '#1a1b22' : `rgb(${r | 0},${g | 0},${b | 0})`);
   for (let i = 0; i < n; i++) {
-    const p = (pi + i) * 4, w = px[p + 3], r = Math.min(255, px[p] + w) | 0, g = Math.min(255, px[p + 1] + w * .96) | 0, b = Math.min(255, px[p + 2] + w * .88) | 0;
-    const [u, v] = window.PXE.ringPt(i);
-    ctx.beginPath(); ctx.arc(u * s, v * s, rad, 0, Math.PI * 2);
-    ctx.fillStyle = r + g + b < 3 ? '#1a1b22' : `rgb(${r},${g},${b})`; ctx.fill();
+    const p = (pi + i) * 4, w = px[p + 3], [u, v] = bar ? E.shapePt(bar, i) : E.ringPt(i);
+    if (grid) {
+      ctx.fillStyle = col(px[p], px[p + 1], px[p + 2]); ctx.fillRect((u - .7) * s, (v - .6) * s, 1.4 * s, 1.2 * s);
+      const L = (grid[0] - 1) * 1.6 + 1, sw = L / n; // biely pás: n segmentov cez celú šírku
+      ctx.fillStyle = col(w, w * .96, w * .88); ctx.fillRect((i * sw - .5) * s + 1, -.18 * s, sw * s - 2, .36 * s);
+    } else {
+      const r = Math.min(255, px[p] + w), g = Math.min(255, px[p + 1] + w * .96), b = Math.min(255, px[p + 2] + w * .88);
+      ctx.beginPath(); ctx.arc(u * s, v * s, rad, 0, Math.PI * 2); ctx.fillStyle = col(r, g, b); ctx.fill();
+    }
   }
   return pi + n;
 };

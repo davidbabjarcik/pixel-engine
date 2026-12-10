@@ -12,6 +12,7 @@ const bars = Array.from({ length: 8 }, (_, i) => ({ pixels: 128, universe: i + 1
 bars.push({ type: 'pxe480', universe: 10, address: 1, group: 9, x: 0, y: 60, angle: 0 }); // Ding Yang PXE 480, 256 ch
 bars.push({ type: 'aura94', universe: 11, address: 1, group: 10, x: 0, y: 72, angle: 0 }); // Light4Me Wash Aura RGB, 94 ch
 bars.push({ type: 'k10w', universe: 11, address: 200, group: 11, x: 0, y: 84, angle: 0 }); // Clay Paky B-EYE K10 Extended RGBW, 97 ch
+bars.push({ type: 'strobe960', universe: 11, address: 300, group: 12, x: 0, y: 96, angle: 0 }); // 960 LED Moving Head Strobe, 52 ch
 bars.push({ type: 'utest', universe: 12, address: 1, group: 11, x: 0, y: 84, angle: 0 }); // vlastný typ: 4 px GRBW od kanála 3, pevné 1=255 2=7
 bars.push({ pixels: 4, universe: 13, address: 1, group: 12, x: 0, y: 96, angle: 0, src: 'titan' }); // pixely z Titanu
 bars.push({ pixels: 4, universe: 14, address: 1, group: 13, x: 0, y: 108, angle: 0, src: 'mix' }); // HTP efekt + Titan
@@ -70,7 +71,7 @@ setTimeout(async () => {
   const pok = tok && mr === 4 && mw > 0 && u15.length === 32 && fx15 > 0 && !u15.equals(u1.subarray(0, 32));
   console.log('Titan (U13):', tok, '| Mix (U14) R=200:', mr, 'W:', mw, '| vlastný efekt (U15):', fx15);
   console.log('universy:', us.join(','), '| dĺžka U1:', u1.length, '| W súčet:', w, '| RGB súčet:', rgb, '| info OK:', st.includes('"channels"'));
-  const ok = !fail && us.join(',') === '1,2,3,4,5,6,7,8,10,11,12,13,14,15' && cok && pok && u11.length === 296 && k10ok && argb > 0 && aend === 0 && u10.length === 256 && pw > 0 && prgb === 0 && u1.length === 512 && w > 0 && rgb === 0 && st.includes('"channels"') && st.includes('"version":"1.5.3"');
+  const ok = !fail && us.join(',') === '1,2,3,4,5,6,7,8,10,11,12,13,14,15' && cok && pok && u11.length === 352 && u11.subarray(302, 338).some(x => x > 0) && u11[351] === 0 && k10ok && argb > 0 && aend === 0 && u10.length === 256 && pw > 0 && prgb === 0 && u1.length === 512 && w > 0 && rgb === 0 && st.includes('"channels"') && st.includes('"version":"1.6.0"');
   srv.kill('SIGINT'); rx.close(); tx.close();
   artTest(aok => {
     console.log(ok && aok ? 'TEST OK' : 'TEST ZLYHAL ' + fail + (aok ? '' : ' Art-Net'));

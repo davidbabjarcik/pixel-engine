@@ -37,7 +37,7 @@
 - **Ovládanie z Titanu** cez jednu 30-kanálovú fixture, alebo **úplne bez pultu** z počítača, iPadu či mobilu
   (s povoľovaním zariadení a QR kódom).
 - **Rozloženie líšt** ťahaním myšou: vejár, hviezda, had, stĺpce. Efekt ide po skupinách alebo cez celý priestor.
-- **Svetlá**: obyčajné RGB/RGBW lišty, Ding Yang **PXE 480** (256 DMX), Light4Me **Wash Aura RGB** (94 DMX), Clay Paky **B-EYE K10** a K10 Easy (Extended a Extended RGBW).
+- **Svetlá**: obyčajné RGB/RGBW lišty, Ding Yang **PXE 480** (256 DMX), Light4Me **Wash Aura RGB** (94 DMX), Clay Paky **B-EYE K10** a K10 Easy (Extended a Extended RGBW), **960 LED Moving Head Strobe** (52 DMX).
   **Nájsť** a **Test** ukážu, ktoré svetlo je ktoré a kde má pixel 1.
 - **Show**: prelínanie, Auto striedanie podľa tempa, Tap tempo, Blinder, Strobo a W strobo kým držíš, Blackout.
 
@@ -331,6 +331,19 @@ Svetlo prepni v menu (CHANNEL MODE) na **Extended** alebo **Extended RGBW** a v 
   Bez signálu z Titanu hlavica drží poslednú polohu.
 - Strobe (kanál 11) drží Pixel Engine na 255 (open) a Dimmer (12) na 255, jas ide z Dimmera Pixel Engine.
 - Over pred show: tabuľky sú z Clay Paky User Guide, na reálnom svetle zatiaľ neodskúšané.
+
+### 960 LED Moving Head Strobe (52 DMX)
+
+Svetlo prepni na **52 Channel mode** a v stĺpci **Typ** vyber **960 LED Moving Head Strobe (52 DMX)**.
+
+- Kanály 1–3 (Tilt, Tilt fine, Tilt speed) **ovláda Titan**: patchni svetlo v Titane v 52-kanálovom móde na rovnaký
+  universe a adresu a posielaj ho na počítač s Pixel Engine. Bez signálu z Titanu hlavica drží poslednú polohu.
+- Kanály 4–39: 12 RGB polí, Pixel Engine ich berie ako mriežku 6 × 2 (1–6 horný rad, 7–12 dolný, zľava doprava).
+  Efekty idú po stĺpcoch, oba rady rovnako; iskry a trblietanie sú po poliach.
+- Kanály 40–51: biely pás v strede, 12 segmentov. Ide doň W z efektu (iskry, W strobo, blinder, W z farby).
+- Kanál 52 (Reset) ostáva 0.
+- Poradie polí v mriežke nie je v manuáli, over ho testom svetla na stránke Patch (pixel 1 červený, posledný modrý).
+  Ak ide zle, napíš, upravím ho.
 
 ### Vlastné typy svetiel
 
