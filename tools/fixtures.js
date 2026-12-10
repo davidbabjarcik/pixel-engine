@@ -1,5 +1,5 @@
 'use strict';
-// Vygeneruje riadiacu fixture Pixel Engine (26 kanálov) pre pulty: Avolites .d4, grandMA2 .xml, GDTF (grandMA3 a iné), QLC+ .qxf.
+// Vygeneruje riadiacu fixture Pixel Engine (27 kanálov) pre pulty: Avolites .d4, grandMA2 .xml, GDTF (grandMA3 a iné), QLC+ .qxf.
 // Zdroj kanálov je engine.js, takže po zmene personality stačí spustiť znova: node tools/fixtures.js  → priečinok fixtures/
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const E = require('../engine');
@@ -8,7 +8,7 @@ const OUT = path.join(__dirname, '..', 'fixtures');
 
 const MAKER = 'Pixel Engine', NAME = 'Pixel Engine', SHORT = 'PixelEng', MODE = `${E.CHANNELS.length}ch`;
 const FX_EN = ['Chase', 'Wave', 'Rainbow', 'Sparkle', 'Fire', 'Meteor', 'Blocks', 'Plasma', 'Crossfade',
-  'Shooting star', 'Star rain', 'Pulse', 'Random colours', 'Comet'];
+  'Shooting star', 'Star rain', 'Pulse', 'Random colours', 'Comet', 'Snowfall', 'Garland'];
 const DIR_EN = ['Left to right', 'Right to left', 'Centre out', 'Outside in'];
 const WSM_EN = ['Off', 'Sync', 'Random pixels', 'Random segments', 'Random bars'];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -42,6 +42,7 @@ const SPEC = {
   wsm: { en: 'W strobe mode', grp: 'E', d4: 'W_Strobe_Mode', wheel: 30, ma: ['WSTROBEMODE', 'CONTROL', 'CONTROL'], gdtf: 'Effects3', geo: 'Base', qlc: ['Effect'], sets: WSM_EN.map((n, i) => [i * 51, i === 4 ? 255 : i * 51 + 50, n]) },
   wsr: { en: 'W strobe speed', grp: 'E', d4: 'W_Strobe_Speed', wheel: 31, ma: ['WSTROBESPEED', 'CONTROL', 'CONTROL'], gdtf: 'Effects3Rate', geo: 'Base', qlc: ['Speed'], sets: [[0, 255, '1-25 Hz']] },
   wsi: { en: 'W strobe intensity', grp: 'E', d4: 'W_Strobe_Intensity', wheel: 32, ma: ['WSTROBEINT', 'CONTROL', 'CONTROL'], gdtf: 'Effects3Adjust1', geo: 'Base', qlc: ['Effect'] },
+  src: { en: 'Source', grp: 'E', d4: 'Source', wheel: 34, ma: ['SOURCE', 'CONTROL', 'CONTROL'], gdtf: 'Effects4', geo: 'Base', qlc: ['Effect'], sets: [[0, 63, 'Per patch'], [64, 127, 'All effect'], [128, 191, 'All Titan'], [192, 255, 'All mix']] },
   wsd: { en: 'W random density', grp: 'E', d4: 'W_Random_Density', wheel: 33, ma: ['WRANDOMDENS', 'CONTROL', 'CONTROL'], gdtf: 'Effects3Adjust2', geo: 'Base', qlc: ['Effect'] },
 };
 const CH = E.CHANNELS.map((c, i) => {
@@ -235,7 +236,7 @@ function csv() {
   return 'Channel;Name;Default;Ranges\n' + CH.map(c => `${c.n};${c.en};${c.def};${c.sets.map(([a, b, n]) => `${a}-${b} ${n}`).join(', ')}`).join('\n') + '\n';
 }
 
-// FreeStyler .fxt: riadkový textový formát (CRLF), poradie riadkov podľa 26-kanálových fixtúr z knižnice FreeStyleru
+// FreeStyler .fxt: riadkový textový formát (CRLF), poradie riadkov podľa fixtúr z knižnice FreeStyleru
 // (bez RGB miešania, bez makier; blok 13 riadkov za názvami: 1 = kanál shutter, 5 = kanál dimmer).
 const NL = String.fromCharCode(13, 10);
 function fxt() {
@@ -256,8 +257,8 @@ function build() {
   fs.mkdirSync(OUT, { recursive: true });
   const files = {
     'Pixel_Engine_Pixel_Engine.d4': d4(),
-    'pixel_engine@pixel_engine@26ch.xml': ma2(),
-    'Pixel_Engine@Pixel_Engine@26ch.gdtf': zip([['description.xml', gdtfXml()]]),
+    [`pixel_engine@pixel_engine@${MODE}.xml`]: ma2(),
+    [`Pixel_Engine@Pixel_Engine@${MODE}.gdtf`]: zip([['description.xml', gdtfXml()]]),
     'Pixel-Engine-Pixel-Engine.qxf': qxf(),
     'Pixel_Engine_kanaly.csv': csv(),
     'Pixel Engine.fxt': fxt(),

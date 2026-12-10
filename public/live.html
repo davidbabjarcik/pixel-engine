@@ -119,6 +119,7 @@ select{min-height:48px;font:600 16px inherit;font-family:inherit;background:var(
     <button class="b t-auto" type="button" id="nxt">Ďalšia</button>
     <select class="t-auto" id="fade" aria-label="Prelínanie"><option value="0">prelínanie 0 s</option><option value="0.5">0,5 s</option><option value="1">1 s</option><option value="2">2 s</option><option value="4">4 s</option><option value="8">8 s</option></select>
     <span class="sp"></span>
+    <select class="t-auto" id="srcAll" aria-label="Zdroj pre všetky svetlá" title="Kto riadi svetlá: Pixel Engine, Titan, alebo svetlejšie z oboch"><option value="0">zdroj: podľa Patchu</option><option value="96">zdroj: všetko Efekt</option><option value="160">zdroj: všetko Titan</option><option value="224">zdroj: všetko Mix</option></select>
     <button class="b bo" type="button" id="bo" aria-pressed="false">Blackout</button>
     <a class="b t-auto link" href="/">Nastavenia</a>
   </div>
@@ -233,6 +234,7 @@ $('nxt').onclick=()=>post('/api/live/next').then(l=>{live=l;paintAll()});
 $('fade').onchange=e=>setLive({fadeTime:+e.target.value});
 $('lock').onclick=()=>setLive({tempoLock:!live.tempoLock});
 $('bo').onclick=()=>setLive({blackout:!live.blackout});
+$('srcAll').onchange=e=>{const v=+e.target.value,go=()=>{values[K.src]=v;send(K.src,v)};if(source!=='manual')take().then(go);else go()};
 const take=()=>post('/api/source',{source:'manual',copy:true}).then(r=>{source=r.source;values=r.values;paintAll()});
 $('take').onclick=take;
 /* tempo z mikrofónu / MIDI clock */
@@ -267,6 +269,7 @@ const placeHolds=()=>{const h=$('holds');if(phone.matches){if(h.parentNode!==$('
 phone.addEventListener('change',placeHolds);placeHolds();
 
 function paintAll(){
+  if(live&&document.activeElement!==$('srcAll'))$('srcAll').value={patch:0,fx:96,titan:160,mix:224}[live.srcAll]||0;
   if(!live)return;
   const cp=PRE&&[...PRE.builtin,...PRE.user].find(p=>p.id===live.current);$('curTxt').textContent=source!=='manual'?'Titan':cp?cp.name:'vlastné';
   $('bpm').textContent=live.bpm;

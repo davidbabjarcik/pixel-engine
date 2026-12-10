@@ -65,22 +65,22 @@ const onData = data => core.setDmx(data, cfg().ctrlAddress);
 
 // pixely z Titanu pre svetlá v režime Titan / Mix: posledné dáta každého vstupného universa
 const passBuf = new Map();
-const passSet = c => new Set(c.bars.filter(b => b.src !== 'fx').map(b => b.universe + c.passOffset).filter(u => u > 0 && u !== c.ctrlUniverse));
+const passSet = c => new Set(c.bars.map(b => b.universe + c.passOffset).filter(u => u > 0 && u !== c.ctrlUniverse)); // všetky: zdroj sa dá prepnúť aj kanálom
 const netChanged = (a, b) => NET_KEYS.some(k => a[k] !== b[k]) || [...passSet(a)].join() !== [...passSet(b)].join();
 const onExtra = (u, d) => {
   let e = passBuf.get(u); if (!e) passBuf.set(u, e = { data: new Uint8Array(512), t: 0 });
   e.data.fill(0); e.data.set(d.subarray(0, 512)); e.t = Date.now();
 };
-core.setPass(out => {
-  const c = cfg(); if (!c.bars.some(b => b.src !== 'fx')) return;
-  const now = Date.now(), ch = c.mode === 'RGB' ? 3 : 4;
-  for (const b of c.bars) {
-    if (b.src === 'fx') continue;
+core.setPass((out, eff) => {
+  const c = cfg(), now = Date.now(), ch = c.mode === 'RGB' ? 3 : 4;
+  for (let bi = 0; bi < c.bars.length; bi++) {
+    const b = c.bars[bi], src = eff[bi];
+    if (src === 'fx') continue;
     const pk = out.packets.find(p => p.universe === b.universe && p.target === (b.target || c.target || ''));
     if (!pk) continue;
-    const e = passBuf.get(b.universe + c.passOffset), src = e && now - e.t < 3000 ? e.data : null; // bez signálu 3 s = tma
+    const e = passBuf.get(b.universe + c.passOffset), d = e && now - e.t < 3000 ? e.data : null; // bez signálu 3 s = tma
     const a0 = b.address - 1, n = Math.min(pk.data.length - a0, E.barChannels(b, ch));
-    for (let i = 0; i < n; i++) { const v = src ? src[a0 + i] : 0; pk.data[a0 + i] = b.src === 'titan' ? v : Math.max(pk.data[a0 + i], v); }
+    for (let i = 0; i < n; i++) { const v = d ? d[a0 + i] : 0; pk.data[a0 + i] = src === 'titan' ? v : Math.max(pk.data[a0 + i], v); }
   }
 });
 

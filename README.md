@@ -34,7 +34,7 @@
 
 - **Efekty**: kométa, padajúca hviezda, hviezdny dážď, dúha, oheň, plazma, bloky, pulz, W strobo a ďalšie,
   každý so živým náhľadom. Vlastné predvoľby uložíš jedným ťuknutím.
-- **Ovládanie z Titanu** cez jednu 26-kanálovú fixture, alebo **úplne bez pultu** z počítača, iPadu či mobilu
+- **Ovládanie z Titanu** cez jednu 27-kanálovú fixture, alebo **úplne bez pultu** z počítača, iPadu či mobilu
   (s povoľovaním zariadení a QR kódom).
 - **Rozloženie líšt** ťahaním myšou: vejár, hviezda, had, stĺpce. Efekt ide po skupinách alebo cez celý priestor.
 - **Svetlá**: obyčajné RGB/RGBW lišty, Ding Yang **PXE 480** (256 DMX), Light4Me **Wash Aura RGB** (94 DMX).
@@ -116,15 +116,15 @@ podľa toho zistíš, aké číslo universe Titan naozaj posiela (pri Art-Nete b
 
 ### Fixtúry pre iné pulty
 
-V priečinku [`fixtures/`](fixtures/) (a v aplikácii v Nastaveniach) sú hotové súbory pre 26-kanálovú fixtúru:
+V priečinku [`fixtures/`](fixtures/) (a v aplikácii v Nastaveniach) sú hotové súbory pre 27-kanálovú fixtúru:
 
 | Pult | Súbor | Import |
 |---|---|---|
 | Avolites Titan | `Pixel_Engine_Pixel_Engine.d4` | priečinok s personalitami, potom Patch |
-| grandMA3 (a iné s GDTF) | `Pixel_Engine@Pixel_Engine@26ch.gdtf` | Patch, Import, súbor z USB (`gma3_library/fixturetypes`) |
-| grandMA2 | `pixel_engine@pixel_engine@26ch.xml` | skopíruj do `gma2/library` na USB, v Patch: Import Fixture Type |
+| grandMA3 (a iné s GDTF) | `Pixel_Engine@Pixel_Engine@27ch.gdtf` | Patch, Import, súbor z USB (`gma3_library/fixturetypes`) |
+| grandMA2 | `pixel_engine@pixel_engine@27ch.xml` | skopíruj do `gma2/library` na USB, v Patch: Import Fixture Type |
 | QLC+ | `Pixel-Engine-Pixel-Engine.qxf` | Fixture Editor ho otvorí, alebo ho daj do priečinka používateľských fixtúr |
-| ChamSys MagicQ | `Pixel_Engine@Pixel_Engine@26ch.gdtf` + `Pixel_Engine_MagicQ_rozsahy.csv` | GDTF vyber v File Manageri (Setup), MagicQ z neho spraví head; rozsahy doplníš v Head Editore cez Import Ranges |
+| ChamSys MagicQ | `Pixel_Engine@Pixel_Engine@27ch.gdtf` + `Pixel_Engine_MagicQ_rozsahy.csv` | GDTF vyber v File Manageri (Setup), MagicQ z neho spraví head; rozsahy doplníš v Head Editore cez Import Ranges |
 | FreeStyler | `Pixel Engine.fxt` | skopíruj do priečinka `Fixtures` vo FreeStyleri, v Add Fixture ho nájdeš pod Pixel Engine |
 | Sunlite a iné | `Pixel_Engine_kanaly.csv` | tabuľka kanálov a hodnôt na vytvorenie fixtúry v ich editore |
 
@@ -140,7 +140,7 @@ Súbory generuje `node tools/fixtures.js`. Na reálnom pulte ich over pred show.
 | 4 | Master B | 0–255 |
 | 5 | Master W | 0–255 |
 | 6 | Strobo celé | 0 vyp., 1–255 = 1–19 Hz |
-| 7 | Efekt | 0–15 Chase, 16–31 Vlna, 32–47 Dúha, 48–63 Iskry, 64–79 Oheň, 80–95 Meteor, 96–111 Bloky, 112–127 Plazma, 128–143 Prelínanie, 144–159 Padajúca hviezda, 160–175 Hviezdny dážď, 176–191 Pulz, 192–207 Náhodné farby, 208–255 Kométa |
+| 7 | Efekt | 0–15 Chase, 16–31 Vlna, 32–47 Dúha, 48–63 Iskry, 64–79 Oheň, 80–95 Meteor, 96–111 Bloky, 112–127 Plazma, 128–143 Prelínanie, 144–159 Padajúca hviezda, 160–175 Hviezdny dážď, 176–191 Pulz, 192–207 Náhodné farby, 208–223 Kométa, 224–239 Sneženie, 240–255 Girlanda |
 | 8 | Tempo | 0–255 = 10–240 BPM (1 cyklus = 1 takt) |
 | 9 | Veľkosť | 0–255 |
 | 10 | Fáza medzi skupinami | 0–255 = 0–360° |
@@ -156,6 +156,10 @@ Súbory generuje `node tools/fixtures.js`. Na reálnom pulte ich over pred show.
 | 24 | W strobo rýchlosť | 0–255 = 1–25 Hz |
 | 25 | W strobo intenzita | 0–255 |
 | 26 | W random hustota | 0–255 |
+| 27 | Zdroj | 0–63 podľa stĺpca Zdroj v Patchi, 64–127 všetko Efekt, 128–191 všetko Titan, 192–255 všetko Mix |
+
+**Kanál 27 (od verzie 1.2):** ak máš v Titane ešte starú 26-kanálovú fixtúru, nahraj novú. Kým to neurobíš,
+kanál 27 číta to, čo je v Titane patchnuté hneď za ňou (ak tam nič nie je, je 0 = podľa Patchu).
 
 Tip: v Titane si sprav palety na efekty a W strobo režimy, mastre R G B W a Blinder daj na fadery,
 Blinder aj na flash tlačidlo.

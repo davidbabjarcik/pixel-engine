@@ -1,5 +1,13 @@
 # Zmeny
 
+## 1.2.0
+- **Kanál 27 Zdroj** v riadiacej fixtúre: prepne všetky svetlá naraz na Efekt, Titan alebo Mix priamo z Titanu
+  (0–63 = podľa Patchu). Fixtúry pre pulty sú pregenerované na 27 kanálov.
+- **Prepínač zdroja na ovládacom pulte** (aj na mobile v záložke Auto a tempo): podľa Patchu / všetko Efekt /
+  všetko Titan / všetko Mix.
+- **Vianočné efekty**: nové efekty **Sneženie** a **Girlanda** a 14 vianočných predvolieb (sneženie, girlandy,
+  cukrová palička, červeno-zelená vlna, zlaté hviezdičky, mrazivé iskry, sviečky…). Spolu 71 predvolieb.
+
 ## 1.1.0
 - **30 nových predvolieb** (spolu 57): techno chase, skener, majáky, vlny (západ slnka, oceán, limetka),
   rýchla dúha, dúha v blokoch, zlaté a ružové iskry, uhlíky, meteory, šachovnica, plazma oceán a láva,

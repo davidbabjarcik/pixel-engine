@@ -80,6 +80,8 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
       const a = Uint8Array.from(src); PB.applyTo(p, a); a[K.bpm] = src[K.bpm]; return a;
     });
   }
+  // zdroj každého svetla: kanál Zdroj (všetko Efekt / Titan / Mix) prebije stĺpec Zdroj z Patchu
+  const srcNow = () => { const o = E.SRC[(active()[K.src] || 0) >> 6]; return cfg.bars.map(b => o || b.src); };
   let clock = 0; // doby od štartu; tempo mení rýchlosť, nie fázu
   const rnd = (r, src, time) => r(src, time, null, altFor(src), clock);
 
@@ -110,9 +112,10 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
     } else {
       out = rnd(rB, withHolds(active(), wB), time);
     }
-    if (pass && cfg.bars.some(b => b.src !== 'fx')) {
-      pass(out);
-      rB.readBack(new Set(cfg.bars.map((b, i) => (b.src !== 'fx' ? i : -1)).filter(i => i >= 0))); // náhľad = to, čo naozaj ide von
+    const eff = srcNow();
+    if (pass && eff.some(s => s !== 'fx')) {
+      pass(out, eff);
+      rB.readBack(new Set(eff.map((s, i) => (s !== 'fx' ? i : -1)).filter(i => i >= 0))); // náhľad = to, čo naozaj ide von
     }
     if (blackout) { for (const p of out.packets) p.data.fill(0); out.preview.fill(0); }
     return out;
@@ -120,7 +123,7 @@ function createCore({ cfg, presets, onCfg = () => {}, onState = () => {}, state0
 
   function live() {
     return {
-      tempoLock: cfg.tempoLock, blackout, holds: { blind: !!held('blind'), strobe: !!held('strobe'), wsync: !!held('wsync') }, fadeTime: cfg.fadeTime, playlist: cfg.playlist, favs: cfg.favs, current,
+      tempoLock: cfg.tempoLock, blackout, holds: { blind: !!held('blind'), strobe: !!held('strobe'), wsync: !!held('wsync') }, fadeTime: cfg.fadeTime, playlist: cfg.playlist, favs: cfg.favs, current, srcAll: E.SRC[(active()[K.src] || 0) >> 6] || 'patch',
       ident: ident ? { bar: ident.bar, mode: ident.mode } : null, fading: !!fade, bpm: Math.round(bpmNow(active())), ext: extOn() ? ext.src : '', beat: Math.floor(beats), bars: cfg.playlist.bars,
     };
   }

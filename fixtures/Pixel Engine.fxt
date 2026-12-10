@@ -1,8 +1,8 @@
 Pixel Engine
 Comments:
-"Pixel Engine 26ch v0.14.1 effect control"
+"Pixel Engine 27ch v1.2.0 effect control"
 Pixel Engine
-26
+27
 
 
 megapanel.gif
@@ -40,6 +40,7 @@ W strobe mode
 W strobe speed
 W strobe intensity
 W random density
+Source
 
 
 
@@ -78,6 +79,7 @@ Macros
 
 
 
+0
 0
 0
 0

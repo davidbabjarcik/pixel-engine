@@ -70,10 +70,25 @@ const BUILTIN = [
   P('Pulz striedavý', { fx: FX(11), size: 120, phase: 128, bpm: BPM(128) }, '#00ffcc', '#000000'),
   P('Náhodné farby pomaly', { fx: FX(12), size: 140, bpm: BPM(40) }, '#ffffff', '#000000'),
   P('Kométa ružová', { fx: FX(13), size: 100, phase: 30, bpm: BPM(80) }, '#ff2fa8', '#5a00ff'),
+  // 1.2: Vianoce
+  P('Sneženie', { fx: FX(14), size: 80, phase: 30, bpm: BPM(40) }, '#ffffff', '#000814'),
+  P('Sneženie na modrej', { fx: FX(14), size: 60, phase: 50, bpm: BPM(30) }, '#ffffff', '#001a55'),
+  P('Sneh a zlaté iskry', { fx: FX(14), size: 100, phase: 40, spark: 50, bpm: BPM(45) }, '#ffffff', '#1a0d00'),
+  P('Vianočná girlanda', { fx: FX(15), size: 40, bpm: BPM(60) }, '#ff0000', '#00c020'),
+  P('Girlanda hustá', { fx: FX(15), size: 10, bpm: BPM(80) }, '#ff0000', '#00c020'),
+  P('Girlanda teplá biela', { fx: FX(15), size: 25, wx: 120, bpm: BPM(40) }, '#ffb060', '#ff7020'),
+  P('Cukrová palička', { fx: FX(6), size: 50, phase: 64, wx: 255, bpm: BPM(90) }, '#ff0000', '#ffffff'),
+  P('Červeno-zelená vlna', { fx: FX(1), size: 110, phase: 40, bpm: BPM(60) }, '#ff0000', '#00b020'),
+  P('Vianočné prelínanie', { fx: FX(8), size: 120, phase: 64, bpm: BPM(30) }, '#ff0000', '#00a020'),
+  P('Zlaté hviezdičky', { fx: FX(3), size: 50, spark: 40 }, '#ffcc55', '#002010'),
+  P('Mrazivé iskry', { fx: FX(3), size: 60, spark: 80 }, '#ffffff', '#003a6b'),
+  P('Zlaté padajúce hviezdy', { fx: FX(9), size: 100, phase: 40, bpm: BPM(60) }, '#ffb000', '#ff3000'),
+  P('Vianočná kométa', { fx: FX(13), size: 100, phase: 30, bpm: BPM(70) }, '#ff0000', '#00ff40'),
+  P('Sviečky', { fx: FX(4), size: 40, phase: 90, wx: 80, bpm: BPM(40) }, '#ff8a00', '#200800'),
 ].map((p, i) => ({ id: 'b' + i, builtin: true, ...p }));
 
 // kanály, ktoré predvoľba nemení
-const KEEP = new Set(['dim', 'mR', 'mG', 'mB', 'mW', 'blind']);
+const KEEP = new Set(['dim', 'mR', 'mG', 'mB', 'mW', 'blind', 'src']);
 
 function clean(v) { const o = {}; for (const [k, x] of Object.entries(v)) if (k in KEY && !KEEP.has(k)) o[k] = Math.max(0, Math.min(255, x | 0)); return o; }
 function applyTo(p, arr) { for (const [k, v] of Object.entries(p.values)) if (k in KEY && !KEEP.has(k)) arr[KEY[k]] = Math.max(0, Math.min(255, v | 0)); }

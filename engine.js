@@ -1,8 +1,8 @@
 'use strict';
-// Efektový engine: z 26 DMX kanálov (riadiaca fixture v Titane) počíta RGBW pre všetky lišty podľa rozloženia.
+// Efektový engine: z 27 DMX kanálov (riadiaca fixture v Titane) počíta RGBW pre všetky lišty podľa rozloženia.
 
 const FX = ['Chase', 'Vlna', 'Dúha', 'Iskry', 'Oheň', 'Meteor', 'Bloky', 'Plazma', 'Prelínanie',
-  'Padajúca hviezda', 'Hviezdny dážď', 'Pulz', 'Náhodné farby', 'Kométa'];
+  'Padajúca hviezda', 'Hviezdny dážď', 'Pulz', 'Náhodné farby', 'Kométa', 'Sneženie', 'Girlanda'];
 const SLOT = 16; // 16 DMX hodnôt na efekt, miesto na 16 efektov bez zmeny personality
 const WSM = ['Vypnuté', 'Sync', 'Random pixely', 'Random segmenty', 'Random lišty'];
 const DIRS = ['Zľava doprava', 'Sprava doľava', 'Od stredu von', 'Zvonku do stredu'];
@@ -35,7 +35,9 @@ const CHANNELS = [
   { k: 'wsr', n: 'W strobo rýchlosť', r: '0–255 = 1–25 Hz', d: 110 },
   { k: 'wsi', n: 'W strobo intenzita', r: '0–255', d: 255 },
   { k: 'wsd', n: 'W random hustota', r: '0–255', d: 50 },
+  { k: 'src', n: 'Zdroj', r: '0–63 podľa Patchu, 64–127 všetko Efekt, 128–191 všetko Titan, 192–255 všetko Mix', d: 0 },
 ];
+const SRC = ['', 'fx', 'titan', 'mix']; // kanál Zdroj (po 64): '' = podľa stĺpca Zdroj v Patchi
 const KEY = Object.fromEntries(CHANNELS.map((c, i) => [c.k, i]));
 
 const fract = x => x - Math.floor(x);
@@ -61,6 +63,7 @@ function decode(v) {
     spark: g(19) / 255, wx: g(20) / 255, blind: g(21) / 255,
     wsm: Math.min(4, Math.floor(g(22) / 51)),
     wsr: g(23) / 255, wsi: g(24) / 255, wsd: g(25) / 255,
+    src: SRC[g(26) >> 6],
   };
 }
 
@@ -147,6 +150,18 @@ function pixel(S, x, hid, li, du, T, t, time) {
     }
     case 11: { v = Math.exp(-fract(t * 4) * (2 + (1 - sz) * 10)); c = mix(C2, C1, v); break; }
     case 13: { const o = [0, 0, 0, 0]; comet(xx, hid, li, t, .1 + sz * .85, dux, time, C1, C2, o); c = [o[0], o[1], o[2]]; break; }
+    case 14: { // Sneženie: vločky (farba 1 + W) padajú v smere a trblietajú sa na pozadí farby 2
+      const cw = .03 + sz * .12, y = xx - t * (1 + sz), cell = Math.floor(y / cw), f = y / cw - cell;
+      const d = Math.abs(f - (.2 + .6 * hash(cell, li + 3))) * cw / Math.max(dux, .002);
+      v = hash(cell, li + 7) < .45 ? Math.max(0, 1 - d / 1.5) * (.65 + .35 * Math.sin(time * 5 + cell * 2.3)) : 0;
+      c = mix(C2, C1, v); w = v * .6; break;
+    }
+    case 15: { // Girlanda: žiarovky každých pár pixelov vo farbách 1, zlatá, 2, modrá; pomaly blikajú
+      const sp = 2 + Math.floor(sz * 10), px = Math.round(xx / Math.max(dux, 1e-4)), bulb = Math.floor(px / sp);
+      if (px % sp) { c = [0, 0, 0]; break; }
+      const pal = [C1, [1, .55, .05], C2, [.1, .3, 1]], k = .35 + .65 * (.5 + .5 * Math.sin(2 * Math.PI * (T * .25 + hash(bulb, li))));
+      const b = pal[(bulb + li) % 4]; c = [b[0] * k, b[1] * k, b[2] * k]; break;
+    }
     default: { // náhodné farby po segmentoch, zmena každú dobu
       const sg = Math.floor(xx / (sz * .5 + .02)), sl = Math.floor(t * 4);
       c = hsv(hash(sg + li * 17.3, sl * 1.71), .9 + .1 * hash(sg, sl), 1);
@@ -329,4 +344,4 @@ function makeRenderer(cfg) {
   return render;
 }
 
-module.exports = { TYPES, setCustomTypes, barChannels, FX, SLOT, WSM, DIRS, MAPPINGS, CHANNELS, KEY, decode, makeRenderer };
+module.exports = { SRC, TYPES, setCustomTypes, barChannels, FX, SLOT, WSM, DIRS, MAPPINGS, CHANNELS, KEY, decode, makeRenderer };

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Fixture Name="Pixel Engine" ShortName="PixelEng" Company="Pixel Engine" Version="1">
-  <History Date="06-12-26" Author="Pixel Engine 0.14.1" Comment="Riadiaca fixture Pixel Engine, 26 kanalov" Version="1" />
+  <History Date="10-12-26" Author="Pixel Engine 1.2.0" Comment="Riadiaca fixture Pixel Engine, 27 kanalov" Version="1" />
   <Manual Filename="" Summary="" />
   <Control>
     <Attribute ID="Dimmer" Name="Dimmer" Description="" Group="I">
@@ -43,7 +43,9 @@
       <Function ID="11" Name="Star rain" Display="'Star rain'" Dmx="160~175" />
       <Function ID="12" Name="Pulse" Display="'Pulse'" Dmx="176~191" />
       <Function ID="13" Name="Random colours" Display="'Random colours'" Dmx="192~207" />
-      <Function ID="14" Name="Comet" Display="'Comet'" Dmx="208~255" />
+      <Function ID="14" Name="Comet" Display="'Comet'" Dmx="208~223" />
+      <Function ID="15" Name="Snowfall" Display="'Snowfall'" Dmx="224~239" />
+      <Function ID="16" Name="Garland" Display="'Garland'" Dmx="240~255" />
     </Attribute>
     <Attribute ID="Effect_Speed" Name="Tempo" Description="" Group="E">
       <Locate Locate="1" PowerOn="1" />
@@ -135,8 +137,15 @@
       <Locate Locate="1:20" PowerOn="1:20" />
       <Function ID="1" Name="W random density" Display="'%.1f%%',0.0~100.0" Dmx="0~255" />
     </Attribute>
+    <Attribute ID="Source" Name="Source" Description="" Group="E">
+      <Locate Locate="1" PowerOn="1" />
+      <Function ID="1" Name="Per patch" Display="'Per patch'" Dmx="0~63" />
+      <Function ID="2" Name="All effect" Display="'All effect'" Dmx="64~127" />
+      <Function ID="3" Name="All Titan" Display="'All Titan'" Dmx="128~191" />
+      <Function ID="4" Name="All mix" Display="'All mix'" Dmx="192~255" />
+    </Attribute>
   </Control>
-  <Mode Name="26ch" Channels="26" Id="a922b3ab-ed71-59d4-a7ca-eeb8e88cefa0">
+  <Mode Name="27ch" Channels="27" Id="a922b3ab-ed71-59d4-a7ca-eeb8e88cefa0">
     <Import PearlRef="" DiamondRef="" WysiwygRef="" />
     <Physical>
       <Bulb Type="LED" Lumens="" ColourTemp="" />
@@ -172,6 +181,7 @@
       <Attribute ID="W_Strobe_Speed" ChannelOffset="24" Wheel="31" />
       <Attribute ID="W_Strobe_Intensity" ChannelOffset="25" Wheel="32" />
       <Attribute ID="W_Random_Density" ChannelOffset="26" Wheel="33" />
+      <Attribute ID="Source" ChannelOffset="27" Wheel="34" />
     </Include>
   </Mode>
 </Fixture>
