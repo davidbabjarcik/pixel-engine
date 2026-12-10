@@ -9,7 +9,7 @@ const OUT = path.join(__dirname, '..', 'fixtures');
 const MAKER = 'Pixel Engine', NAME = 'Pixel Engine', SHORT = 'PixelEng', MODE = `${E.CHANNELS.length}ch`;
 const FX_EN = ['Chase', 'Wave', 'Rainbow', 'Sparkle', 'Fire', 'Meteor', 'Blocks', 'Plasma', 'Crossfade',
   'Shooting star', 'Star rain', 'Pulse', 'Random colours', 'Comet', 'Snowfall', 'Garland',
-  'Twinkle', 'Gradient', 'Fill', 'Advent candles'];
+  'Twinkle', 'Gradient', 'Fill', 'Advent candles', 'Moving fill'];
 const FX_SET = FX_EN.slice(0, 16).map((f, i) => FX_EN[i + 16] ? f + ' / ' + FX_EN[i + 16] : f); // sada 1 / sada 2
 const DIR_EN = ['Left to right', 'Right to left', 'Centre out', 'Outside in'];
 const WSM_EN = ['Off', 'Sync', 'Random pixels', 'Random segments', 'Random bars'];

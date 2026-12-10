@@ -140,7 +140,7 @@ Súbory generuje `node tools/fixtures.js`. Na reálnom pulte ich over pred show.
 | 4 | Master B | 0–255 |
 | 5 | Master W | 0–255 |
 | 6 | Strobo celé | 0 vyp., 1–255 = 1–19 Hz |
-| 7 | Efekt | 0–15 Chase, 16–31 Vlna, 32–47 Dúha, 48–63 Iskry, 64–79 Oheň, 80–95 Meteor, 96–111 Bloky, 112–127 Plazma, 128–143 Prelínanie, 144–159 Padajúca hviezda, 160–175 Hviezdny dážď, 176–191 Pulz, 192–207 Náhodné farby, 208–223 Kométa, 224–239 Sneženie, 240–255 Girlanda. So sadou 2 (kanál 28): 0–15 Trblietanie, 16–31 Prechod, 32–47 Napĺňanie, 48–63 Adventné sviece |
+| 7 | Efekt | 0–15 Chase, 16–31 Vlna, 32–47 Dúha, 48–63 Iskry, 64–79 Oheň, 80–95 Meteor, 96–111 Bloky, 112–127 Plazma, 128–143 Prelínanie, 144–159 Padajúca hviezda, 160–175 Hviezdny dážď, 176–191 Pulz, 192–207 Náhodné farby, 208–223 Kométa, 224–239 Sneženie, 240–255 Girlanda. So sadou 2 (kanál 28): 0–15 Trblietanie, 16–31 Prechod, 32–47 Napĺňanie, 48–63 Adventné sviece, 64–79 Napĺňanie v pohybe |
 | 8 | Tempo | 0–255 = 10–240 BPM (1 cyklus = 1 takt) |
 | 9 | Veľkosť | 0–255 |
 | 10 | Fáza medzi skupinami | 0–255 = 0–360° |
@@ -164,7 +164,8 @@ Súbory generuje `node tools/fixtures.js`. Na reálnom pulte ich over pred show.
 **Efekty sady 2:** **Trblietanie** (body farby 1 sa pomaly rozsvietia a zhasnú na farbe 2, veľkosť = hustota),
 **Prechod** (stojaci prechod farby 1 do farby 2, veľkosť = šírka prechodu), **Napĺňanie** (farba 1 svieti po úroveň
 danú veľkosťou, so smerom „od stredu“ sa rozbieha do strán) a **Adventné sviece** (4 časti: fialová, tyrkysová,
-oranžová, červená; veľkosť = počet horiacich 1–4, fáza = chvenie plameňa).
+oranžová, červená; veľkosť = počet horiacich 1–4, fáza = chvenie plameňa) a **Napĺňanie v pohybe** (farba 1 sa
+plynulo naplní po úroveň danú veľkosťou a zase stiahne, 1 cyklus = 1 takt).
 
 **Sviece popri efekte (kanály 29 a 30):** adventné sviece jemne svietia cez akýkoľvek efekt (svieti svetlejšie z oboch).
 Pixeline sa rozdelí na 4 časti ako pri efekte Adventné sviece. Na mobilnom pulte sú v záložke **Auto a tempo**

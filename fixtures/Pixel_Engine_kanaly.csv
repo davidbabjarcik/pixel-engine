@@ -5,7 +5,7 @@ Channel;Name;Default;Ranges
 4;Master Blue;255;0-255 Master Blue
 5;Master White;255;0-255 Master White
 6;Strobe;0;0-0 Off, 1-255 Strobe 1-19 Hz
-7;Effect;16;0-15 Chase / Twinkle, 16-31 Wave / Gradient, 32-47 Rainbow / Fill, 48-63 Sparkle / Advent candles, 64-79 Fire, 80-95 Meteor, 96-111 Blocks, 112-127 Plasma, 128-143 Crossfade, 144-159 Shooting star, 160-175 Star rain, 176-191 Pulse, 192-207 Random colours, 208-223 Comet, 224-239 Snowfall, 240-255 Garland
+7;Effect;16;0-15 Chase / Twinkle, 16-31 Wave / Gradient, 32-47 Rainbow / Fill, 48-63 Sparkle / Advent candles, 64-79 Fire / Moving fill, 80-95 Meteor, 96-111 Blocks, 112-127 Plasma, 128-143 Crossfade, 144-159 Shooting star, 160-175 Star rain, 176-191 Pulse, 192-207 Random colours, 208-223 Comet, 224-239 Snowfall, 240-255 Garland
 8;Tempo;122;0-255 10-240 BPM
 9;Size;80;0-255 Size
 10;Phase;40;0-255 0-360 deg

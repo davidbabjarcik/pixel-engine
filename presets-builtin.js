@@ -111,14 +111,10 @@ const BUILTIN = [
   P('Beh od stredu svižne', { fx: FX(0), size: 50, dir: DIR.out, bpm: BPM(140) }, '#ff8a00', '#2a0800'),
   P('Beh od stredu ružový', { fx: FX(0), size: 60, dir: DIR.out, bpm: BPM(100) }, '#ff3aa0', '#200010'),
   P('Rýchly beh červená a zelená', { fx: FX(6), size: 30, dir: DIR.out, phase: 128, bpm: BPM(150) }, '#ff0000', '#00b020'),
-  P('Zlatá od stredu (napĺňanie)', { fx: FX(18), size: 60, dir: DIR.out }, '#ffaa00', '#001a66'),
-  P('Napĺňanie zlatá na modrej', { fx: FX(18), size: 64 }, '#ffaa00', '#001a66'),
-  P('Advent: 1 svieca', { fx: FX(19), size: 0, phase: 120 }, '#000000', '#000000'),
-  P('Advent: 2 sviece', { fx: FX(19), size: 70, phase: 120 }, '#000000', '#000000'),
-  P('Advent: 3 sviece', { fx: FX(19), size: 140, phase: 120 }, '#000000', '#000000'),
-  P('Advent: 4 sviece', { fx: FX(19), size: 220, phase: 120 }, '#000000', '#000000'),
-  P('Advent: 1 svieca, plameň', { fx: FX(19), size: 0, phase: 200 }, '#000000', '#000000'),
-  P('Advent: 3 sviece, živý plameň', { fx: FX(19), size: 140, phase: 255 }, '#000000', '#000000'),
+  P('Zlatá od stredu (napĺňanie)', { fx: FX(20), size: 255, dir: DIR.out, bpm: BPM(30) }, '#ffaa00', '#001a66'),
+  P('Napĺňanie zlatá na modrej', { fx: FX(20), size: 255, bpm: BPM(30) }, '#ffaa00', '#001a66'),
+  P('Napĺňanie stojace (veľkosť = koľko)', { fx: FX(18), size: 64 }, '#ffaa00', '#001a66'),
+  P('Zlatá od stredu stojaca', { fx: FX(18), size: 60, dir: DIR.out }, '#ffaa00', '#001a66'),
 ].map((p, i) => ({ id: 'b' + i, builtin: true, ...p }));
 
 // kanály, ktoré predvoľba nemení

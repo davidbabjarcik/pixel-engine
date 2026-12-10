@@ -1,5 +1,10 @@
 # Zmeny
 
+## 1.5.1
+- Nový efekt **Napĺňanie v pohybe** (sada 2, 64–79): plynulo sa naplní a stiahne v tempe. Predvoľby „Zlatá od stredu
+  (napĺňanie)“ a „Napĺňanie zlatá na modrej“ sa teraz hýbu; stojace verzie sú ako „Napĺňanie stojace“ a „Zlatá od stredu stojaca“.
+- Odstránené predvoľby Advent (efekt Adventné sviece a sviece popri efekte ostávajú). Spolu 96 predvolieb.
+
 ## 1.5.0
 - **Adventné sviece popri efekte**: kanál 29 (počet sviec 0–4) a kanál 30 (jas sviec). Sviece jemne svietia cez
   akýkoľvek efekt a ostávajú aj pri zmene predvoľby. Na mobilnom pulte v záložke Auto a tempo.
