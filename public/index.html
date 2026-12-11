@@ -54,6 +54,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .stripOnly[hidden]{display:none!important}
 .warn{margin:0 0 12px;padding:10px 14px;border:1px solid #e0a020;border-radius:10px;background:#2a2008;color:#ffd98a;font-size:13px;line-height:1.5}
 .warn[hidden]{display:none}
+.pre[hidden],.upre[hidden]{display:none}
 .pre.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 .pre{display:inline-flex;flex-direction:column;align-items:stretch;gap:5px;width:132px;padding:5px 5px 7px;white-space:normal;text-align:left;line-height:1.2;font-size:13px}
 .thumb{display:block;width:100%;height:30px;border-radius:4px;background:#000;image-rendering:pixelated}
@@ -105,10 +106,26 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chk{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--ink)}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
 @media(max-width:700px){.dev{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:980px){.grid,body[data-pg=main] .grid{grid-template-columns:minmax(0,1fr)}body[data-pg=main] .side{position:static}}
 @media(max-width:560px){.fd{grid-template-columns:118px minmax(0,1fr) 36px}form{grid-template-columns:minmax(0,1fr)}h1{font-size:26px}}
-body[data-pg=main] .pg:not(.pg-main),body[data-pg=patch] .pg:not(.pg-patch),body[data-pg=set] .pg:not(.pg-set){display:none!important}
-body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,1fr)}
+body[data-pg=main] .pg:not(.pg-main),body[data-pg=patch] .pg:not(.pg-patch),body[data-pg=net] .pg:not(.pg-net),body[data-pg=titan] .pg:not(.pg-titan){display:none!important}
+body[data-pg=main] .grid{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);align-items:start}
+body[data-pg=main] .side{position:sticky;top:10px}
+body[data-pg=main] .stage{height:clamp(200px,24vw,320px);border-radius:10px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.cats button{min-height:32px;padding:0 12px;border-radius:16px;border:1px solid #33353d;background:var(--f);color:var(--ink);font:600 13px inherit;font-family:inherit;cursor:pointer}
+.cats button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.cats button small{color:inherit;opacity:.6;font-weight:500;margin-left:4px}
+.pq{width:100%;min-height:38px;margin:0 0 10px;font:16px inherit;font-family:inherit;background:var(--f);color:var(--ink);border:1px solid #33353d;border-radius:6px;padding:0 10px}
+.step{display:flex;gap:10px;align-items:center}
+.step b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-size:15px;flex:none}
+details.adv{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+details.adv>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--mute)}
+details.adv[open]>summary{margin-bottom:12px;color:var(--ink)}
+details.adv .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+details.pnl>summary{cursor:pointer;font-size:19px;font-weight:700}
+details.pnl[open]>summary{margin-bottom:12px}
+.sub[hidden]{display:none}
 .pages{margin:0 0 12px}
 </style>
 </head>
@@ -130,13 +147,14 @@ body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,
 
   <div class="warn" id="clash" role="alert" hidden></div>
   <div class="seg pages" role="group" aria-label="Stránka">
-    <button type="button" data-pg="main">Prehľad</button>
-    <button type="button" data-pg="patch">Patch (fixtures)</button>
-    <button type="button" data-pg="set">Nastavenia</button>
+    <button type="button" data-pg="main">Show</button>
+    <button type="button" data-pg="patch">Svetlá</button>
+    <button type="button" data-pg="net">Sieť</button>
+    <button type="button" data-pg="titan">Titan</button>
   </div>
 
   <div class="stage pg pg-main pg-patch" id="stage"><canvas id="cv" aria-label="Náhľad a rozloženie fixtures"></canvas></div>
-  <div class="tools pg pg-main pg-patch">
+  <div class="tools pg pg-patch">
     <button class="btn" type="button" id="editBtn" aria-pressed="false">Upraviť rozloženie</button>
     <span class="lbl">Efekt beží</span>
     <select id="mapping" aria-label="Mapovanie efektu"></select>
@@ -158,55 +176,62 @@ body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,
       <button class="btn" type="button" id="flip">Otočiť smer dát</button>
     </span>
   </div>
-  <p class="hint pg pg-main pg-patch" id="editHint">V režime úprav fixture chyť a ťahaj, Shift + ťahanie posúva celú skupinu. Šípka ukazuje, kde je na lište pixel 1.</p>
+  <p class="hint pg pg-patch" id="editHint">V režime úprav fixture chyť a ťahaj, Shift + ťahanie posúva celú skupinu. Šípka ukazuje, kde je na lište pixel 1.</p>
 
   <div class="grid">
     <section class="pnl pg pg-main">
       <h2>Predvoľby</h2>
+      <div class="cats" id="cats" role="group" aria-label="Skupiny predvolieb"></div>
+      <input class="pq" id="pq" type="search" placeholder="Hľadať predvoľbu…" aria-label="Hľadať predvoľbu">
       <div class="btns" id="presets"></div>
       <div class="btns" id="upresets"></div>
       <form class="save" id="saveForm" style="display:flex">
         <input id="pname" maxlength="40" placeholder="Názov vlastnej predvoľby" aria-label="Názov vlastnej predvoľby">
         <button class="btn pri" type="submit">Uložiť aktuálny stav</button>
       </form>
+    </section>
+    <section class="pnl pg pg-main side">
       <h2>Kanály riadiacej fixture</h2>
       <div id="faders"></div>
       <button class="btn flash" id="flash" type="button">Blinder flash (drž, alebo kláves B)</button>
       <p class="hint" id="srcHint"></p>
     </section>
-    <section class="pnl pg pg-set">
-      <h2>Nastavenia</h2>
-      <form id="cfg">
-        <div class="sec">Výstup na LED nody</div>
+  </div>
+
+  </div>
+
+  <section class="pnl pg pg-net" style="margin-top:14px">
+    <h2>Výstup na LED nody</h2>
+    <form id="cfg">
         <label>Protokol výstupu <select id="output"><option value="sacn">sACN (E1.31)</option><option value="artnet">Art-Net</option></select></label>
-        <label>Číslovanie Art-Net <select id="artBase"><option value="1">universe 1 = Art-Net 0 (bežné)</option><option value="0">universe 1 = Art-Net 1</option></select></label>
+        <label>Sieťové rozhranie <select id="localIp"></select></label>
         <label class="full">Predvolená IP nody <input id="target" placeholder="prázdne = multicast (sACN) / broadcast (Art-Net); aj IP:port"></label>
         <label class="full">Kópia výstupu (Capture, vizualizér na inom PC) <input id="mirror" placeholder="IP počítača s Capture, napr. 192.168.1.20; viac oddeľ čiarkou"></label>
-        <label class="stripOnly" title="Platí len pre obyčajné lišty (typ Lišta)">Typ pixelu (lišty) <select id="mode"><option>RGBW</option><option>RGB</option></select></label>
-        <label class="stripOnly" title="Platí len pre obyčajné lišty (typ Lišta)">Poradie farieb (lišty) <input id="order" maxlength="4"></label>
+        <details class="adv"><summary>Pokročilé: priorita, snímky, gamma, číslovanie Art-Net, obyčajné lišty</summary><div class="in">
+        <label>Číslovanie Art-Net <select id="artBase"><option value="1">universe 1 = Art-Net 0 (bežné)</option><option value="0">universe 1 = Art-Net 1</option></select></label>
         <label>sACN priorita <input id="priority" type="number" min="0" max="200"></label>
         <label>Snímky za sekundu <input id="fps" type="number" min="10" max="60"></label>
         <label>Gamma (1 = lineárne) <input id="gamma" type="number" min="1" max="3" step="0.1"></label>
-        <label>Sieťové rozhranie <select id="localIp"></select></label>
-        <div class="sec">Vstup z Titanu</div>
+        <label class="stripOnly" title="Platí len pre obyčajné lišty (typ Lišta)">Typ pixelu (lišty) <select id="mode"><option>RGBW</option><option>RGB</option></select></label>
+        <label class="stripOnly" title="Platí len pre obyčajné lišty (typ Lišta)">Poradie farieb (lišty) <input id="order" maxlength="4"></label>
+        </div></details>
+        <div class="full"><button class="btn pri" type="submit">Uložiť</button> <span id="msg" role="status"></span></div>
+    </form>
+  </section>
+  <section class="pnl pg pg-titan" style="margin-top:14px">
+    <h2>Vstup z Titanu</h2>
+    <p class="hint" style="margin:0 0 10px">Kam Titan posiela riadiacu fixtúru Pixel Engine. Daj ju na universe, kde nie sú žiadne svetlá.</p>
+    <form id="cfg2">
         <label>Protokol <select id="input"><option value="sacn">sACN</option><option value="artnet">Art-Net</option></select></label>
         <label>Universe <input id="ctrlUniverse" type="number" min="0" max="63999"></label>
         <label>DMX adresa fixture <input id="ctrlAddress" type="number" min="1" max="487"></label>
         <label title="Svetlá so zdrojom Titan alebo Mix berú pixely z Titanu z universe = universe svetla + posun">Pixely z Titanu: posun universe <input id="passOffset" type="number" min="-63999" max="63999"></label>
-        <div class="full"><button class="btn pri" type="submit">Uložiť nastavenia</button> <span id="msg" role="status"></span></div>
-      </form>
-      <p class="hint" id="seen">Prijaté universy: –</p>
-      <div class="sec" style="margin-top:14px">Záloha</div>
-      <p class="hint" style="margin:4px 0 8px">Jeden súbor so všetkým: patch, rozloženia, vlastné typy, nastavenia a vlastné predvoľby. Hodí sa pred show alebo na prenos na iný počítač.</p>
-      <div class="btns">
-        <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="/api/backup" download>Stiahnuť zálohu</a>
-        <label class="btn" style="display:inline-flex;align-items:center">Obnoviť zo zálohy<input type="file" id="restore" accept=".json,application/json" hidden></label>
-        <span class="hint" id="bkMsg" role="status" style="align-self:center"></span>
-      </div>
-    </section>
-  </div>
-
-  <section class="pnl pg pg-set" style="margin-top:14px;display:none" id="devPanel">
+        <p class="hint full" style="margin:0">Posun universe: svetlá so zdrojom Titan alebo Mix berú pixely z universe svetla + posun. Ak máš svetlá v Titane patchnuté o 100 universov vyššie (odporúčané, Capture ich potom nemieša), daj 100.</p>
+        <div class="full"><button class="btn pri" type="submit">Uložiť</button> <span id="msg2" role="status"></span></div>
+    </form>
+    <p class="hint" id="seen">Prijaté universy: –</p>
+  </section>
+  <section class="pnl pg pg-net" style="margin-top:14px;display:none" id="devPanel">
     <h2>Ovládanie z iPadu alebo mobilu</h2>
     <div class="dev">
       <div>
@@ -226,8 +251,25 @@ body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,
     </div>
   </section>
 
+  <section class="pnl pg pg-net" style="margin-top:14px">
+    <h2>Záloha</h2>
+      <p class="hint" style="margin:4px 0 8px">Jeden súbor so všetkým: patch, rozloženia, vlastné typy, nastavenia a vlastné predvoľby. Hodí sa pred show alebo na prenos na iný počítač.</p>
+      <div class="btns">
+        <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="/api/backup" download>Stiahnuť zálohu</a>
+        <label class="btn" style="display:inline-flex;align-items:center">Obnoviť zo zálohy<input type="file" id="restore" accept=".json,application/json" hidden></label>
+        <span class="hint" id="bkMsg" role="status" style="align-self:center"></span>
+      </div>
+  </section>
+
+
+
   <section class="pnl pg pg-patch" style="margin-top:14px" id="qpPanel">
-    <h2>Rýchly patch</h2>
+    <h2 class="step"><b>1</b>Pridať svetlá</h2>
+    <div class="seg" role="group" aria-label="Spôsob pridania" id="addTabs" style="display:inline-flex;margin:0 0 12px">
+      <button type="button" data-sub="qp" aria-pressed="true">Rýchlo (počet a adresy)</button>
+      <button type="button" data-sub="rg" aria-pressed="false">V tvare (mriežka, vejár, hviezda)</button>
+    </div>
+    <div class="sub" id="sub-qp">
     <p class="hint" style="margin:0 0 10px">Zadaj, koľko kusov a akých svetiel máš. Všetky sa nastavia naraz: adresy idú za sebou a keď sa universe naplní, pokračuje sa na ďalšom. Universe vstupu z Titanu sa preskočí. Máš svetlá na 2 nodách? Nastav prvú nodu, potom zmeň IP (aj IP:port), universe a počet a daj <b>Pridať k existujúcim</b>. Potom môžeš čokoľvek upraviť v tabuľke nižšie.</p>
     <div class="rig">
       <label>Typ svetla <select id="qpType"></select></label>
@@ -241,45 +283,8 @@ body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,
     </div>
     <p class="hint" id="qpInfo"></p>
     <div class="btns" style="margin:6px 0 0"><button class="btn pri" type="button" id="qpGo">Nastaviť všetky (nahradí fixtures)</button> <button class="btn" type="button" id="qpAdd">Pridať k existujúcim</button></div>
-  </section>
-
-  <section class="pnl pg pg-patch" style="margin-top:14px">
-    <h2>Fixtures</h2>
-    <p class="hint" style="margin:0 0 10px">Fixtures s rovnakým číslom skupiny sú spojené do jednej dlhej línie, v poradí tejto tabuľky. Prázdna IP = predvolená noda. Zmeny sa ukladajú hneď.</p>
-    <div class="scroll"><table>
-      <thead><tr><th>#</th><th>Názov</th><th>Typ</th><th>IP nody</th><th>Universe</th><th>Adresa</th><th>Pixely</th><th>Skupina</th><th>Otočiť dáta</th><th>Uhol °</th><th>Zdroj</th><th>Efekt</th><th>Svetlo</th><th></th></tr></thead>
-      <tbody id="bars"></tbody>
-    </table></div>
-    <div class="btns" style="margin:10px 0 0"><button class="btn" type="button" id="addBar">Pridať fixture</button></div>
-    <p class="hint" id="barInfo"></p>
-  </section>
-
-  <section class="pnl pg pg-patch" style="margin-top:14px" id="partPanel">
-    <h2>Rozložiť časť fixtures</h2>
-    <p class="hint" style="margin:0 0 10px">Vyber čísla fixtures (napr. <b>1-8</b> alebo <b>9-16</b>, aj <b>1,3,5</b>) a tvar. Ostatné fixtures sa nepohnú.
-      Postup: zadaj <b>1-8</b>, tvar čiara a klikni. Pole sa samo prepne na <b>9-16</b>, vyber napr. po 2 na stojanoch a klikni znova.</p>
-    <div class="rig">
-      <label>Fixtures <input id="ptSel" placeholder="napr. 9-16"></label>
-      <label>Tvar <select id="ptShape">
-        <option value="line">čiara vodorovne</option>
-        <option value="zig">čiara, striedavo vyššie / nižšie</option>
-        <option value="col">stĺpec (zvislo pod sebou)</option>
-        <option value="up">zvislo vedľa seba</option>
-        <option value="upzig">zvislo vedľa seba, striedavo vyššie / nižšie</option>
-        <option value="st2">po 2 na stojanoch (nad sebou)</option>
-        <option value="st2zig">po 2 na stojanoch, striedavo vyššie / nižšie</option>
-        <option value="fan">vejár</option>
-      </select></label>
-      <label>Medzera (px) <input id="ptGap" type="number" min="0" max="500" value="8"></label>
-      <label>Posun vyššie / nižšie (px) <input id="ptH" type="number" min="0" max="2000" placeholder="polovica dĺžky"></label>
-      <label>Umiestniť <select id="ptPos"><option value="keep">na ich miesto</option><option value="below">pod ostatné</option><option value="right">napravo od ostatných</option></select></label>
     </div>
-    <p class="hint" id="ptInfo"></p>
-    <div class="btns" style="margin:6px 0 0"><button class="btn pri" type="button" id="ptGo">Rozložiť vybrané</button></div>
-  </section>
-
-  <section class="pnl pg pg-patch" style="margin-top:14px" id="rigPanel">
-    <h2>Zostava svetiel</h2>
+    <div class="sub" id="sub-rg" hidden>
     <p class="hint" style="margin:0 0 10px">Zadaj, aké svetlá a ako sú poskladané. Aplikácia ich rozmiestni, otočí a pridelí universe a adresy. Ťuknutím na svetlo v mriežke ho otočíš o 180° (pixel 1 je na druhom konci).</p>
     <div class="rig">
       <label>Typ svetla <select id="rgType"></select></label>
@@ -305,7 +310,46 @@ body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,
     <p class="hint" id="rgInfo"></p>
     <div class="btns" style="margin:6px 0 0"><button class="btn pri" type="button" id="rgMake">Vytvoriť zostavu (nahradí fixtures)</button></div>
 
-    <h2 style="margin-top:18px">Uložené rozloženia</h2>
+    </div>
+  </section>
+
+  <section class="pnl pg pg-patch" style="margin-top:14px">
+    <h2 class="step"><b>2</b>Zoznam svetiel</h2>
+    <p class="hint" style="margin:0 0 10px">Fixtures s rovnakým číslom skupiny sú spojené do jednej dlhej línie, v poradí tejto tabuľky. Prázdna IP = predvolená noda. Zmeny sa ukladajú hneď.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>Názov</th><th>Typ</th><th>IP nody</th><th>Universe</th><th>Adresa</th><th>Pixely</th><th>Skupina</th><th>Otočiť dáta</th><th>Uhol °</th><th>Zdroj</th><th>Efekt</th><th>Svetlo</th><th></th></tr></thead>
+      <tbody id="bars"></tbody>
+    </table></div>
+    <div class="btns" style="margin:10px 0 0"><button class="btn" type="button" id="addBar">Pridať fixture</button></div>
+    <p class="hint" id="barInfo"></p>
+  </section>
+
+  <section class="pnl pg pg-patch" style="margin-top:14px" id="partPanel">
+    <h2 class="step"><b>3</b>Rozloženie</h2>
+    <p class="hint" style="margin:0 0 12px">Jednotlivé svetlá posunieš v náhľade hore: klikni <b>Upraviť rozloženie</b> a ťahaj. Tu ich rozložíš naraz alebo uložíš celé rozloženie.</p>
+    <h3 style="margin:0 0 8px">Rozložiť časť svetiel</h3>
+    <p class="hint" style="margin:0 0 10px">Vyber čísla fixtures (napr. <b>1-8</b> alebo <b>9-16</b>, aj <b>1,3,5</b>) a tvar. Ostatné fixtures sa nepohnú.
+      Postup: zadaj <b>1-8</b>, tvar čiara a klikni. Pole sa samo prepne na <b>9-16</b>, vyber napr. po 2 na stojanoch a klikni znova.</p>
+    <div class="rig">
+      <label>Fixtures <input id="ptSel" placeholder="napr. 9-16"></label>
+      <label>Tvar <select id="ptShape">
+        <option value="line">čiara vodorovne</option>
+        <option value="zig">čiara, striedavo vyššie / nižšie</option>
+        <option value="col">stĺpec (zvislo pod sebou)</option>
+        <option value="up">zvislo vedľa seba</option>
+        <option value="upzig">zvislo vedľa seba, striedavo vyššie / nižšie</option>
+        <option value="st2">po 2 na stojanoch (nad sebou)</option>
+        <option value="st2zig">po 2 na stojanoch, striedavo vyššie / nižšie</option>
+        <option value="fan">vejár</option>
+      </select></label>
+      <label>Medzera (px) <input id="ptGap" type="number" min="0" max="500" value="8"></label>
+      <label>Posun vyššie / nižšie (px) <input id="ptH" type="number" min="0" max="2000" placeholder="polovica dĺžky"></label>
+      <label>Umiestniť <select id="ptPos"><option value="keep">na ich miesto</option><option value="below">pod ostatné</option><option value="right">napravo od ostatných</option></select></label>
+    </div>
+    <p class="hint" id="ptInfo"></p>
+    <div class="btns" style="margin:6px 0 0"><button class="btn pri" type="button" id="ptGo">Rozložiť vybrané</button></div>
+
+    <h3 style="margin:22px 0 8px">Uložené rozloženia</h3>
     <div class="lay">
       <label class="hint" style="margin:0">Rozloženie <select id="lyList"></select></label>
       <button class="btn" type="button" id="lyLoad">Načítať</button>
@@ -315,7 +359,10 @@ body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,
     </div>
     <p class="hint">Uloží polohy, otočenie, typy, adresy a skupiny všetkých svetiel. Načítanie nahradí aktuálne fixtures.</p>
 
-    <h2 style="margin-top:18px">Vlastné typy svetiel</h2>
+  </section>
+
+  <details class="pnl pg pg-patch" style="margin-top:14px" id="rigPanel">
+    <summary>Pokročilé: vlastné typy svetiel</summary>
     <p class="hint" style="margin:0 0 8px">Svetlo, ktoré tu nie je: zadaj počet pixelov, farby v poradí kanálov (napr. RGB, GRB, RGBW),
       kanál prvého pixelu a koľko kanálov má svetlo spolu. Pevné kanály (dimmer, režim…) zapíš ako <b>kanál=hodnota</b>, napr. <b>1=255, 2=0</b>.
       Typ potom vyberieš v Rýchlom patchi, v tabuľke Fixtures aj v Zostave.</p>
@@ -324,10 +371,10 @@ body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,
       <tbody id="tyRows"></tbody>
     </table></div>
     <div class="btns" style="margin:8px 0 0"><button class="btn" type="button" id="tyAdd">+ Pridať typ</button><button class="btn pri" type="button" id="tySave">Uložiť typy</button><span class="hint" id="tyMsg" style="align-self:center"></span></div>
-  </section>
+  </details>
 
 
-  <section class="pnl pg pg-set" style="margin-top:14px">
+  <section class="pnl pg pg-titan" style="margin-top:14px">
     <h2>Personality pre Titan (Personality Builder)</h2>
     <p class="hint" style="margin:0 0 10px">Fixture s 30 kanálmi, všetky 8-bit. Patchni ju na universe a adresu zo Vstupu z Titanu.</p>
     <div class="btns" style="margin:0 0 12px">
@@ -363,8 +410,24 @@ function renderPresets(l){PL=l;
   $('presets').innerHTML=l.builtin.map(p=>`<button class="btn pre" type="button" data-id="${esc(p.id)}"><canvas class="thumb" data-id="${esc(p.id)}" aria-hidden="true"></canvas>${esc(p.name)}</button>`).join('');
   $('upresets').innerHTML=l.user.length?l.user.map(p=>`<span class="upre"><button class="btn pre" type="button" data-id="${esc(p.id)}"><canvas class="thumb" data-id="${esc(p.id)}" aria-hidden="true"></canvas>${esc(p.name)}</button><button class="btn" type="button" data-del="${esc(p.id)}" aria-label="Zmazať ${esc(p.name)}">×</button></span>`).join(''):'<span class="hint" style="margin:0">Vlastné predvoľby: zatiaľ žiadne. Nastav fadery alebo efekt z Titanu a ulož.</span>';
   if(window.PXThumbs)PXThumbs.set([...l.builtin,...l.user]);
-  markCur(curId);
+  markCur(curId);renderCats();
 }
+/* skupiny predvolieb a hľadanie */
+const CATS=[['all','Všetky'],['xmas','Zima a Vianoce'],['chase','Chase a kométy'],['wave','Vlny a dúha'],['spark','Iskry a hviezdy'],['blk','Bloky a pulz'],['amb','Ambient a oheň'],['strb','Strobo a W'],['user','Vlastné']];
+const FXCAT={0:'chase',5:'chase',13:'chase',1:'wave',2:'wave',17:'wave',3:'spark',9:'spark',10:'spark',14:'xmas',15:'xmas',16:'xmas',19:'xmas',6:'blk',11:'blk',18:'blk',20:'blk',21:'blk',4:'amb',7:'amb',8:'amb',12:'amb'};
+function catOf(p){const n=p.name.toLowerCase(),v=p.values||{};
+  if(/strobo|len vo w/.test(n))return 'strb';
+  if(/viano|cukrov|červeno-zelen|červená a zelená|girland|sneh|snež|ľadov|mraziv|advent/.test(n))return 'xmas';
+  return FXCAT[Math.floor((v.fx||0)/16)+((v.bank||0)>=128?16:0)]||'amb';}
+let pCat=localStorage.getItem('pxCat')||'all';
+function renderCats(){if(!PL)return;const cnt={all:PL.builtin.length+PL.user.length,user:PL.user.length};for(const p of PL.builtin){const c=catOf(p);cnt[c]=(cnt[c]||0)+1}
+  if(!cnt[pCat])pCat='all';
+  $('cats').innerHTML=CATS.filter(([k])=>cnt[k]).map(([k,t])=>`<button type="button" data-cat="${k}" aria-pressed="${k===pCat}">${t}<small>${cnt[k]}</small></button>`).join('');filterPresets();}
+function filterPresets(){if(!PL)return;const q=$('pq').value.trim().toLowerCase(),cat={};for(const p of PL.builtin)cat[p.id]=catOf(p);for(const p of PL.user)cat[p.id]='user';
+  const name={};for(const p of [...PL.builtin,...PL.user])name[p.id]=p.name.toLowerCase();
+  for(const b of document.querySelectorAll('#presets .pre,#upresets .pre')){const id=b.dataset.id,ok=q?name[id].includes(q):(pCat==='all'||cat[id]===pCat);(b.closest('.upre')||b).hidden=!ok}}
+$('cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;pCat=b.dataset.cat;localStorage.setItem('pxCat',pCat);$('pq').value='';renderCats()};
+$('pq').oninput=filterPresets;
 let curId='';
 function markCur(id){curId=id||'';for(const b of document.querySelectorAll('#presets .pre,#upresets .pre'))b.classList.toggle('cur',b.dataset.id===curId)}
 const applyPreset=id=>post('/api/presets/apply',{id}).then(r=>{if(r.values){source=r.source;values=r.values;markCur(id);paint()}});
@@ -405,9 +468,10 @@ function fillCfg(){
   for(const k of CK)$(k).value=CFG[k];
   $('mapping').innerHTML=Object.entries(INFO.mappings).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('mapping').value=CFG.mapping;
 }
-$('cfg').addEventListener('submit',e=>{e.preventDefault();const b={};
+for(const [fid,mid] of [['cfg','msg'],['cfg2','msg2']])$(fid).addEventListener('submit',e=>{e.preventDefault();const b={};
   for(const k of CK)b[k]=['priority','fps','gamma','ctrlUniverse','ctrlAddress','artBase','passOffset'].includes(k)?+$(k).value:$(k).value;
-  post('/api/config',b).then(r=>{CFG=r.cfg;fillCfg();renderBars();$('msg').textContent='Uložené.';setTimeout(()=>$('msg').textContent='',3000)}).catch(()=>{$('msg').textContent='Uloženie zlyhalo.'})});
+  post('/api/config',b).then(r=>{CFG=r.cfg;fillCfg();renderBars();$(mid).textContent='Uložené.';setTimeout(()=>$(mid).textContent='',3000)}).catch(()=>{$(mid).textContent='Uloženie zlyhalo.'})});
+$('addTabs').onclick=e=>{const b=e.target.closest('[data-sub]');if(!b)return;for(const x of $('addTabs').querySelectorAll('[data-sub]')){x.setAttribute('aria-pressed',x===b);$('sub-'+x.dataset.sub).hidden=x!==b}};
 
 /* ---------- lišty a rozloženie ---------- */
 let saveT=null;
@@ -415,9 +479,9 @@ function saveLayout(now){clearTimeout(saveT);saveT=setTimeout(()=>post('/api/con
 const F=[['name','text','w2'],['type','select','w2'],['target','text','w1'],['universe','number','w3'],['address','number','w3'],['pixels','number','w3'],['group','number','w3'],['reverse','checkbox',''],['angle','number','w3']];
 function showClash(c){
   const el=$('clash'),m=[];if(!c){el.hidden=true;return;}
-  if(c.ctrl)m.push(`<b>Riadiaci universe ${c.ctrl} je zároveň universe fixtures.</b> Titan na ňom posiela riadiacu fixtúru a Pixel Engine pixely, svetlá a Capture medzi nimi blikajú. V Nastaveniach daj „Vstup z Titanu → Universe“ mimo fixtures (napr. 100) a rovnako patchni riadiacu fixtúru v Titane.`);
+  if(c.ctrl)m.push(`<b>Riadiaci universe ${c.ctrl} je zároveň universe fixtures.</b> Titan na ňom posiela riadiacu fixtúru a Pixel Engine pixely, svetlá a Capture medzi nimi blikajú. Na karte <b>Titan</b> daj „Universe“ mimo fixtures (napr. 100) a rovnako patchni riadiacu fixtúru v Titane.`);
   const t=c.titan.filter(u=>u!==c.ctrl);
-  if(t.length)m.push(`<b>Titan posiela na universy ${t.join(', ')}, na ktoré posiela aj Pixel Engine.</b> Noda vyhrá Pixel Engine (vyššia priorita), ale Capture a iné vizualizéry ich zmiešajú. Odporúčanie: v Titane patchni svetlá o 100 universov vyššie a v Nastaveniach daj „Pixely z Titanu: posun universe“ = 100.`);
+  if(t.length)m.push(`<b>Titan posiela na universy ${t.join(', ')}, na ktoré posiela aj Pixel Engine.</b> Noda vyhrá Pixel Engine (vyššia priorita), ale Capture a iné vizualizéry ich zmiešajú. Odporúčanie: v Titane patchni svetlá o 100 universov vyššie a na karte <b>Titan</b> daj „Pixely z Titanu: posun universe“ = 100.`);
   el.innerHTML=m.join('<br>');el.hidden=!m.length;
 }
 function renderBars(keepFocus){
@@ -557,8 +621,8 @@ $('restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   if(r.error)return $('bkMsg').textContent=r.error;
   $('bkMsg').textContent=`Obnovené: ${r.cfg.bars.length} fixtures, ${r.presets} vlastných predvolieb. Načítavam…`;setTimeout(()=>location.reload(),800)};
 
-/* stránky Prehľad / Patch */
-function setPg(pg){pg=['patch','set'].includes(pg)?pg:'main';document.body.dataset.pg=pg;document.querySelectorAll('.pages [data-pg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pg===pg));
+/* stránky Show / Svetlá / Sieť / Titan */
+function setPg(pg){if(pg==='set')pg='net';pg=['patch','net','titan'].includes(pg)?pg:'main';document.body.dataset.pg=pg;document.querySelectorAll('.pages [data-pg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pg===pg));
   if(location.hash!=='#'+pg)history.replaceState(null,'',pg==='main'?location.pathname:'#'+pg);try{resize()}catch(e){}}
 document.querySelector('.pages').onclick=e=>{const b=e.target.closest('[data-pg]');if(b)setPg(b.dataset.pg)};
 setPg(location.hash.slice(1));

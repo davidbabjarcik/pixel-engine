@@ -90,9 +90,9 @@ S nainštalovaným Node.js 18 alebo novším: `node server.js`. Balíky pre Wind
 ## 2. Sieť
 
 - Mac, Titan a LED noda musia byť v **rovnakej sieti a rozsahu IP** (napr. všetko `10.0.0.x` alebo `2.x.x.x`).
-- V Nastaveniach aplikácie zadaj **predvolenú IP nody**. Unicast je spoľahlivejší ako multicast.
+- Na karte **Sieť** zadaj **predvolenú IP nody**. Unicast je spoľahlivejší ako multicast.
   Prázdne pole = multicast (239.255.0.x), funguje len ak to sieť a noda podporujú.
-- **Art-Net:** ak noda nevie sACN, v **Nastaveniach** prepni **Protokol výstupu** na Art-Net. Predvolene je
+- **Art-Net:** ak noda nevie sACN, na karte **Sieť** prepni **Protokol výstupu** na Art-Net. Predvolene je
   universe 1 = Art-Net 0 (tak to má väčšina nôd); ak noda čísluje od 1, zmeň **Číslovanie Art-Net**.
   Bez IP nody sa posiela broadcast.
 - **Dve a viac nôd:** v tabuľke **Fixtures** (stránka Patch) zadaj pri svetlách druhej nody jej IP. Každá noda môže mať
@@ -102,10 +102,10 @@ S nainštalovaným Node.js 18 alebo novším: `node server.js`. Balíky pre Wind
 ## 3. Titan
 
 1. Nahraj hotovú fixtúru [`fixtures/Pixel_Engine_Pixel_Engine.d4`](fixtures/) (stiahneš ju aj v aplikácii
-   v Nastaveniach, časť Personality pre Titan): skopíruj ju do priečinka s personalitami Titanu
+   na karte **Titan**, časť Personality pre Titan): skopíruj ju do priečinka s personalitami Titanu
    (zvyčajne `Documents\Titan\Personalities` alebo cez Fixture Exchange / User Personalities) a v Patch ju nájdeš
    pod výrobcom **Pixel Engine**. Prípadne si ju vytvor v Personality Builderi podľa tabuľky nižšie.
-2. Patchni ju na **universe 9, adresa 1** (dá sa zmeniť v Nastaveniach aplikácie).
+2. Patchni ju na **universe 9, adresa 1** (dá sa zmeniť na karte **Titan**).
 3. V Titane nastav výstup universe 9 na **sACN** (alebo Art-Net a v aplikácii prepni protokol).
 4. **Dôležité:** Titan nesmie posielať universy 1–8 na tú istú nodu, inak sa budú biť.
    Buď ich v Titane neposielaj, alebo nech aplikácia vyhrá prioritou (predvolene 150, Titan má zvyčajne 100),
@@ -116,7 +116,7 @@ podľa toho zistíš, aké číslo universe Titan naozaj posiela (pri Art-Nete b
 
 ### Fixtúry pre iné pulty
 
-V priečinku [`fixtures/`](fixtures/) (a v aplikácii v Nastaveniach) sú hotové súbory pre 30-kanálovú fixtúru:
+V priečinku [`fixtures/`](fixtures/) (a v aplikácii na karte **Titan**) sú hotové súbory pre 30-kanálovú fixtúru:
 
 | Pult | Súbor | Import |
 |---|---|---|
@@ -181,16 +181,16 @@ Blinder aj na flash tlačidlo.
 ### Capture a iné vizualizéry
 
 - **Titan a Capture spolu**: ak Titan posiela pixely na tie isté universy ako Pixel Engine, Capture ich zmieša.
-  V Titane patchni svetlá (aj K10) o 100 universov vyššie a v Nastaveniach daj „Pixely z Titanu: posun universe“ = 100.
+  V Titane patchni svetlá (aj K10) o 100 universov vyššie a na karte **Titan** daj „Pixely z Titanu: posun universe“ = 100.
   Riadiacu fixtúru daj na universe, kde nie sú žiadne fixtures. Aplikácia na oba prípady upozorní hore.
 - Sieť 2.x.x.x s maskou 255.0.0.0 funguje: sACN ide multicastom, Art-Net broadcastom na 2.255.255.255. Ak má počítač
-  viac sieťových kariet, v Nastaveniach vyber v „Sieťové rozhranie“ kartu s adresou 2.x.x.x.
+  viac sieťových kariet, na karte **Sieť** vyber v „Sieťové rozhranie“ kartu s adresou 2.x.x.x.
 
 - **Capture na tom istom počítači**: nechaj IP nody prázdnu (multicast). V Capture zapni sACN, pridaj universy svetiel
-  a vyber **tú istú sieťovú kartu**, cez ktorú Pixel Engine posiela (Nastavenia → Sieťová karta; ak je
+  a vyber **tú istú sieťovú kartu**, cez ktorú Pixel Engine posiela (karta **Sieť** → Sieťové rozhranie; ak je
   „Automaticky“, je to karta s predvolenou trasou, zvyčajne Wi-Fi alebo Ethernet, nie vEthernet/WSL).
 - **Capture na inom počítači** alebo sieť, ktorá multicast neprepúšťa (napr. hotspot z mobilu): do poľa
-  **Kópia výstupu** v Nastaveniach napíš IP počítača s Capture. Pixel Engine mu pošle kópiu všetkých universov unicastom
+  **Kópia výstupu** na karte **Sieť** napíš IP počítača s Capture. Pixel Engine mu pošle kópiu všetkých universov unicastom
   (aj keď ide výstup na nodu). Viac počítačov oddeľ čiarkou.
 
 ## 5. Bez Titanu: ovládací pult (Live)
@@ -247,9 +247,9 @@ a tlačidlo **★ Obľúbené** ukáže len ich. Platia pre všetky zariadenia n
 - Povoľovanie sa dá vypnúť (zaškrtávatko v paneli), potom môže ovládať ktokoľvek v sieti. Neodporúča sa.
 - Povolené zariadenia sú v `devices.json`.
 
-## 7. Patch (fixtures) a rozloženie
+## 7. Svetlá (patch) a rozloženie
 
-Hore prepni na **Patch (fixtures)**. Tam nastavuješ, aké svetlá máš:
+Hore prepni na kartu **Svetlá**. Postup je v troch krokoch: **1 Pridať svetlá** (rýchlo alebo v tvare), **2 Zoznam svetiel**, **3 Rozloženie**. Tam nastavuješ, aké svetlá máš:
 
 - **Rýchly patch**: vyber typ, počet kusov, prvý universe a adresu (prípadne koľko kusov na universe a rozloženie)
   a klikni **Nastaviť všetky**. Adresy idú za sebou, plný universe pokračuje na ďalšom a universe vstupu z Titanu
@@ -270,7 +270,7 @@ V tabuľke **Fixtures** sú dva stĺpce, ktoré platia pre celú spojenú skupin
 - **Zdroj**: `Efekt` = svetlo riadi Pixel Engine, `Titan` = pixely z Titanu idú cez Pixel Engine na nodu,
   `Mix` = svetlejšie z oboch (HTP). Pre Titan a Mix nastav v Titane výstup universa svetla na **IP počítača**
   s Pixel Engine (nie priamo na nodu). Ak Titan čísluje inak, nastav **Pixely z Titanu: posun universe**
-  v Nastaveniach. Náhľad pri zdroji Titan a Mix ukazuje presne to, čo ide na nodu.
+  na karte **Titan**. Náhľad pri zdroji Titan a Mix ukazuje presne to, čo ide na nodu.
 
 ### Úprava rozloženia v náhľade
 
@@ -357,12 +357,12 @@ Svetlo prepni na **52 Channel mode** a v stĺpci **Typ** vyber **960 LED Moving 
   Efekty idú po stĺpcoch, oba rady rovnako; iskry a trblietanie sú po poliach.
 - Kanály 40–51: biely pás v strede, 12 segmentov. Ide doň W z efektu (iskry, W strobo, blinder, W z farby).
 - Kanál 52 (Reset) ostáva 0.
-- Poradie polí v mriežke nie je v manuáli, over ho testom svetla na stránke Patch (pixel 1 červený, posledný modrý).
+- Poradie polí v mriežke nie je v manuáli, over ho testom svetla na karte Svetlá (pixel 1 červený, posledný modrý).
   Ak ide zle, napíš, upravím ho.
 
 ### Vlastné typy svetiel
 
-Ak tvoje svetlo nie je v zozname, pridaj ho v Nastaveniach v časti **Vlastné typy svetiel**:
+Ak tvoje svetlo nie je v zozname, pridaj ho na karte **Svetlá** v časti **Pokročilé: vlastné typy svetiel**:
 
 - **Pixely**: koľko pixelov (buniek) svetlo má.
 - **Farby**: poradie kanálov jedného pixelu, napr. `RGB`, `GRB`, `RGBW`, `GRBW`.
@@ -389,7 +389,7 @@ Hodí sa na test lišt a nody bez pultu. Pri prepnutí sa prevezmú aktuálne ho
 
 ### Záloha
 
-V Nastaveniach klikni **Stiahnuť zálohu**: dostaneš súbor `pixel-engine-zaloha-<dátum>.json` so všetkým
+Na karte **Sieť** klikni **Stiahnuť zálohu**: dostaneš súbor `pixel-engine-zaloha-<dátum>.json` so všetkým
 (patch, rozloženia, vlastné typy, nastavenia, vlastné predvoľby). **Obnoviť zo zálohy** ho načíta späť, aj na inom počítači.
 
 Ukladajú sa do `config.json` (konfigurácia z verzie 0.1.0 sa prevedie sama) v priečinku nastavení (pozri vyššie). Poradie farieb (napr. `GRBW`) zmeň, ak noda alebo pásik

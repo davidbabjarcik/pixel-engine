@@ -1,5 +1,14 @@
 # Zmeny
 
+## 1.7.0
+- Aplikácia na počítači je preskladaná do štyroch kariet:
+  - **Show**: menší náhľad, predvoľby v skupinách (Zima a Vianoce, Chase a kométy, Vlny a dúha, Iskry a hviezdy,
+    Bloky a pulz, Ambient a oheň, Strobo a W, Vlastné) s vyhľadávaním, kanály a blinder hneď vedľa.
+  - **Svetlá**: postup v krokoch 1 Pridať svetlá (rýchlo alebo v tvare), 2 Zoznam svetiel, 3 Rozloženie.
+    Nástroje na úpravu rozloženia sú len tu, vlastné typy svetiel sú zbalené v Pokročilých.
+  - **Sieť**: výstup na nody, kópia pre Capture, iPady a záloha. Zriedka používané voľby sú zbalené.
+  - **Titan**: vstup z Titanu, posun universe a personality na stiahnutie.
+
 ## 1.6.2
 - Upozornenie hore v aplikácii, keď Titan posiela na tie isté universy ako Pixel Engine (Capture ich zmieša)
   alebo keď je riadiaci universe zároveň universe fixtures. Pri ňom je návod, ako to nastaviť.
