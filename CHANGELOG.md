@@ -1,5 +1,10 @@
 # Zmeny
 
+## 1.7.3
+- Keď zvolená sieťová karta zmizne (napr. odpojený hotspot), výstup aj vstup idú automaticky cez všetky karty
+  a hore sa zobrazí upozornenie. Po pripojení karty sa vráti sama.
+- Upozornenie, keď je zdroj všetkých svetiel Titan, ale z Titanu nič neprichádza (svetlá sú tmavé).
+
 ## 1.7.2
 - Karta Svetlá: náhľad s nástrojmi zostáva hore aj pri posúvaní stránky, zmeny v zozname a rozložení vidno hneď.
 - Úprava rozloženia sa vypne pri prechode na inú kartu.

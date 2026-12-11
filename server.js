@@ -91,9 +91,13 @@ core.setPass((out, eff) => {
   }
 });
 
+// zvolená sieťová karta, ak ešte existuje (napr. hotspot sa odpojil): inak automaticky
+let netIp = '';
+const liveIp = c => (c.localIp && N.ipv4List().some(a => a.address === c.localIp) ? c.localIp : '');
+setInterval(() => { if (liveIp(cfg()) !== netIp) startNet(); }, 5000);
 function startNet() {
   stopNet();
-  const c = cfg();
+  const c = { ...cfg() }; c.localIp = netIp = liveIp(c);
   const snd = sender = c.output === 'artnet' ? new N.ArtnetSender({ localIp: c.localIp, port: c.artPort, base: c.artBase })
     : new N.SacnSender({ cid: c.cid, priority: c.priority, localIp: c.localIp, port: c.outPort });
   const own = new Set(N.ipv4List().map(a => a.address).concat('127.0.0.1'));
@@ -132,7 +136,7 @@ function status() {
     source: cfg().source, inputOk: inp.ok, pps, lastAgo: inp.last ? now - inp.last : null,
     outFps, values: core.values(), layoutRev: core.layoutRev(),
     seen: [...seen.keys()].sort(), error: lastError, sendErrors: recentErrors(), sendErr: sender && recentErrors() ? sender.lastErr || '' : '',
-    pending: devices.pendingCount(), live: core.live(), clash: clash(),
+    pending: devices.pendingCount(), live: core.live(), clash: clash(), ifMissing: cfg().localIp && !netIp ? cfg().localIp : '',
   };
 }
 // Titan a Pixel Engine na rovnakých universoch: noda to vyrieši prioritou, Capture a iné vizualizéry ich zmiešajú

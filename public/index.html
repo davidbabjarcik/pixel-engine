@@ -480,8 +480,10 @@ $('addTabs').onclick=e=>{const b=e.target.closest('[data-sub]');if(!b)return;for
 let saveT=null;
 function saveLayout(now){clearTimeout(saveT);saveT=setTimeout(()=>post('/api/config',{bars:CFG.bars,mapping:CFG.mapping}).then(r=>{if(!drag){CFG.bars=r.cfg.bars;renderBars(true)}}),now?0:350)}
 const F=[['name','text','w2'],['type','select','w2'],['target','text','w1'],['universe','number','w3'],['address','number','w3'],['pixels','number','w3'],['group','number','w3'],['reverse','checkbox',''],['angle','number','w3']];
-function showClash(c){
+function showClash(c,s){
   const el=$('clash'),m=[];if(!c){el.hidden=true;return;}
+  if(s&&s.ifMissing)m.push(`<b>Sieťová karta ${esc(s.ifMissing)} už neexistuje</b> (napr. odpojený hotspot). Posielam automaticky na všetky karty. Na karte <b>Sieť</b> vyber v „Sieťové rozhranie“ správnu kartu.`);
+  if(s&&s.live&&s.live.srcAll==='titan'&&!s.seen.length)m.push(`<b>Zdroj všetkých svetiel je Titan, ale z Titanu nič neprichádza</b>, preto sú svetlá tmavé. V ovládacom pulte (karta Auto a tempo) prepni zdroj na <b>všetko Efekt</b> alebo <b>podľa Patchu</b>, alebo pusti Titan.`);
   if(c.ctrl)m.push(`<b>Riadiaci universe ${c.ctrl} je zároveň universe fixtures.</b> Titan na ňom posiela riadiacu fixtúru a Pixel Engine pixely, svetlá a Capture medzi nimi blikajú. Na karte <b>Titan</b> daj „Universe“ mimo fixtures (napr. 100) a rovnako patchni riadiacu fixtúru v Titane.`);
   const t=c.titan.filter(u=>u!==c.ctrl);
   if(t.length)m.push(`<b>Titan posiela na universy ${t.join(', ')}, na ktoré posiela aj Pixel Engine.</b> Noda vyhrá Pixel Engine (vyššia priorita), ale Capture a iné vizualizéry ich zmiešajú. Odporúčanie: v Titane patchni svetlá o 100 universov vyššie a na karte <b>Titan</b> daj „Pixely z Titanu: posun universe“ = 100.`);
@@ -766,7 +768,7 @@ function connect(){
     $('inTxt').textContent=s.inputOk?`Titan: ${s.pps} pkt/s`:(s.lastAgo===null?'Titan: žiadny signál':`Titan: ticho ${Math.round(s.lastAgo/1000)} s`);
     $('outDot').className='dot '+(s.outFps>0&&!s.sendErrors?'ok':'bad');
     $('outTxt').textContent=`Výstup: ${s.outFps} fps`+(s.sendErrors?`, chyby odoslania`:'');$('outTxt').parentNode.title=s.sendErrors?`Za posledných 10 s: ${s.sendErrors} chýb odoslania. ${s.sendErr||''} Skontroluj sieťové rozhranie a IP nody na karte Sieť.`:'';
-    showClash(s.clash);
+    showClash(s.clash,s);
     $('seen').textContent='Prijaté universy na sieti: '+(s.seen.length?s.seen.map(x=>x.replace('sacn:','sACN ').replace('artnet:','Art-Net ')).join(', '):'žiadne')+(s.error?` · chyba: ${s.error}`:'');
     if(INFO.local&&s.pending!==lastPend){lastPend=s.pending;loadDev()}
     paint()});
