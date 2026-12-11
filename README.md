@@ -180,6 +180,12 @@ Blinder aj na flash tlačidlo.
 
 ### Capture a iné vizualizéry
 
+- **Titan a Capture spolu**: ak Titan posiela pixely na tie isté universy ako Pixel Engine, Capture ich zmieša.
+  V Titane patchni svetlá (aj K10) o 100 universov vyššie a v Nastaveniach daj „Pixely z Titanu: posun universe“ = 100.
+  Riadiacu fixtúru daj na universe, kde nie sú žiadne fixtures. Aplikácia na oba prípady upozorní hore.
+- Sieť 2.x.x.x s maskou 255.0.0.0 funguje: sACN ide multicastom, Art-Net broadcastom na 2.255.255.255. Ak má počítač
+  viac sieťových kariet, v Nastaveniach vyber v „Sieťové rozhranie“ kartu s adresou 2.x.x.x.
+
 - **Capture na tom istom počítači**: nechaj IP nody prázdnu (multicast). V Capture zapni sACN, pridaj universy svetiel
   a vyber **tú istú sieťovú kartu**, cez ktorú Pixel Engine posiela (Nastavenia → Sieťová karta; ak je
   „Automaticky“, je to karta s predvolenou trasou, zvyčajne Wi-Fi alebo Ethernet, nie vEthernet/WSL).

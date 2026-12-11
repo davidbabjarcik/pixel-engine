@@ -52,6 +52,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .stripOnly[hidden]{display:none!important}
+.warn{margin:0 0 12px;padding:10px 14px;border:1px solid #e0a020;border-radius:10px;background:#2a2008;color:#ffd98a;font-size:13px;line-height:1.5}
+.warn[hidden]{display:none}
 .pre.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 .pre{display:inline-flex;flex-direction:column;align-items:stretch;gap:5px;width:132px;padding:5px 5px 7px;white-space:normal;text-align:left;line-height:1.2;font-size:13px}
 .thumb{display:block;width:100%;height:30px;border-radius:4px;background:#000;image-rendering:pixelated}
@@ -126,6 +128,7 @@ body[data-pg=main] .grid,body[data-pg=set] .grid{grid-template-columns:minmax(0,
     </div>
   </div>
 
+  <div class="warn" id="clash" role="alert" hidden></div>
   <div class="seg pages" role="group" aria-label="Stránka">
     <button type="button" data-pg="main">Prehľad</button>
     <button type="button" data-pg="patch">Patch (fixtures)</button>
@@ -410,6 +413,13 @@ $('cfg').addEventListener('submit',e=>{e.preventDefault();const b={};
 let saveT=null;
 function saveLayout(now){clearTimeout(saveT);saveT=setTimeout(()=>post('/api/config',{bars:CFG.bars,mapping:CFG.mapping}).then(r=>{if(!drag){CFG.bars=r.cfg.bars;renderBars(true)}}),now?0:350)}
 const F=[['name','text','w2'],['type','select','w2'],['target','text','w1'],['universe','number','w3'],['address','number','w3'],['pixels','number','w3'],['group','number','w3'],['reverse','checkbox',''],['angle','number','w3']];
+function showClash(c){
+  const el=$('clash'),m=[];if(!c){el.hidden=true;return;}
+  if(c.ctrl)m.push(`<b>Riadiaci universe ${c.ctrl} je zároveň universe fixtures.</b> Titan na ňom posiela riadiacu fixtúru a Pixel Engine pixely, svetlá a Capture medzi nimi blikajú. V Nastaveniach daj „Vstup z Titanu → Universe“ mimo fixtures (napr. 100) a rovnako patchni riadiacu fixtúru v Titane.`);
+  const t=c.titan.filter(u=>u!==c.ctrl);
+  if(t.length)m.push(`<b>Titan posiela na universy ${t.join(', ')}, na ktoré posiela aj Pixel Engine.</b> Noda vyhrá Pixel Engine (vyššia priorita), ale Capture a iné vizualizéry ich zmiešajú. Odporúčanie: v Titane patchni svetlá o 100 universov vyššie a v Nastaveniach daj „Pixely z Titanu: posun universe“ = 100.`);
+  el.innerHTML=m.join('<br>');el.hidden=!m.length;
+}
 function renderBars(keepFocus){
   // Typ pixelu a Poradie farieb platia len pre obyčajné lišty: pri PXE, K10 a pod. ich netreba
   const hasStrip=CFG.bars.some(b=>!PXE.TYPES[b.type]||b.type==='strip');for(const el of document.querySelectorAll('.stripOnly'))el.hidden=!hasStrip;
@@ -689,6 +699,7 @@ function connect(){
     $('inTxt').textContent=s.inputOk?`Titan: ${s.pps} pkt/s`:(s.lastAgo===null?'Titan: žiadny signál':`Titan: ticho ${Math.round(s.lastAgo/1000)} s`);
     $('outDot').className='dot '+(s.outFps>0&&!s.sendErrors?'ok':'bad');
     $('outTxt').textContent=`Výstup: ${s.outFps} fps`+(s.sendErrors?`, chyby ${s.sendErrors}`:'');
+    showClash(s.clash);
     $('seen').textContent='Prijaté universy na sieti: '+(s.seen.length?s.seen.map(x=>x.replace('sacn:','sACN ').replace('artnet:','Art-Net ')).join(', '):'žiadne')+(s.error?` · chyba: ${s.error}`:'');
     if(INFO.local&&s.pending!==lastPend){lastPend=s.pending;loadDev()}
     paint()});

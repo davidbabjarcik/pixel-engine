@@ -127,8 +127,14 @@ function status() {
     source: cfg().source, inputOk: inp.ok, pps, lastAgo: inp.last ? now - inp.last : null,
     outFps, values: core.values(), layoutRev: core.layoutRev(),
     seen: [...seen.keys()].sort(), error: lastError, sendErrors: sender ? sender.errors : 0,
-    pending: devices.pendingCount(), live: core.live(),
+    pending: devices.pendingCount(), live: core.live(), clash: clash(),
   };
+}
+// Titan a Pixel Engine na rovnakých universoch: noda to vyrieši prioritou, Capture a iné vizualizéry ich zmiešajú
+function clash() {
+  const c = cfg(), out = new Set(c.bars.map(b => b.universe));
+  const titan = [...new Set([...seen.keys()].filter(k => k !== 'error').map(k => +k.split(':')[1]))].filter(u => out.has(u)).sort((a, b) => a - b);
+  return { ctrl: out.has(c.ctrlUniverse) ? c.ctrlUniverse : 0, titan };
 }
 
 // ---------- HTTP ----------

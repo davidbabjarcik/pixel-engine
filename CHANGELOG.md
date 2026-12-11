@@ -1,5 +1,9 @@
 # Zmeny
 
+## 1.6.2
+- Upozornenie hore v aplikácii, keď Titan posiela na tie isté universy ako Pixel Engine (Capture ich zmieša)
+  alebo keď je riadiaci universe zároveň universe fixtures. Pri ňom je návod, ako to nastaviť.
+
 ## 1.6.1
 - **Kópia výstupu** (Nastavenia): kópia všetkých universov na ďalšie IP, napr. počítač s Capture alebo iným
   vizualizérom, aj keď výstup ide unicastom na nodu alebo sieť neprepúšťa multicast.
