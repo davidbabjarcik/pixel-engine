@@ -118,7 +118,12 @@ function startLoop() {
 }
 setInterval(() => { outFps = frames; frames = 0; }, 1000);
 let pps = 0, lastCount = 0;
-setInterval(() => { const n = core.input().count; pps = n - lastCount; lastCount = n; }, 1000);
+let errHist = []; // chyby odoslania za posledných 10 s (staré jednorazové chyby nesvietia naveky)
+setInterval(() => {
+  const n = core.input().count; pps = n - lastCount; lastCount = n;
+  errHist.push(sender ? sender.errors : 0); if (errHist.length > 11) errHist.shift();
+}, 1000);
+const recentErrors = () => (sender && errHist.length ? Math.max(0, sender.errors - errHist[0]) : 0);
 
 function status() {
   const now = Date.now(), inp = core.input();
@@ -126,7 +131,7 @@ function status() {
   return {
     source: cfg().source, inputOk: inp.ok, pps, lastAgo: inp.last ? now - inp.last : null,
     outFps, values: core.values(), layoutRev: core.layoutRev(),
-    seen: [...seen.keys()].sort(), error: lastError, sendErrors: sender ? sender.errors : 0,
+    seen: [...seen.keys()].sort(), error: lastError, sendErrors: recentErrors(), sendErr: sender && recentErrors() ? sender.lastErr || '' : '',
     pending: devices.pendingCount(), live: core.live(), clash: clash(),
   };
 }

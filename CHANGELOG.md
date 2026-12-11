@@ -1,5 +1,9 @@
 # Zmeny
 
+## 1.7.1
+- „Výstup … chyby“ svieti len pri chybách odoslania za posledných 10 sekúnd, nie naveky po jednej starej chybe.
+  Po prejdení myšou ukáže dôvod (napr. zlé sieťové rozhranie alebo IP).
+
 ## 1.7.0
 - Aplikácia na počítači je preskladaná do štyroch kariet:
   - **Show**: menší náhľad, predvoľby v skupinách (Zima a Vianoce, Chase a kométy, Vlny a dúha, Iskry a hviezdy,

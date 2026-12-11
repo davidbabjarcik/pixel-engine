@@ -37,7 +37,7 @@ class SacnSender {
     this.cid = Buffer.from(cid, 'hex'); this.name = name; this.priority = priority;
     this.port = port; this.seq = new Map(); this.ready = false; this.errors = 0;
     this.sock = dgram.createSocket({ type: 'udp4', reuseAddr: true });
-    this.sock.on('error', () => { this.errors++; });
+    this.sock.on('error', e => { this.errors++; this.lastErr = e.message; });
     this.sock.bind({ port: 0, address: localIp || undefined }, () => {
       try { this.sock.setMulticastTTL(8); if (localIp) this.sock.setMulticastInterface(localIp); } catch (e) { /* ignor */ }
       this.ready = true;
@@ -49,7 +49,7 @@ class SacnSender {
     const key = target + '|' + universe;
     const s = ((this.seq.get(key) || 0) + 1) & 255; this.seq.set(key, s);
     const pkt = sacnPacket(this.cid, this.name, universe, this.priority, s, data);
-    const [h, pt] = hostPort(target, this.port); this.sock.send(pkt, pt, h || mcast(universe), e => { if (e) this.errors++; });
+    const [h, pt] = hostPort(target, this.port); this.sock.send(pkt, pt, h || mcast(universe), e => { if (e) { this.errors++; this.lastErr = e.message; } });
   }
   // E1.31: pri vypnutí 3x "stream terminated", aby noda hneď uvoľnila universe
   // list: [{ u: universe, t: IP nody alebo '' }]
@@ -84,7 +84,7 @@ class ArtnetSender {
       if (a.family === 'IPv4' && !a.internal && (!localIp || a.address === localIp)) ifs.push(bcastOf(a.address, a.netmask));
     this.bcast = ifs.length ? [...new Set(ifs)] : ['255.255.255.255'];
     this.sock = dgram.createSocket({ type: 'udp4' });
-    this.sock.on('error', () => { this.errors++; });
+    this.sock.on('error', e => { this.errors++; this.lastErr = e.message; });
     this.sock.bind({ port: 0, address: localIp || undefined }, () => {
       try { this.sock.setBroadcast(true); } catch (e) { /* ignor */ }
       this.localPort = this.sock.address().port; this.ready = true;
@@ -96,7 +96,7 @@ class ArtnetSender {
     const key = target + '|' + universe;
     const s = (this.seq.get(key) || 0) % 255 + 1; this.seq.set(key, s);
     const pkt = artDmx(pa, s, data);
-    for (const t of target ? [target] : this.bcast) { const [h, pt] = hostPort(t, this.port); this.sock.send(pkt, pt, h, e => { if (e) this.errors++; }); }
+    for (const t of target ? [target] : this.bcast) { const [h, pt] = hostPort(t, this.port); this.sock.send(pkt, pt, h, e => { if (e) { this.errors++; this.lastErr = e.message; } }); }
   }
   terminate(list, done) { if (done) done(); }
   close() { try { this.sock.close(); } catch (e) { /* ignor */ } }
