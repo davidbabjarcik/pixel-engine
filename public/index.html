@@ -111,6 +111,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 body[data-pg=main] .pg:not(.pg-main),body[data-pg=patch] .pg:not(.pg-patch),body[data-pg=net] .pg:not(.pg-net),body[data-pg=titan] .pg:not(.pg-titan){display:none!important}
 body[data-pg=main] .grid{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);align-items:start}
 body[data-pg=main] .side{position:sticky;top:10px}
+body[data-pg=patch] .pv{position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0 8px;box-shadow:0 10px 14px -10px #000}
+body[data-pg=patch] .stage{height:clamp(180px,32vh,340px)}
+body[data-pg=patch] #editHint{margin:6px 0 0}
 body[data-pg=main] .stage{height:clamp(200px,24vw,320px);border-radius:10px}
 .cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .cats button{min-height:32px;padding:0 12px;border-radius:16px;border:1px solid #33353d;background:var(--f);color:var(--ink);font:600 13px inherit;font-family:inherit;cursor:pointer}
@@ -153,6 +156,7 @@ details.pnl[open]>summary{margin-bottom:12px}
     <button type="button" data-pg="titan">Titan</button>
   </div>
 
+  <div class="pv">
   <div class="stage pg pg-main pg-patch" id="stage"><canvas id="cv" aria-label="Náhľad a rozloženie fixtures"></canvas></div>
   <div class="tools pg pg-patch">
     <button class="btn" type="button" id="editBtn" aria-pressed="false">Upraviť rozloženie</button>
@@ -177,6 +181,7 @@ details.pnl[open]>summary{margin-bottom:12px}
     </span>
   </div>
   <p class="hint pg pg-patch" id="editHint">V režime úprav fixture chyť a ťahaj, Shift + ťahanie posúva celú skupinu. Šípka ukazuje, kde je na lište pixel 1.</p>
+  </div>
 
   <div class="grid">
     <section class="pnl pg pg-main">
@@ -196,8 +201,6 @@ details.pnl[open]>summary{margin-bottom:12px}
       <button class="btn flash" id="flash" type="button">Blinder flash (drž, alebo kláves B)</button>
       <p class="hint" id="srcHint"></p>
     </section>
-  </div>
-
   </div>
 
   <section class="pnl pg pg-net" style="margin-top:14px">
@@ -622,7 +625,7 @@ $('restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   $('bkMsg').textContent=`Obnovené: ${r.cfg.bars.length} fixtures, ${r.presets} vlastných predvolieb. Načítavam…`;setTimeout(()=>location.reload(),800)};
 
 /* stránky Show / Svetlá / Sieť / Titan */
-function setPg(pg){if(pg==='set')pg='net';pg=['patch','net','titan'].includes(pg)?pg:'main';document.body.dataset.pg=pg;document.querySelectorAll('.pages [data-pg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pg===pg));
+function setPg(pg){if(pg==='set')pg='net';pg=['patch','net','titan'].includes(pg)?pg:'main';if(pg!=='patch'&&typeof editing!=='undefined'&&editing)$('editBtn').click();document.body.dataset.pg=pg;document.querySelectorAll('.pages [data-pg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pg===pg));
   if(location.hash!=='#'+pg)history.replaceState(null,'',pg==='main'?location.pathname:'#'+pg);try{resize()}catch(e){}}
 document.querySelector('.pages').onclick=e=>{const b=e.target.closest('[data-pg]');if(b)setPg(b.dataset.pg)};
 setPg(location.hash.slice(1));

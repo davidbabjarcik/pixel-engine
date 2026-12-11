@@ -1,5 +1,10 @@
 # Zmeny
 
+## 1.7.2
+- Karta Svetlá: náhľad s nástrojmi zostáva hore aj pri posúvaní stránky, zmeny v zozname a rozložení vidno hneď.
+- Úprava rozloženia sa vypne pri prechode na inú kartu.
+- Oprava: Sieť, Titan a ďalšie časti boli po preskladaní mimo obalu stránky (širšie, náhľad sa nedržal hore).
+
 ## 1.7.1
 - „Výstup … chyby“ svieti len pri chybách odoslania za posledných 10 sekúnd, nie naveky po jednej starej chybe.
   Po prejdení myšou ukáže dôvod (napr. zlé sieťové rozhranie alebo IP).
