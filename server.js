@@ -187,6 +187,9 @@ const server = http.createServer(async (req, res) => {
     const allowed = local || !cfg().requireApproval || !!devices.isApproved(tok);
     if (req.method === 'GET' && url === '/qrcode.js') return sendFile(res, 'qrcode.js', 'text/javascript; charset=utf-8');
     if (req.method === 'GET' && url === '/thumbs.js') return sendFile(res, 'thumbs.js', 'text/javascript; charset=utf-8');
+    // logo a ikony (aj pred spárovaním zariadenia: ikona na ploche iPadu)
+    const IMG = { '/img/favicon.png': 'image/png', '/img/icon-180.png': 'image/png', '/img/icon-512.png': 'image/png', '/img/icon.ico': 'image/x-icon', '/favicon.ico': 'image/x-icon' };
+    if (req.method === 'GET' && IMG[url]) return sendFile(res, url === '/favicon.ico' ? 'img/icon.ico' : url.slice(1), IMG[url]);
     if (req.method === 'GET' && url === '/tempo.js') return sendFile(res, 'tempo.js', 'text/javascript; charset=utf-8');
     if (req.method === 'GET' && url === '/engine.js') { res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(ENGINE_JS); }
     // párovanie: zariadenie požiada, PC povolí

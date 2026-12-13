@@ -1,5 +1,11 @@
 # Zmeny
 
+## 1.7.5
+- Logo aplikácie: ikona v prehliadači, na ploche iPadu a pri odkaze vo Windows.
+- `odkaz-na-plochu.bat` (Windows) vytvorí na ploche odkaz Pixel Engine s logom.
+- Nová karta **Návod**: ako prepojiť sieť, LED nody, Titan, pixely priamo z Titanu, K10 a iné hlavy, Capture
+  a iPad. Pri krokoch ukazuje tvoje aktuálne nastavenie a odkazy vedú na príslušnú kartu.
+
 ## 1.7.4
 - Čistejší vzhľad aplikácie na počítači: časti stránky nie sú v kartách, ale oddelené čiarou; stav hore a verzia
   bez rámčekov; bodky stavu bez žiary; skupiny predvolieb ako bežné tlačidlá; kroky bez čísel;

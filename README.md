@@ -53,7 +53,7 @@ Stiahni balík pre svoj systém z [Releases](https://github.com/davidbabjarcik/p
 
 1. Rozbaľ zip napríklad do Dokumentov, vznikne priečinok `pixel-engine`.
    (Pravé tlačidlo na zip → **Extrahovať všetko**. Nespúšťaj priamo zo zipu.)
-2. Spusti dvojklikom **`start.bat`**.
+2. Spusti dvojklikom **`start.bat`**. Odkaz s logom na plochu vytvorí **`odkaz-na-plochu.bat`** (stačí raz).
    - Ak Windows SmartScreen zahlási neznámu aplikáciu: **Ďalšie informácie** → **Spustiť aj tak**.
    - Keď sa Windows Firewall spýta na Node.js, povoľ **Súkromné siete**. Bez toho nepríde nič z Titanu.
    - Sieťová karta pripojená k svetlám musí mať profil **Súkromná sieť** (Nastavenia → Sieť → vlastnosti pripojenia).

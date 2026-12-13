@@ -19,7 +19,7 @@ build() { # $1 = win|mac
   local T; T="$(mktemp -d)"; local D="$T/pixel-engine"; mkdir -p "$D/runtime"
   cp -r $FILES "$D/"
   if [ "$1" = win ]; then
-    cp start.bat "$D/"
+    cp start.bat odkaz-na-plochu.bat "$D/"
     unzip -q "$CACHE/node-$NODEV-win-x64.zip" -d "$T/n"
     mkdir -p "$D/runtime/win-x64"; cp "$T/n/node-$NODEV-win-x64/node.exe" "$T/n/node-$NODEV-win-x64/LICENSE" "$D/runtime/win-x64/"
   else

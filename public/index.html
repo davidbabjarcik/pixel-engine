@@ -6,6 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pixel Engine">
 <meta name="theme-color" content="#09090b">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
 <title>Pixel Engine</title>
 <style>
 :root{color-scheme:dark;--bg:#09090b;--panel:#141519;--line:#26272e;--ink:#ecedf0;--mute:#9a9ca6;--acc:#ff3352;--ok:#2fe05a;--f:#1c1d23}
@@ -108,7 +110,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:700px){.dev{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:980px){.grid,body[data-pg=main] .grid{grid-template-columns:minmax(0,1fr)}body[data-pg=main] .side{position:static;padding-left:0;border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:560px){.fd{grid-template-columns:118px minmax(0,1fr) 36px}form{grid-template-columns:minmax(0,1fr)}h1{font-size:26px}}
-body[data-pg=main] .pg:not(.pg-main),body[data-pg=patch] .pg:not(.pg-patch),body[data-pg=net] .pg:not(.pg-net),body[data-pg=titan] .pg:not(.pg-titan){display:none!important}
+body[data-pg=main] .pg:not(.pg-main),body[data-pg=patch] .pg:not(.pg-patch),body[data-pg=net] .pg:not(.pg-net),body[data-pg=titan] .pg:not(.pg-titan),body[data-pg=help] .pg:not(.pg-help){display:none!important}
 body[data-pg=main] .grid{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);align-items:start}
 body[data-pg=main] .side{position:sticky;top:10px;padding-left:22px;border-left:1px solid var(--line);border-top:0}
 body[data-pg=patch] .pv{position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0 8px;box-shadow:0 10px 14px -10px #000}
@@ -124,6 +126,11 @@ details.adv{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padd
 details.adv>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--mute)}
 details.adv[open]>summary{margin-bottom:12px;color:var(--ink)}
 details.adv .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.guide{max-width:860px}
+.guide h3{font-size:16px;margin:22px 0 6px}
+.guide ol,.guide ul{margin:0;padding-left:22px;line-height:1.6}
+.guide li{margin:3px 0}
+.guide a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 details.pnl>summary{cursor:pointer;font-size:19px;font-weight:700}
 details.pnl[open]>summary{margin-bottom:12px}
 .sub[hidden]{display:none}
@@ -152,6 +159,7 @@ details.pnl[open]>summary{margin-bottom:12px}
     <button type="button" data-pg="patch">Svetlá</button>
     <button type="button" data-pg="net">Sieť</button>
     <button type="button" data-pg="titan">Titan</button>
+    <button type="button" data-pg="help">Návod</button>
   </div>
 
   <div class="pv">
@@ -390,6 +398,64 @@ details.pnl[open]>summary{margin-bottom:12px}
     </div>
     <div class="scroll"><table><thead><tr><th>Ch</th><th>Funkcia</th><th>Rozsah</th><th>Teraz</th></tr></thead><tbody id="pers"></tbody></table></div>
   </section>
+
+  <section class="pnl pg pg-help guide" style="margin-top:14px">
+    <h2>Ako prepojiť Pixel Engine</h2>
+    <p class="hint" style="margin:0 0 6px">Titan posiela Pixel Engine pár kanálov (efekt, farby, rýchlosť). Pixel Engine z nich počíta pixely a posiela ich na LED nody. Hodnoty v zátvorkách sú tvoje aktuálne nastavenie.</p>
+
+    <h3>Sieť</h3>
+    <ol>
+      <li>Počítač, LED nody a Titan musia byť na jednej sieti, napríklad 2.x.x.x s maskou 255.0.0.0 alebo 192.168.1.x s maskou 255.255.255.0.</li>
+      <li>Na karte <a href="#net">Sieť</a> vyber v „Sieťové rozhranie“ kartu, ktorá vedie k svetlám (teraz: <b data-g="ip"></b>).</li>
+      <li>Vo Windows nastav túto sieť ako <b>Súkromnú</b>, inak firewall môže blokovať prichádzajúce dáta z Titanu.</li>
+    </ol>
+
+    <h3>LED nody</h3>
+    <ol>
+      <li>Na karte <a href="#net">Sieť</a> vyber protokol, ktorý noda vie (teraz: <b data-g="out"></b>).</li>
+      <li>Do „Predvolená IP nody“ napíš IP nody. Ak je prázdna, ide sACN multicastom a Art-Net broadcastom do celej siete.</li>
+      <li>Na karte <a href="#patch">Svetlá</a> nastav pri každom svetle universe a adresu presne ako na node. Tlačidlo <b>Test</b> pri svetle rozsvieti pixel 1 na červeno a posledný na modro.</li>
+    </ol>
+
+    <h3>Titan</h3>
+    <ol>
+      <li>Na karte <a href="#titan">Titan</a> stiahni fixtúru „Avolites Titan (.d4)“ a skopíruj ju do priečinka s personalitami Titanu (Documents\Titan\Personalities, na konzole D:\Personalities).</li>
+      <li>V Titane patchni fixtúru Pixel Engine na universe <b data-g="cu"></b>, adresa <b data-g="ca"></b>. Tento universe nesmie patriť žiadnemu svetlu.</li>
+      <li>V Titane zapni výstup tohto universe cez sACN alebo Art-Net (protokol Titanu na karte Titan: <b data-g="in"></b>) na tú istú sieťovú kartu.</li>
+      <li>Hore v aplikácii prepni na <b>Titan (DMX)</b>. Keď dáta prichádzajú, svieti „Titan: … pkt/s“ zelenou.</li>
+    </ol>
+
+    <h3>Pixely priamo z Titanu (zdroj Titan alebo Mix)</h3>
+    <ol>
+      <li>Ak chceš niektoré svetlá ovládať pixel po pixeli z Titanu, patchni ich v Titane o 100 universov vyššie, ako sú v Pixel Engine.</li>
+      <li>Na karte <a href="#titan">Titan</a> nastav „Pixely z Titanu: posun universe“ na 100 (teraz: <b data-g="po"></b>).</li>
+      <li>Na karte <a href="#patch">Svetlá</a> daj svetlu zdroj Titan alebo Mix. Titan a Pixel Engine tak neposielajú na rovnaké universy a Capture ich nemieša.</li>
+    </ol>
+
+    <h3>K10, 960 LED strobe a iné hlavy</h3>
+    <ol>
+      <li>Pixely robí Pixel Engine, pohyb a ostatné kanály hlavy (pan, tilt, zoom) posiela Titan.</li>
+      <li>V Titane patchni svetlo v rovnakom móde ako v Pixel Engine, na universe svetla + posun a rovnakú adresu. Pixel Engine kanály hlavy prevezme a doplní pixely.</li>
+    </ol>
+
+    <h3>Capture a vizualizéry</h3>
+    <ol>
+      <li>Capture na tom istom počítači: v Capture vyber rovnakú sieťovú kartu a pridaj universy svetiel.</li>
+      <li>Capture na inom počítači alebo sieť bez multicastu: na karte <a href="#net">Sieť</a> napíš jeho IP do „Kópia výstupu“.</li>
+    </ol>
+
+    <h3>iPad a mobil</h3>
+    <ol>
+      <li>Zariadenie musí byť na rovnakej sieti. Na karte <a href="#net">Sieť</a> naskenuj QR kód a prvé pripojenie povoľ na tomto počítači.</li>
+    </ol>
+
+    <h3>Keď niečo nejde</h3>
+    <ul>
+      <li>Hore sa zobrazí upozornenie, ak sa Titan a Pixel Engine bijú o universe, ak zvolená sieťová karta neexistuje, alebo ak je zdroj Titan a z Titanu nič neprichádza.</li>
+      <li>„Výstup: chyby odoslania“: po prejdení myšou uvidíš dôvod, väčšinou zlá IP alebo sieťová karta.</li>
+      <li>Na karte <a href="#titan">Titan</a> dole vidíš, ktoré universy prichádzajú zo siete.</li>
+    </ul>
+  </section>
 </div>
 
 <script src="/qrcode.js"></script>
@@ -467,6 +533,9 @@ const CK=['passOffset','output','artBase','target','mirror','mode','order','prio
 function fillCfg(){
   $('localIp').innerHTML=`<option value="">Automaticky (všetky)</option>`+INFO.interfaces.map(a=>`<option value="${esc(a.address)}">${esc(a.name)} – ${esc(a.address)}</option>`).join('');
   for(const k of CK)$(k).value=CFG[k];
+  const ifn=CFG.localIp?(INFO.interfaces.find(a=>a.address===CFG.localIp)||{name:'nepripojená'}).name+' '+CFG.localIp:'automaticky';
+  const G={ip:ifn,out:CFG.output==='artnet'?'Art-Net':'sACN',cu:CFG.ctrlUniverse,ca:CFG.ctrlAddress,in:CFG.input==='artnet'?'Art-Net':'sACN',po:CFG.passOffset};
+  for(const el of document.querySelectorAll('[data-g]'))el.textContent=G[el.dataset.g];
   $('mapping').innerHTML=Object.entries(INFO.mappings).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('mapping').value=CFG.mapping;
 }
 for(const [fid,mid] of [['cfg','msg'],['cfg2','msg2']])$(fid).addEventListener('submit',e=>{e.preventDefault();const b={};
@@ -625,8 +694,9 @@ $('restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   $('bkMsg').textContent=`Obnovené: ${r.cfg.bars.length} fixtures, ${r.presets} vlastných predvolieb. Načítavam…`;setTimeout(()=>location.reload(),800)};
 
 /* stránky Show / Svetlá / Sieť / Titan */
-function setPg(pg){if(pg==='set')pg='net';pg=['patch','net','titan'].includes(pg)?pg:'main';if(pg!=='patch'&&typeof editing!=='undefined'&&editing)$('editBtn').click();document.body.dataset.pg=pg;document.querySelectorAll('.pages [data-pg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pg===pg));
+function setPg(pg){if(pg==='set')pg='net';pg=['patch','net','titan','help'].includes(pg)?pg:'main';if(pg!=='patch'&&typeof editing!=='undefined'&&editing)$('editBtn').click();document.body.dataset.pg=pg;document.querySelectorAll('.pages [data-pg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pg===pg));
   if(location.hash!=='#'+pg)history.replaceState(null,'',pg==='main'?location.pathname:'#'+pg);try{resize()}catch(e){}}
+document.addEventListener('click',e=>{const a=e.target.closest('.guide a[href^="#"]');if(a){e.preventDefault();setPg(a.getAttribute('href').slice(1));scrollTo(0,0)}});
 document.querySelector('.pages').onclick=e=>{const b=e.target.closest('[data-pg]');if(b)setPg(b.dataset.pg)};
 setPg(location.hash.slice(1));
 
