@@ -1,5 +1,10 @@
 # Zmeny
 
+## 1.7.4
+- Čistejší vzhľad aplikácie na počítači: časti stránky nie sú v kartách, ale oddelené čiarou; stav hore a verzia
+  bez rámčekov; bodky stavu bez žiary; skupiny predvolieb ako bežné tlačidlá; kroky bez čísel;
+  v textoch bez bodiek medzi slovami a šípok.
+
 ## 1.7.3
 - Keď zvolená sieťová karta zmizne (napr. odpojený hotspot), výstup aj vstup idú automaticky cez všetky karty
   a hore sa zobrazí upozornenie. Po pripojení karty sa vráti sama.
