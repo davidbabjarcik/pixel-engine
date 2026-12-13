@@ -13,6 +13,7 @@
 :root{color-scheme:dark;--bg:#09090b;--panel:#141519;--line:#26272e;--ink:#ecedf0;--mute:#9a9ca6;--acc:#ff3352;--ok:#2fe05a;--f:#1c1d23}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
+.credits{text-align:center;font-size:12px;color:var(--mute);padding:28px 12px 22px}
 body{background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none}
 button{font-family:inherit;color:var(--ink);cursor:pointer;touch-action:manipulation}
@@ -154,6 +155,7 @@ select{min-height:48px;font:600 16px inherit;font-family:inherit;background:var(
     </div>
   </div>
 </div>
+<footer class="credits">Made by DejvoLD © <span class="yr">2026</span> · Pixel Live <span id="fver"></span></footer>
 <nav class="dock" id="dock" aria-label="Rýchle ovládanie">
   <div class="tabs" role="tablist">
     <button type="button" role="tab" data-tab="pre" aria-selected="true">Predvoľby</button>
@@ -325,7 +327,7 @@ const pAct=a=>e=>fetch('/api/devices/'+a,{method:'POST',headers:{'Content-Type':
 $('pOk').onclick=pAct('approve');$('pNo').onclick=pAct('deny');
 Promise.all([fetch('/api/info').then(r=>r.json()),fetch('/api/presets').then(r=>r.json()),fetch('/api/live').then(r=>r.json())]).then(([info,pl,l])=>{
   PXE.setCustomTypes(info.cfg.types);INFO={...info,rev:null};PRE=pl;live=l;source=info.cfg.source;K={};info.channels.forEach((c,i)=>K[c.k]=i);values=info.channels.map(c=>c.d);
-  document.title='Pixel Live v'+info.version;buildFaders();buildCols();renderPads();paintAll();connect()});
+  document.title='Pixel Live v'+info.version;$('fver').textContent='v'+info.version;document.querySelectorAll('.yr').forEach(e=>e.textContent=new Date().getFullYear());buildFaders();buildCols();renderPads();paintAll();connect()});
 }
 </script>
 </body>

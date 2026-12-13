@@ -13,6 +13,7 @@
 :root{color-scheme:dark;--bg:#09090b;--panel:#141519;--line:#26272e;--ink:#ecedf0;--mute:#9a9ca6;--acc:#ff3352;--ok:#2fe05a;--f:#1c1d23}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+.credits{text-align:center;font-size:12px;color:var(--mute);padding:28px 12px 22px}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 h1{font-size:30px;margin:0;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
 h1 small{font-size:13px;font-weight:500;color:var(--mute)}
@@ -457,6 +458,7 @@ details.pnl[open]>summary{margin-bottom:12px}
     </ul>
   </section>
 </div>
+<footer class="credits">Made by DejvoLD © <span class="yr">2026</span> · Pixel Engine <span id="fver"></span></footer>
 
 <script src="/qrcode.js"></script>
 <script src="/engine.js"></script>
@@ -845,7 +847,7 @@ function connect(){
     fetch('/pair/status',{cache:'no-store'}).then(r=>r.json()).then(s=>{if(s.status!=='approved'){es.close();location.href='/'}}).catch(()=>{})};
 }
 Promise.all([fetch('/api/info').then(r=>r.json()),fetch('/api/presets').then(r=>r.json())]).then(([info,pl])=>{
-  INFO=info;CFG=info.cfg;source=CFG.source;$('ver').textContent='v'+info.version;document.title='Pixel Engine v'+info.version;
+  INFO=info;CFG=info.cfg;source=CFG.source;$('ver').textContent='v'+info.version;$('fver').textContent='v'+info.version;document.querySelectorAll('.yr').forEach(e=>e.textContent=new Date().getFullYear());document.title='Pixel Engine v'+info.version;
   PXE.setCustomTypes(CFG.types);buildFaders();renderPresets(pl);fillCfg();renderBars();rgInit();lyRender();tyLoad();qpInit();paint();resize();connect();if(info.local){loadDev();setInterval(loadDev,15000)}});
 }
 </script>

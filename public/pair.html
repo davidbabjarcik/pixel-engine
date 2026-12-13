@@ -11,6 +11,7 @@
 :root{color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
+.credits{text-align:center;font-size:12px;color:#9a9ca6;margin-top:22px}
 body{background:#09090b;color:#ecedf0;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;display:grid;place-items:center;padding:20px}
 .card{width:min(440px,100%);background:#141519;border:1px solid #26272e;border-radius:14px;padding:26px}
 h1{font-size:28px;margin:0 0 6px}
@@ -37,10 +38,11 @@ button:focus-visible,input:focus-visible{outline:2px solid #ff3352;outline-offse
   </form>
   <div class="wait" id="wait"><span class="dot"></span><span id="wtxt">Čakám na povolenie na počítači…</span></div>
   <div class="err" id="err"></div>
+  <footer class="credits">Made by DejvoLD © <span class="yr">2026</span></footer>
 </div>
 <script>
 {
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);document.querySelectorAll('.yr').forEach(e=>e.textContent=new Date().getFullYear());
 const ua=navigator.userAgent;
 const guess=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(ua)?'iPhone':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows PC':/Mac/.test(ua)?'Mac':'Zariadenie';
 let saved='';try{saved=localStorage.getItem('pxeng-name')||''}catch(e){}

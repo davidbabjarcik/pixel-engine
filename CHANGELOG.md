@@ -1,5 +1,8 @@
 # Zmeny
 
+## 1.7.6
+- Podpis naspodku aplikácie, pultu aj stránky na povolenie zariadenia: „Made by DejvoLD © rok · verzia“.
+
 ## 1.7.5
 - Logo aplikácie: ikona v prehliadači, na ploche iPadu a pri odkaze vo Windows.
 - `odkaz-na-plochu.bat` (Windows) vytvorí na ploche odkaz Pixel Engine s logom.
